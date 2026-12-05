@@ -116,6 +116,34 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 .food{position:absolute;left:0;top:0;margin:-34px 0 0 -20px;font-size:34px;pointer-events:none;animation:drop .35s ease-out;filter:drop-shadow(0 3px 2px #0004)}
 .food::after{content:'';position:absolute;left:8%;right:8%;bottom:-2px;height:8px;border-radius:50%;background:#0003;z-index:-1}
 @keyframes drop{0%{transform:translateY(-60px)}70%{transform:translateY(4px)}100%{transform:none}}
+#nbv{position:absolute;inset:0;z-index:78;overflow:hidden;animation:nbin .45s ease-out}
+@keyframes nbin{from{opacity:0;transform:scale(1.06)}}
+#nbv .nbbg{position:absolute;inset:0;background:center/cover}
+#nbv .nbw{position:absolute;inset:0}
+#nbv .nbtop{position:absolute;left:0;right:0;top:0;height:86px;display:flex;align-items:center;gap:14px;padding:0 22px;background:linear-gradient(#0008,#0000);color:#fff;z-index:2000}
+#nbv .nbtop .small{color:#fff;font-size:16px;font-weight:800}#nbv .nbtop>img{height:62px;filter:drop-shadow(0 3px 2px #0006)}#nbv .nbtop b{font-size:26px}
+#nbv .nbh{margin-left:auto;font-weight:900;font-size:20px;background:#0005;padding:6px 14px;border-radius:20px}
+#nbv .nbtip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:#fff;font-weight:800;font-size:18px;background:#0006;padding:6px 16px;border-radius:20px;z-index:2000;white-space:nowrap}
+.nbp{position:absolute;width:96px;height:130px;background:none;border:0;padding:0;cursor:pointer}
+.nbp .p{position:absolute;left:8px;bottom:0;width:80px}
+.nbp img.c1,.nbp img.c2,.nbp img.c3{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);object-fit:contain;object-position:50% 100%}
+.nbp .c1{width:34px;height:34px}.nbp .c2{width:66px;height:62px}.nbp .c3{width:86px;height:84px}
+.nbp .dry{position:absolute;left:14px;right:14px;bottom:4px;height:14px;border-radius:50%;background:#8a5a2a66}
+.nbp .nbb{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:30px;background:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 3px 0 #0003,0 0 0 3px #7bd3ff;animation:ybob2 1.2s ease-in-out infinite}
+@keyframes ybob2{50%{margin-top:-6px}}
+.nbp.wet::after{content:'💧💧💧';position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:22px;animation:drip .7s ease-in forwards;pointer-events:none}
+@keyframes drip{from{top:-30px;opacity:1}to{top:60px;opacity:0}}
+.nbd{position:absolute;left:0;top:0;background:none;border:0;padding:0;cursor:pointer}
+.nbd .fw{display:block;animation:ybob 1.6s ease-in-out infinite}
+.nbd.lk::before{content:'💖';position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-size:20px}
+.nbd.hrt .fw{animation:hrt .8s ease-out}
+@keyframes hrt{30%{transform:scale(1.18) translateY(-12px)}}
+.nbg{position:absolute;width:86px;height:86px;background:none;border:0;padding:0;cursor:pointer;animation:ybob 1.4s ease-in-out infinite}
+.nbg img{width:100%;filter:drop-shadow(0 4px 3px #0005)}.nbg.open{animation:none;opacity:.75}
+.nbl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nbt{display:flex;align-items:center;gap:12px;text-align:left}
+.nbav{height:64px;width:72px;object-fit:contain}.nbi{flex:1}
+.nbfr{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.nbfr i{display:inline-block;width:90px;height:9px;border-radius:5px;background:#0002;overflow:hidden}.nbfr i span{display:block;height:100%;background:#ff6fa8}
 #arena{position:absolute;inset:0;z-index:78;overflow:hidden}
 #arena .abg{position:absolute;inset:0;background:url(img/bg-dau-truong.webp) center/cover}
 #arena .atop{position:absolute;left:0;right:0;top:0;height:76px;display:flex;align-items:center;gap:14px;padding:0 20px;background:linear-gradient(#0009,#0000)}
@@ -441,6 +469,7 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
  <button type="button" class="hud rd" id="giftBtn" style="right:18px;top:126px" aria-label="Quà"><span><img class="ic" src="img/ui/ic-qua.webp" alt=""></span><span class="lb ol">Quà</span></button>
  <button type="button" class="hud rd" data-open="book" style="right:18px;top:14px" aria-label="Sưu tập rồng"><span><img class="ic" src="img/ui/ic-sach.webp" alt=""></span><span class="lb ol">Sưu Tập</span></button>
  <button type="button" class="hud rd" data-open="arena" style="right:18px;top:350px;background:radial-gradient(circle at 40% 35%,#ff9a7a,#c23a2a 75%)" aria-label="Đấu trường"><span>⚔️</span><span class="lb ol">Đấu Rồng</span></button>
+ <button type="button" class="hud rd" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
  <button type="button" class="hud rd" id="qBtn" data-open="quest" style="right:130px;top:238px;background:radial-gradient(circle at 40% 35%,#c9ffb0,#3fa24a 75%)" aria-label="Nhiệm vụ hằng ngày"><span><img class="ic" src="img/it/q-scroll.webp" alt=""></span><span class="lb ol">Nhiệm Vụ</span></button>
  <button type="button" class="hud rd" id="ordBtn" data-open="ord" style="right:130px;top:350px;background:radial-gradient(circle at 40% 35%,#9fe6ff,#2f8fd0 75%)" aria-label="Đơn hàng"><span><img class="ic" src="img/it/q-balloon.webp" alt=""></span><span class="lb ol">Đơn Hàng</span></button>
  <button type="button" class="hud sq arrow" data-next="1" style="right:24px;top:460px" aria-label="Cảnh sau">▶</button>
@@ -1350,9 +1379,70 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else return;e.stopImmediatePropagation()},true);
 setInterval(()=>{if(sheetFn&&$('sheet').classList.contains('on')&&$('shBody').querySelector('.ord.wait'))sheetFn();const b=$('ordBtn');if(b){const r=ordReady();let x=b.querySelector('.badge');if(r&&!x){x=document.createElement('span');x.className='badge';x.textContent='!';b.appendChild(x)}else if(!r&&x)x.remove()}},1000);
 
+// ---------- thăm đảo hàng xóm ----------
+const NBR=[{n:'Bé Mây',k:'mochi',i:'dao'},{n:'Lửa Nhỏ',k:'ot-do',i:'lua'},{n:'Sương Mai',k:'suong-mu',i:'bang'},{n:'Sấm Nhí',k:'tia-chop',i:'sam'},{n:'Cầu Vồng',k:'keo-bong',i:'sang'},{n:'Bông Gòn',k:'ech-com',i:'dao'}];
+const NBMAX=8;
+function srng(s){let h=1779033703^s.length;for(const c of s){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;let t=(h+=0x6D2B79F5)>>>0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const nbLv=i=>1+Math.floor(((S.nbf||{})[i]||0)/15);
+function nbDay(){const k=dayKey();if(S.nb&&S.nb.day===k)return S.nb;
+ const sp=SPE.map(s=>s[0]),ck=Object.keys(CROPS);
+ S.nb={day:k,L:NBR.map((N,i)=>{const r=srng(k+'#'+i),lv=Math.max(2,S.plv+Math.round(r()*8-3)),np=5+Math.floor(r()*3),nd=3+Math.floor(r()*3);
+  const dr=[[N.k,Math.min(50,lv*2+5)]];while(dr.length<nd)dr.push([sp[Math.floor(r()*sp.length)],Math.max(1,Math.min(50,Math.round(lv*1.6+r()*12)))]);
+  return{lv,p:Array.from({length:np},()=>{const c=ck[Math.floor(r()*Math.min(ck.length,2+lv))];return{c,s:1+Math.floor(r()*3),w:r()<.6?0:1,b:r()<.25?1:0}}),dr,lk:[],g:0,h:0}})};save();return S.nb}
+const nbTodo=x=>x.p.filter(p=>!p.w||p.b).length;
+function nbFr(i,n){S.nbf=S.nbf||{};const a=nbLv(i);S.nbf[i]=(S.nbf[i]||0)+n;if(nbLv(i)>a)toast(`💖 Thân thiết với ${NBR[i].n} lên cấp ${nbLv(i)}! Quà mỗi ngày to hơn.`)}
+function nbSheet(){const f=()=>{const D=nbDay();let h=`<div class="small" style="text-align:center">Ghé đảo hàng xóm: tưới cây khát nước, bắt sâu, thả tim cho rồng và nhận quà. Mỗi đảo giúp được <b>${NBMAX} lần</b>/ngày. Càng thân thiết, quà càng to!</div><div class="nbl">`;
+  NBR.forEach((N,i)=>{const x=D.L[i],I=ISL[N.i],fr=(S.nbf||{})[i]||0,todo=Math.min(nbTodo(x),NBMAX-x.h);
+   h+=`<div class="tile nbt"><img class="nbav" src="img/t/${N.k}-${stageOf(x.dr[0][1])}.webp" alt=""><div class="nbi"><b>${esc(N.n)}</b> <span class="small">Cấp ${x.lv} · ${I.e} ${I.n}</span><div class="nbfr" title="Độ thân thiết">💖 Thân thiết ${nbLv(i)} <i><span style="width:${fr%15/15*100}%"></span></i></div>
+   <div class="small">${todo>0?`🌱 Cần giúp: ${todo}`:'✔ Đã giúp xong'}${x.g?'':' · 🎁 Có quà'}</div></div><button type="button" class="btn o" data-nb-go="${i}">Ghé thăm</button></div>`});
+  $('shBody').innerHTML=h+'</div>'};openSheet('Hàng Xóm','',f);f()}
+let NBV=null;
+function nbVisit(i){closeSheet();const D=nbDay(),x=D.L[i],N=NBR[i],I=ISL[N.i],w=I.walk||[640,330,235,95],bg=I.bg||'img/bg-dao.webp';
+ const ov=document.createElement('div');ov.id='nbv';
+ ov.innerHTML=`<div class="nbbg" style="background-image:url(${bg})"></div><div class="nbw"></div>
+ <div class="nbtop"><img src="img/t/${N.k}-${stageOf(x.dr[0][1])}.webp" alt=""><div><b class="ol">Đảo của ${esc(N.n)}</b><div class="small ol">Cấp ${x.lv} · ${I.e} ${I.n}</div></div><div class="nbh ol"></div><button type="button" class="btn w" data-nb-home>🏠 Về đảo mình</button></div><div class="nbtip ol">Chạm 💧 để tưới · 🐛 để bắt sâu · rồng để thả tim · 🎁 để nhận quà</div>`;
+ $('stage').appendChild(ov);const W=ov.querySelector('.nbw');
+ const np=x.p.length,gap=Math.min(118,(w[2]*2+120)/np),x0=w[0]-gap*(np-1)/2,py=w[1]+w[3]+20;
+ x.p.forEach((p,j)=>{const b=document.createElement('button');b.type='button';b.className='nbp';b.dataset.nbP=j;b.style.cssText=`left:${x0+j*gap-48}px;top:${py-120+(j%2)*14}px;z-index:${py+(j%2)*14}`;W.appendChild(b)});
+ const A=x.dr.map(([k,lv],j)=>{const st=stageOf(lv),a=Math.random()*6.28,r=Math.sqrt(Math.random())*.8,e=document.createElement('button');e.type='button';e.className='nbd';e.dataset.nbD=j;e.setAttribute('aria-label','Thả tim cho rồng');
+  const H=Math.round(SIZE[st]*.9);e.innerHTML=`<span class="fw"><img src="img/t/${k}-${st}.webp" alt="" style="height:${H}px;max-width:${H*1.4}px"></span>`;W.appendChild(e);
+  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]-20+Math.sin(a)*w[3]*r,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
+ const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.nbGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]-40}px;top:${w[1]-w[3]-40}px;z-index:${w[1]}`;W.appendChild(gb);
+ NBV={i,ov,A,w,last:performance.now()};nbDraw();
+ const loop=t=>{if(!NBV||NBV.ov!==ov)return;const dt=Math.min(50,t-NBV.last);NBV.last=t;
+  for(const d of A){if(d.wait>0){d.wait-=dt}else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]-20+Math.sin(a)*w[3]*r}
+    const dx=d.tx-d.x,dy=d.ty-d.y,L=Math.hypot(dx,dy),v=.045*dt;if(L<v){d.x=d.tx;d.y=d.ty;d.tx=0;d.wait=1200+Math.random()*2600}else{d.x+=dx/L*v;d.y+=dy/L*v;if(Math.abs(dx)>2)d.dir=dx>0?1:-1}}
+   d.img.style.scale=faceTo(d.k,d.st,d.dir)+' 1';d.e.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-100%)`;d.e.style.zIndex=Math.round(d.y)}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function nbDraw(){if(!NBV)return;const x=nbDay().L[NBV.i],ov=NBV.ov;
+ ov.querySelector('.nbh').innerHTML=`💪 Giúp ${x.h}/${NBMAX} · 💖 Thân thiết ${nbLv(NBV.i)}`;
+ ov.querySelectorAll('.nbp').forEach(b=>{const p=x.p[+b.dataset.nbP];
+  b.innerHTML=`<img class="p" src="img/pot-dat.webp" alt=""><img class="c${p.s}" src="${cropImg(p.c,p.s)}" alt="">${p.b?'<span class="nbb">🐛</span>':!p.w?'<span class="nbb">💧</span>':''}${!p.w?'<i class="dry"></i>':''}`;
+  b.setAttribute('aria-label',CROPS[p.c].n+(p.b?' — có sâu':!p.w?' — cần tưới':''))});
+ ov.querySelectorAll('.nbd').forEach(b=>b.classList.toggle('lk',x.lk.includes(+b.dataset.nbD)));
+ const g=ov.querySelector('.nbg');g.classList.toggle('open',!!x.g);g.querySelector('img').src=x.g?'img/it/q-chest-open.webp':'img/it/q-chest.webp'}
+function nbHelp(t,x){if(x.h>=NBMAX){toast('Hôm nay bạn đã giúp đảo này đủ '+NBMAX+' lần rồi. Mai ghé lại nhé!');return false}x.h++;qAdd('help');return true}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+ if(D.open==='nb'){e.stopImmediatePropagation();nbSheet()}
+ else if(D.nbGo!==undefined){e.stopImmediatePropagation();nbVisit(+D.nbGo)}
+ else if('nbHome' in D){e.stopImmediatePropagation();if(NBV){NBV.ov.remove();NBV=null}renderAll()}
+ else if(D.nbP!==undefined&&NBV){e.stopImmediatePropagation();const i=NBV.i,x=nbDay().L[i],p=x.p[+D.nbP];
+  if(p.b){if(!nbHelp(t,x))return;p.b=0;S.coins+=6;nbFr(i,1);gainP(3,t);floatAt(t,'Bắt sâu! +6 xu')}
+  else if(!p.w){if(!nbHelp(t,x))return;p.w=1;S.coins+=4;nbFr(i,1);gainP(3,t);floatAt(t,'💧 +4 xu');t.classList.add('wet');setTimeout(()=>t.classList.remove('wet'),700)}
+  else{toast('Cây này đang khỏe, không cần giúp.');return}
+  save();renderHud();nbDraw();if(!nbTodo(x))toast('🌟 Vườn của '+NBR[i].n+' đã tươi tốt nhờ bạn!')}
+ else if(D.nbD!==undefined&&NBV){e.stopImmediatePropagation();const i=NBV.i,x=nbDay().L[i],j=+D.nbD;
+  if(x.lk.includes(j)){floatAt(t,'💖');return}x.lk.push(j);nbFr(i,1);gainP(2,t);floatAt(t,'💖 Thả tim!');t.classList.add('hrt');setTimeout(()=>t.classList.remove('hrt'),800);save();renderHud();nbDraw()}
+ else if(D.nbGift&&NBV){e.stopImmediatePropagation();const i=NBV.i,x=nbDay().L[i];if(x.g){toast('Hôm nay đã nhận quà của '+NBR[i].n+' rồi.');return}
+  const L=nbLv(i),xu=20+L*15+Math.floor(S.plv*2),ck=Object.keys(CROPS).filter(k=>!CROPS[k].lv||CROPS[k].lv<=S.plv+1),c=ck[Math.floor(Math.random()*ck.length)],n=1+L;
+  x.g=1;S.coins+=xu;S.inv[c]=(S.inv[c]||0)+n;let s='';if(L>=3||Math.random()<.3){const k=Math.min(5,L);S.sao=(S.sao||0)+k;s=` · +${k} sao`}
+  nbFr(i,2);floatAt(t,'+'+xu+' xu');toast(`🎁 Quà từ ${NBR[i].n}: +${xu} xu · +${n} ${CROPS[c].n}${s}`);save();renderHud();nbDraw()}
+},true);
+function nbBadge(){const b=$('nbBtn');if(!b)return;const D=nbDay(),r=D.L.some(x=>!x.g);let z=b.querySelector('.badge');if(r&&!z){z=document.createElement('span');z.className='badge';z.textContent='!';b.appendChild(z)}else if(!r&&z)z.remove()}
+setInterval(nbBadge,3000);setTimeout(nbBadge,500);
 // ---------- nhiệm vụ hằng ngày + quà đăng nhập ----------
 const QPOOL={harv:['img/it/c-lua.webp','Thu hoạch nông sản',[6,10]],sow:['img/it/q-sprout.webp','Gieo hạt giống',[5,8]],water:['img/it/q-water.webp','Tưới cây',[4,7]],cook:['img/it/q-pan.webp','Nấu món ăn',[2,4]],
- feed:['img/ui/ic-an.webp','Cho rồng ăn',[3,5]],play:['img/it/q-ball.webp','Thả bóng cho rồng chơi',[1,3]],gold:['img/it/q-coinbag.webp','Thu xu từ rồng',[2,4]],ord:['img/it/q-balloon.webp','Giao đơn khinh khí cầu',[1,3]],win:['img/it/q-swords.webp','Thắng trận Đấu Rồng',[1,3]]};
+ feed:['img/ui/ic-an.webp','Cho rồng ăn',[3,5]],play:['img/it/q-ball.webp','Thả bóng cho rồng chơi',[1,3]],gold:['img/it/q-coinbag.webp','Thu xu từ rồng',[2,4]],ord:['img/it/q-balloon.webp','Giao đơn khinh khí cầu',[1,3]],win:['img/it/q-swords.webp','Thắng trận Đấu Rồng',[1,3]],help:['img/ui/ic-dao.webp','Giúp đỡ hàng xóm',[4,8]]};
 const LOGIN=[['xu',60],['sao',3],['xu',150],['sao',6],['xu',300],['sao',10],['egg',1]];
 const dayKey=(t=new Date())=>t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();
 function dailyInit(){const k=dayKey();let D=S.daily;if(D&&D.day===k)return D;
