@@ -942,6 +942,11 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 .inem{font-size:96px;line-height:1;flex:none;filter:drop-shadow(0 4px 6px #0003)}.incard small{font-weight:800;color:#8a5a00;font-size:20px}
 .incard p{margin:6px 0 12px;font-size:24px;line-height:1.45;color:#3b2a10}.indots{display:flex;gap:8px;margin-bottom:12px}.indots i{width:12px;height:12px;border-radius:50%;background:#e6d3a3}.indots i.on{background:#f2a20c}
 .vxb{border:0;background:#ffe9a8;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;vertical-align:middle;margin-left:6px;box-shadow:0 2px 0 #c9a24a}.vxb:active{transform:translateY(2px);box-shadow:none}
+/* hiệu năng */
+.ring{animation:none!important}
+body.pfcover #scDao *,body.pfcover #scVuon *,body.pfcover #wx *,body.pfcover #scDao,body.pfcover #scVuon{animation-play-state:paused!important}
+body.pfsave #wx .wxr:nth-child(2n),body.pfsave #wx .wxr:nth-child(3n),body.pfsave #wx .wxsp:nth-child(2n){display:none}
+body.pfsave .p-fire,body.pfsave .p-leaf{filter:none}
 </style>
 </head>
 <body>
@@ -1955,7 +1960,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-gold]');if
  let more=0;for(const[id,b]of [...GB]){more+=goldTake(id,b);b.remove();GB.delete(id)}
  S.ts=now();save();renderHud()},true);
 setInterval(goldTick,1000);
-(function gpos(){for(const[id,b]of GB){const a=ACT.get(id);if(!a)continue;b.style.left=a.x+'px';b.style.top=(a.y-(a.el.offsetHeight||100)-30-(a.alt||0))+'px'}requestAnimationFrame(gpos)})();
+(function gpos(){for(const[id,b]of GB){const a=ACT.get(id);if(!a)continue;b.style.left=a.x+'px';const tn=performance.now();if(!a.ohc||a.ohc[1]<tn)a.ohc=[a.el.offsetHeight||100,tn+1500];b.style.top=(a.y-a.ohc[0]-30-(a.alt||0))+'px'}requestAnimationFrame(gpos)})();
 
 // ---------- đơn hàng khinh khí cầu ----------
 const ORD_N=3;
@@ -3395,6 +3400,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.valu
 if(SND.ac)musicTick();
 
 {const f=voxPlay;voxPlay=function(...x){const r=f.apply(this,x);try{if(VXA)VXA.addEventListener('playing',()=>musicTick(),{once:true})}catch(e){}return r}}
+
+// ---------- Tối ưu hiệu năng: đỡ giật, đỡ nóng máy ----------
+// Chế độ pin: 'auto' (điện thoại thì tiết kiệm), 'save' (luôn tiết kiệm), 'smooth' (mượt nhất)
+const PF={mode:()=>(S.pf||'auto'),save(){const m=PF.mode();return m==='save'||(m==='auto'&&(matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4))},
+ cover:()=>$('sheet').classList.contains('on')||!!$('acct')||!!document.querySelector('.intro'),
+ iv(){return PF.cover()?125:PF.save()?33:0}};
+function pfApply(){const b=document.body;b.classList.toggle('pfsave',PF.save());b.classList.toggle('pfcover',PF.cover())}
+new MutationObserver(pfApply).observe($('sheet'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>pfApply()).observe($('stage'),{childList:true});pfApply();
+// vòng vẽ đảo: 30 hình/giây khi tiết kiệm, 8 hình/giây khi bảng che đảo
+{const f=tick;let last=0;tick=function(t){const iv=PF.iv();if(iv&&t-last<iv-4){requestAnimationFrame(tick);return}last=t;return f(t)}}
+// bớt hạt hiệu ứng khi tiết kiệm hoặc khi bị che
+{const f=fx;fx=function(a,t,dx,cls){if(PF.cover())return;if(PF.save()&&cls!=='crumb'&&Math.random()<.4)return;return f(a,t,dx,cls)}}
+// cài đặt
+{const f=sndTile;sndTile=function(){const m=PF.mode(),B=(k,t)=>`<button type="button" class="btn ${m===k?'g':'w'}" data-pf="${k}">${t}</button>`;
+ return f()+`<div class="tile sndt"><b>⚡ Hiệu năng</b><div class="small">Tiết kiệm pin giảm hiệu ứng để máy mát, đỡ giật. Tự động: điện thoại sẽ tiết kiệm.</div><div class="row">${B('auto','🤖 Tự động')}${B('save','🔋 Tiết kiệm pin')}${B('smooth','✨ Mượt nhất')}</div></div>`}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pf]');if(!t)return;e.stopImmediatePropagation();S.pf=t.dataset.pf;save();pfApply();sheetFn&&sheetFn();toast(PF.save()?'🔋 Đã bật tiết kiệm pin':'✨ Đã chuyển sang mượt nhất')},true);
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
