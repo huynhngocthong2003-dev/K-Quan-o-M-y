@@ -3611,6 +3611,39 @@ BOOK.push(['🌈 Vườn nhiều tầng','Trong Vườn Mây, bấm ⬆️ / ⬇
  const dx=Math.abs(a.jx1-a.jx0);a.jd=Math.max(a.jd,dx*5+500);return r}}
 setInterval(()=>{for(const a of ACT.values()){if(!isFinite(a.x)||!isFinite(a.y)||Math.abs(a.x-WALK.cx)>WALK.rx*2.2||Math.abs(a.y-WALK.cy)>WALK.ry*3){const p=rndPt();a.x=p[0];a.y=p[1];a.vx=a.vy=0;a.alt=0;a.perch=null;if(!/held|drop/.test(a.state))setState(a,'idle',800)}}},2000);
 {const f=particle;particle=function(a){if(PF.cover()||(PF.save()&&Math.random()<(PF.idle()?.85:.6)))return;return f(a)}}
+
+// ---------- 🔎 Tìm rồng & cứu rồng bị mất ----------
+// Lưu "sổ rồng" trên máy (theo từng tài khoản). Rồng có trong sổ mà không còn trong tiến trình,
+// và không phải do bán / thả, thì cho phép đưa về.
+const FD={key:()=>'vmbr-drbook:'+(S.acct&&S.acct.u||'khach')};
+function fdBook(){try{return JSON.parse(localStorage.getItem(FD.key())||'{}')}catch(e){return{}}}
+function fdSave(B){try{localStorage.setItem(FD.key(),JSON.stringify(B))}catch(e){}}
+function fdNote(){const B=fdBook(),t=Date.now();for(const d of S.dragons){if(d.egg)continue;B[d.id]={d:JSON.parse(JSON.stringify(d)),t}}
+ const gone=new Set(S.gone||[]);for(const id in B)if(gone.has(+id)||t-B[id].t>14*864e5)delete B[id];fdSave(B)}
+const fdMissing=()=>{const B=fdBook(),have=new Set(S.dragons.map(d=>d.id)),gone=new Set(S.gone||[]);return Object.values(B).filter(x=>!have.has(x.d.id)&&!gone.has(x.d.id))};
+{const f=relDo;relDo=function(id){const d=dragonById(id);if(d&&REL&&!relBlock(d)){(S.gone||(S.gone=[])).push(id);if(S.gone.length>200)S.gone=S.gone.slice(-200);const B=fdBook();delete B[id];fdSave(B)}return f(id)}}
+let FDready=false;setTimeout(()=>{FDready=true;const m=fdMissing();if(m.length)fdAlert(m.length);fdNote()},15000);
+setInterval(()=>{if(FDready&&!fdMissing().length)fdNote();else if(FDready){/* đang có rồng thiếu: không ghi đè sổ */const B=fdBook(),t=Date.now();for(const d of S.dragons)if(!d.egg)B[d.id]={d:JSON.parse(JSON.stringify(d)),t};fdSave(B)}},20000);
+function fdAlert(n){dlBanner(`<b>🐉 Hình như thiếu ${n} bé rồng so với lần chơi trước!</b><div class="small">Có thể do mạng chập chờn hoặc chơi trên máy khác. Bạn có thể đưa các bé về.</div><div class="row"><button type="button" class="btn g" data-fdopen>🔎 Xem và đưa về</button><button type="button" class="btn w" data-fdlater>Để sau</button></div>`,30000)}
+function fdWhere(d){if(d.egg)return['🥚 Đang là trứng',''];if(d.away)return['🧭 Đang đi Thám Hiểm',''];const k=isl(d),I=ISL[k];return[`${I.e} ${I.n}`,k]}
+function findSheet(){const f=()=>{const ds=S.dragons.slice().sort((a,b)=>(a.egg?1:0)-(b.egg?1:0)||b.lv-a.lv),M=fdMissing();let h='';
+ if(M.length){h+=`<div class="tile" style="background:#fff3dc;border-color:#ffb43a"><b>⚠️ Rồng không còn trong tiến trình (${M.length})</b><div class="small">Các bé này có trong sổ rồng trên máy này nhưng không thấy trong tiến trình hiện tại, và không phải do bạn bán hay thả.</div><div class="tiles">`;
+  for(const x of M){const d=x.d,st=stageOf(d.lv);h+=`<div class="tile c"><img src="${img(d,st)}" alt="" style="height:70px;object-fit:contain"><b>${esc(d.nm||SPK[d.k].n)}</b><span class="small">Cấp ${d.lv} · thấy lần cuối ${new Date(x.t).toLocaleString('vi-VN')}</span><button type="button" class="btn g" data-fdback="${d.id}">Đưa về đảo</button></div>`}
+  h+=`</div></div>`}
+ h+=`<div class="small" style="text-align:center">Bạn có ${ds.filter(d=>!d.egg).length} rồng và ${ds.filter(d=>d.egg).length} trứng. Rồng sống ở đảo của nó; đi Thám Hiểm thì tạm vắng nhà.</div><div class="tiles">`;
+ for(const d of ds){const st=d.egg?0:stageOf(d.lv),[w,k]=fdWhere(d),here=k&&k===cur();
+  h+=`<div class="tile c">${d.egg?'<div class="em">🥚</div>':`<img src="${img(d,st)}" alt="" style="height:70px;object-fit:contain">`}<b>${esc(d.nm||SPK[d.k].n)}</b><span class="small">${d.egg?'':'Cấp '+d.lv+' · '}${w}</span>${k&&!here?`<button type="button" class="btn w" data-fdgo="${k}">Tới đảo này</button>`:here?'<span class="small">✅ Đang ở đảo này</span>':''}</div>`}
+ $('shBody').innerHTML=h+`</div>`};openSheet('🔎 Tìm Rồng','',f);f()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fdopen],[data-fdlater],[data-fdback],[data-fdgo],[data-fdfind]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
+ if(D.fdopen!==undefined){dlHide();findSheet()}
+ else if(D.fdlater!==undefined)dlHide();
+ else if(D.fdgo){closeSheet();setScene('dao');goIsl(D.fdgo)}
+ else if(D.fdfind!==undefined)findSheet();
+ else if(D.fdback){const x=fdMissing().find(x=>x.d.id===+D.fdback);if(!x)return;const d=JSON.parse(JSON.stringify(x.d));if(dragonById(d.id))d.id=S.nid++;else S.nid=Math.max(S.nid||1,d.id+1);delete d.away;
+  const k=isl(d);if(k!=='dao'&&!(S.isl||{})[k])d.isl='dao';S.dragons.push(d);const B=fdBook();delete B[x.d.id];B[d.id]={d,t:Date.now()};fdSave(B);toast(`🐉 ${d.nm||SPK[d.k].n} đã về nhà!`);change();sheetFn&&sheetFn()}},true);
+// nút trong Cài đặt
+{const f=sndTile;sndTile=function(){return f()+`<div class="tile sndt"><b>🔎 Tìm rồng</b><div class="small">Xem từng bé rồng đang ở đảo nào, đi Thám Hiểm hay còn là trứng; đưa về các bé bị mất.</div><div class="row"><button type="button" class="btn o" data-fdfind>🔎 Mở danh sách rồng</button></div></div>`}}
+BOOK.push(['🔎 Không thấy rồng?','Rồng sống ở đảo của nó (xem Các Đảo), rồng đi Thám Hiểm thì tạm vắng nhà. Vào Cài đặt → 🔎 Tìm rồng để xem từng bé đang ở đâu. Nếu game phát hiện thiếu rồng so với lần chơi trước (không phải do bán hay thả), sẽ hiện nút đưa các bé về. Chơi trên nhiều máy thì hãy đăng ký tài khoản để tiến trình đi theo bạn.']);
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
