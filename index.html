@@ -947,6 +947,12 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 body.pfcover #scDao *,body.pfcover #scVuon *,body.pfcover #wx *,body.pfcover #scDao,body.pfcover #scVuon{animation-play-state:paused!important}
 body.pfsave #wx .wxr:nth-child(2n),body.pfsave #wx .wxr:nth-child(3n),body.pfsave #wx .wxsp:nth-child(2n){display:none}
 body.pfsave .p-fire,body.pfsave .p-leaf{filter:none}
+/* chặn bôi đen / menu sao chép khi bấm nhanh nhiều lần */
+html,body,#stage,#stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{touch-action:manipulation}
+html input,html textarea,html [contenteditable],#stage input,#stage textarea,#stage [contenteditable],#chat .chlist,#chat .chlist *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#stage .rccode{-webkit-user-select:all;user-select:all}
+img{-webkit-user-drag:none;user-drag:none}
 </style>
 </head>
 <body>
@@ -3417,6 +3423,14 @@ new MutationObserver(()=>pfApply()).observe($('stage'),{childList:true});pfApply
 {const f=sndTile;sndTile=function(){const m=PF.mode(),B=(k,t)=>`<button type="button" class="btn ${m===k?'g':'w'}" data-pf="${k}">${t}</button>`;
  return f()+`<div class="tile sndt"><b>⚡ Hiệu năng</b><div class="small">Tiết kiệm pin giảm hiệu ứng để máy mát, đỡ giật. Tự động: điện thoại sẽ tiết kiệm.</div><div class="row">${B('auto','🤖 Tự động')}${B('save','🔋 Tiết kiệm pin')}${B('smooth','✨ Mượt nhất')}</div></div>`}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pf]');if(!t)return;e.stopImmediatePropagation();S.pf=t.dataset.pf;save();pfApply();sheetFn&&sheetFn();toast(PF.save()?'🔋 Đã bật tiết kiệm pin':'✨ Đã chuyển sang mượt nhất')},true);
+
+// ---------- Không cho bôi đen chữ / ảnh khi bấm nhanh ----------
+{const okSel=t=>t&&t.closest&&t.closest('input,textarea,[contenteditable],#chat .chlist,.rccode');
+ document.addEventListener('selectstart',e=>{if(!okSel(e.target))e.preventDefault()});
+ document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
+ document.addEventListener('dblclick',e=>{if(!okSel(e.target))e.preventDefault()},{passive:false});
+ document.addEventListener('contextmenu',e=>{if(!okSel(e.target))e.preventDefault()});
+ document.addEventListener('pointerup',()=>{const g=getSelection&&getSelection();if(g&&g.rangeCount&&!g.isCollapsed&&!okSel(document.activeElement)&&!okSel(g.anchorNode&&g.anchorNode.parentElement))g.removeAllRanges()},true)}
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
