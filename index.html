@@ -662,6 +662,20 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 #chat .chform{display:flex;gap:6px;padding:6px;border-top:2px solid #d6e8f8}
 #chat .chform input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 10px;border-radius:12px;border:2px solid #9ac6ee}
 #chat .chform .btn{padding:6px 14px}
+
+/* o ap */
+.nestfx{position:absolute;width:0;height:0;pointer-events:none}
+.nestfx i{position:absolute;left:-85px;top:-50px;width:170px;height:96px;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(#ffe08add,#ffb03a77 55%,#0000 72%);animation:nglow 2.4s ease-in-out infinite}
+.nestfx.hl3 i{background:radial-gradient(#ffb07add,#ff6a2a88 55%,#0000 72%)}.nestfx.hl4 i{background:radial-gradient(#c8f2ffee,#c27aff88 55%,#0000 72%)}.nestfx.hl5 i{width:200px;left:-100px;background:radial-gradient(#fff0a0ff,#ff5a1aaa 50%,#0000 72%)}
+.nestfx b{position:absolute;left:-60px;top:-60px;width:120px;height:80px;background-image:radial-gradient(2px 2px at 20% 70%,#fff6b0,#0000),radial-gradient(2px 2px at 70% 40%,#fff,#0000),radial-gradient(3px 3px at 45% 20%,#ffe27a,#0000),radial-gradient(2px 2px at 85% 75%,#ffd23a,#0000);animation:lairEmb 4s linear infinite;opacity:.9}
+.nestfx.hl2 b{display:none}
+@keyframes nglow{50%{opacity:.6;transform:scale(.92)}}
+.nestlv{min-width:44px;height:30px;padding:0 8px;border-radius:15px;background:linear-gradient(#fff6c8,#ffd23a);border:3px solid #b8860b;color:#6a4300;font-weight:900;font-size:15px;box-shadow:0 3px 0 #8a5a00}
+.hsh{display:flex;gap:16px;align-items:center;background:linear-gradient(90deg,#fff3d6,#ffe9c2);border-radius:16px;padding:10px 16px}
+.hnest{position:relative;display:grid;place-items:center;width:130px;height:110px}.hnest i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(#ffd86a,#ffb03a55 55%,#0000 72%);animation:nglow 2.4s ease-in-out infinite}
+.hnest.hl1 i{opacity:.3}.hnest.hl5 i{background:radial-gradient(#ffe27a,#ff5a1a88 50%,#0000 72%)}
+.hnest svg{position:relative}
+@media (prefers-reduced-motion:reduce){.nestfx i,.nestfx b,.hnest i{animation:none}}
 </style>
 </head>
 <body>
@@ -1134,11 +1148,12 @@ function potSvgOld(t){const P=POTS[t];
  const deco=t==='rong'?'<path d="M14 30 l6 -8 l6 8 M54 30 l6 -8 l6 8" fill="#ffd86a" stroke="#2b2140" stroke-width="2"/><circle cx="40" cy="38" r="6" fill="#ffd86a" stroke="#2b2140" stroke-width="2"/>':t==='may'?'<circle cx="22" cy="38" r="8" fill="#fff" stroke="#9fb4e0" stroke-width="2"/><circle cx="36" cy="34" r="9" fill="#fff" stroke="#9fb4e0" stroke-width="2"/><circle cx="52" cy="38" r="8" fill="#fff" stroke="#9fb4e0" stroke-width="2"/>':t==='pha'?'<path d="M22 22 l6 30 M50 22 l-4 30" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M58 30 l3 -6 l3 6 l-3 6z" fill="#fff"/>':'<path d="M18 36 h44" stroke="#9a4a20" stroke-width="3" opacity=".5"/>';
  return `<svg class="p" viewBox="0 0 80 62" aria-hidden="true"><ellipse cx="40" cy="58" rx="30" ry="5" fill="#0002"/><path d="M8 14h64l-7 40a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5Z" fill="${P.c}" ${OUT}/>${deco}<rect x="3" y="6" width="74" height="14" rx="7" fill="${P.c2}" ${OUT}/><ellipse cx="40" cy="12" rx="31" ry="4" fill="#5a3a1e"/></svg>`}
 function renderDao(){if(cur()!=='dao'){$('daoSpots').innerHTML='';return}
- const eg=S.dragons.filter(d=>d.egg);let h='';
+ const eg=S.dragons.filter(d=>d.egg);let h=hLv()>1?`<div class="nestfx hl${hLv()}" style="left:${NEST[0]}px;top:${NEST[1]}px;z-index:${NEST[1]-1}" aria-hidden="true"><i></i><b></b></div>`:'';
  const EP=[[0,0],[46,6],[-46,6],[24,-14],[-24,-14],[70,-6],[-70,-6]];
  if(!hatching){eg.forEach((d,i)=>{const s=SPK[d.k],r=left(d.egg)===0,o=EP[i%EP.length],x=NEST[0]+o[0]-37,y=NEST[1]+o[1]-60;
    h+=`<button type="button" class="spot egg" data-egg="${d.id}" style="left:${x}px;top:${y}px;z-index:${Math.round(y+60)}" aria-label="Trứng ${d.myst&&!r?'bí ẩn':esc(s.n)} ${r?'sẵn sàng nở':'đang ấp'}" ${r?'':`data-t0="${d.egg.t0}" data-dur="${d.egg.dur}"`}><svg viewBox="85 40 290 260">${d.myst&&!r?mystEgg('w'+d.id):eggK(d.k,s.el[0],'w'+d.id)}</svg><img alt="">${r?'<div class="bubble">!</div>':`<div class="pill" style="bottom:-16px" data-left>${fmt(left(d.egg))}</div>`}</button>`});
   if(!eg.length)h+=`<button type="button" class="spot" data-open="shop" style="left:${NEST[0]-50}px;top:${NEST[1]-40}px;width:100px;height:50px;z-index:${NEST[1]}" aria-label="Ổ trứng trống, mở Chợ Trứng"><span class="pill ol" style="bottom:auto;top:8px;background:#ffd86a;color:#fff">＋ Trứng</span></button>`;
+  h+=`<button type="button" class="spot nestlv" data-hatch style="left:${NEST[0]+48}px;top:${NEST[1]+14}px;z-index:${NEST[1]+70}" aria-label="Ổ ấp trứng cấp ${hLv()}, nâng cấp">🥚${hLv()}</button>`;
  }else{const keep=$('daoSpots').querySelectorAll('.egg');keep.forEach(e=>h+=e.outerHTML)}
  // kitchen pots
  const PX=KL.px;
@@ -1437,7 +1452,7 @@ function btAct(kind){if(!BT||BT.end)return;
    setMsg(useSkill(e,BT.me,BT.en,e.cd===0&&Math.random()<(e.boss?.45:.3)));setTimeout(step,850)};setTimeout(step,450)},850)}
 function btEnd(r){if(r==='win')qAdd('win');BT.end=r;BT.busy=false;BT.auto=false;
  if(BT.pvp!==undefined){if(r==='win'){const xu=60+Math.round((S.cup||0)/4);S.cup=(S.cup||0)+20;S.coins+=xu;BT.rw=`+20 🏆 · +${xu} xu`;S.riv=null}else{S.cup=Math.max(0,(S.cup||0)-10);BT.rw='(−10 🏆)'}gainP(r==='win'?8:2)}
- else if(r==='win'){const xu=40+BT.n*30,first=BT.n>(S.arena||0);S.coins+=xu;let extra='';if(first){S.arena=BT.n;S.sao=(S.sao||0)+5;extra=' · +5 ⭐';if(BT.boss){const ngo=SPE.filter(s=>!s[3]).map(s=>s[0]),k=ngo[Math.floor(Math.random()*ngo.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:SPK[k].inc},myst:1});extra+=' · 🥚 trứng bí ẩn'}}
+ else if(r==='win'){const xu=40+BT.n*30,first=BT.n>(S.arena||0);S.coins+=xu;let extra='';if(first){S.arena=BT.n;S.sao=(S.sao||0)+5;extra=' · +5 ⭐';if(BT.boss){const ngo=SPE.filter(s=>!s[3]).map(s=>s[0]),k=ngo[Math.floor(Math.random()*ngo.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:eggDur(k)},myst:1});extra+=' · 🥚 trứng bí ẩn'}}
   BT.me.forEach(u=>{const d=S.dragons.find(x=>x.id===u.id);if(d)addExp(d,10+BT.n*8)});gainP(5+BT.n*2);BT.rw=`+${xu} xu${extra} · rồng +${10+BT.n*8} KN`}
  S.ts=now();save();renderHud();renderWorld();sheetFn()}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
@@ -1597,7 +1612,7 @@ function drawWorld(t,dt){const z=BB.bz,s=BB.shake;BB.shake=Math.max(0,s-dt*40);B
   if(p.boss){c.globalCompositeOperation='source-over';c.fillStyle='rgba(40,0,40,.55)';c.beginPath();c.arc(p.x,p.y,r*.6,0,6.29);c.fill()}
   c.restore()})}
 function bossEnd(win){if(!BB||BB.done)return;if(win)qAdd('win');BB.done=true;cancelAnimationFrame(BB.raf);const B=BB.B;let rw='';
- if(win){const first=BB.i>=(S.boss||0),xu=B.lv*25;S.coins+=xu;rw=`+${xu} xu`;if(first){S.boss=BB.i+1;S.sao=(S.sao||0)+10;rw+=' · +10 ⭐'}if(first||Math.random()<.25){const sk=Object.keys(SPEC),k=sk[Math.floor(Math.random()*sk.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:SPK[k].inc}});rw+=' · 🥚 Trứng '+RN(k)+'!'}
+ if(win){const first=BB.i>=(S.boss||0),xu=B.lv*25;S.coins+=xu;rw=`+${xu} xu`;if(first){S.boss=BB.i+1;S.sao=(S.sao||0)+10;rw+=' · +10 ⭐'}if(first||Math.random()<.25){const sk=Object.keys(SPEC),k=sk[Math.floor(Math.random()*sk.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:eggDur(k)}});rw+=' · 🥚 Trứng '+RN(k)+'!'}
   const ex=8+B.lv;BB.U.forEach(u=>{const d=S.dragons.find(x=>x.id===u.id);if(d)addExp(d,ex)});rw+=` · mỗi rồng +${ex} KN`;gainP(10+B.lv/2|0)}
  else{const ex=4+B.lv/4|0;BB.U.forEach(u=>{const d=S.dragons.find(x=>x.id===u.id);if(d)addExp(d,ex)});rw=`Rồng vẫn được +${ex} KN. Nuôi rồng mạnh hơn rồi quay lại nhé!`}
  const r=document.createElement('div');r.className='aend';r.innerHTML=`<div class="aendbox"><div style="font-size:54px">${win?'🏆':'💤'}</div><b style="font-size:26px">${win?'Hạ gục '+B.n+'!':'Chưa hạ được boss'}</b><div>${rw}</div><button type="button" class="btn g" data-boss-out>Về đảo</button></div>`;BB.ov.appendChild(r);
@@ -1675,7 +1690,7 @@ setInterval(()=>{if(sheetFn&&$('sheet').classList.contains('on')&&$('shBody').qu
 
 function rareFx(){const f=document.createElement('div');f.className='rarefx';f.innerHTML='<i></i>'+Array.from({length:26},(_,i)=>`<b style="--a:${i*13.8}deg;--d:${(i%5)*.08}s"></b>`).join('');$('stage').appendChild(f);setTimeout(()=>f.remove(),2600)}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.rareEgg;if(!k)return;e.stopImmediatePropagation();const X=RARE[k]||SPEC[k];if(!X||(S.sao||0)<X.sao)return;
- S.sao-=X.sao;S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:SPK[k].inc}});floatAt(t,'-'+X.sao+' ⭐');toast('✨ Trứng '+RN(k)+' đã được đặt vào ổ trên Đảo Rồng!');change()},true);
+ S.sao-=X.sao;S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:eggDur(k)}});floatAt(t,'-'+X.sao+' ⭐');toast('✨ Trứng '+RN(k)+' đã được đặt vào ổ trên Đảo Rồng!');change()},true);
 // ---------- thăm đảo hàng xóm ----------
 const NBR=[{n:'Bé Mây',k:'mochi',i:'dao'},{n:'Lửa Nhỏ',k:'ot-do',i:'lua'},{n:'Sương Mai',k:'suong-mu',i:'bang'},{n:'Sấm Nhí',k:'tia-chop',i:'sam'},{n:'Cầu Vồng',k:'keo-bong',i:'sang'},{n:'Bông Gòn',k:'ech-com',i:'dao'}];
 const NBMAX=8;
@@ -1866,7 +1881,7 @@ function questSheet(){const f=()=>{const D=dailyInit(),R=qRw();
   D.q.forEach((q,i)=>{const Q=QPOOL[q.t],full=q.c>=q.n;h+=`<div class="qi ${q.ok?'ok':''}">${GI(Q[0],'qic')}<div class="qt"><b>${Q[1]} ${q.n} lần</b><div class="qbar"><span style="width:${q.c/q.n*100}%"></span><em>${q.c}/${q.n}</em></div></div>${q.ok?'<span class="small">Đã nhận ✔</span>':`<button type="button" class="btn ${full?'g':'w'}" data-q-take="${i}" ${full?'':'disabled'}>Nhận</button>`}</div>`});
   const all=D.q.every(q=>q.ok);h+=`</div><div class="qbox ${D.box?'open':''}">${GI(D.box?'img/it/q-chest-open.webp':'img/it/q-chest.webp','cic')}<div><b>Rương hoàn thành</b><div class="small">Xong cả 4 nhiệm vụ: +${150+S.plv*20} ${XU} · +8 ${SAO}</div></div>${D.box?'<span class="small">Đã mở ✔</span>':`<button type="button" class="btn o" data-q-box ${all?'':'disabled'}>Mở rương</button>`}</div>`;
   $('shBody').innerHTML=h};openSheet('Nhiệm Vụ Hằng Ngày','',f);f()}
-function giveEgg(){const ngo=SPE.filter(ngoOk).map(s=>s[0]),k=ngo[Math.floor(Math.random()*ngo.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:SPK[k].inc},myst:1})}
+function giveEgg(){const ngo=SPE.filter(ngoOk).map(s=>s[0]),k=ngo[Math.floor(Math.random()*ngo.length)];S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:eggDur(k)},myst:1})}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset,Q=S.daily;
  if(D.open==='quest'){questSheet()}
  else if('qLogin' in D){const d=dailyInit();if(d.lg)return;const[k,v]=LOGIN[d.streak-1];if(k==='xu')S.coins+=v;else if(k==='sao')S.sao=(S.sao||0)+v;else giveEgg();d.lg=1;floatAt(t,'+'+rwTxt([k,v]));toast('Quà ngày '+d.streak+': '+rwTxt([k,v])+(k==='egg'?' — trứng đã nằm trong tổ!':''));change();qBadge()}
@@ -1920,7 +1935,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(D.bsel){const id=+D.bsel,sel=breedPick(),i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else{sel.push(id);if(sel.length>2)sel.shift()}sheetFn&&sheetFn()}
  else if('breedgo' in D){const sel=breedPick();if(sel.length!==2||S.coins<BREED_COST)return;S.coins-=BREED_COST;S.breed={a:sel[0],b:sel[1],t0:now(),dur:BREED_DUR};S.breedSel=[];toast('Hai rồng đã vào hang lai tạo!');change()}
  else if('breedtake' in D){const B=S.breed;if(!B||left(B)>0)return;const A=S.dragons.find(d=>d.id===B.a),C=S.dragons.find(d=>d.id===B.b);const k=A&&C?breedResult(A,C):SPE[Math.floor(Math.random()*SPE.length)][0];
-  S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:SPK[k].inc},myst:1});S.breed=null;gainP(10);closeSheet();toast(RARE[k]?'✨ Quả trứng lai tỏa ánh kim lấp lánh… hình như là trứng hiếm!':'Trứng lai đã vào ổ trên Đảo Rồng. Ấp xong mới biết là rồng gì!');change()}
+  S.dragons.push({id:S.nid++,k,lv:1,exp:0,egg:{t0:now(),dur:eggDur(k)},myst:1});S.breed=null;gainP(10);closeSheet();toast(RARE[k]?'✨ Quả trứng lai tỏa ánh kim lấp lánh… hình như là trứng hiếm!':'Trứng lai đã vào ổ trên Đảo Rồng. Ấp xong mới biết là rồng gì!');change()}
  else return;e.stopImmediatePropagation()},true);
 
 
@@ -2002,8 +2017,8 @@ document.addEventListener('click',e=>{
   qAdd('cook');S.pots[i]={r:D.cook,t0:now(),dur:cookTime(r)*sp()/1000*FQ.t,y};if(D.cook==='banhmay')S.tut=1;toast(msg||FQ.m+' '+r.n+(FQ.y>0?' (+1 phần)':FQ.y<0?' (−1 phần)':'')+'.');change()});return}
  if(D.sell){const[kind,k]=D.sell.split(':'),src=kind==='inv'?CROPS:RECS;if(!(S[kind][k]>0))return;S[kind][k]--;S.coins+=src[k].sell;floatAt(t,'+'+src[k].sell+' xu');change();return}
  if(D.buy){const k=D.buy;let key=k,price;if(k==='?'){price=MYST;const ngo=SPE.filter(ngoOk).map(s=>s[0]),have=new Set(S.dragons.map(d=>d.k)),pool=ngo.filter(x=>!have.has(x)),arr=pool.length?pool:ngo;key=arr[Math.floor(Math.random()*arr.length)]}else price=SPK[k].price;
-  if(S.coins<price)return;S.coins-=price;S.dragons.push({id:S.nid++,k:key,lv:1,exp:0,egg:{t0:now(),dur:SPK[key].inc},myst:k==='?'});toast('Trứng đã được đặt vào ổ trên Đảo Rồng.');change();return}
- if(D.egg){const d=dragonById(+D.egg);if(!d||!d.egg)return;if(left(d.egg)>0){toast('Trứng còn '+fmt(left(d.egg))+' nữa mới nở.');return}
+  if(S.coins<price)return;S.coins-=price;S.dragons.push({id:S.nid++,k:key,lv:1,exp:0,egg:{t0:now(),dur:eggDur(key)},myst:k==='?'});toast('Trứng đã được đặt vào ổ trên Đảo Rồng.');change();return}
+ if(D.egg){const d=dragonById(+D.egg);if(!d||!d.egg)return;if(left(d.egg)>0){hatchSheet();return}
   const svg=t.querySelector('svg'),im=t.querySelector('img');t.querySelectorAll('.bubble,.nestbowl').forEach(x=>x.remove());hatching=true;t.disabled=true;
   hatch(svg,im,img(d,1),SPK[d.k].el[0],null,()=>{hatching=false;delete d.egg;delete d.myst;gainP(20);if(!S.helper)S.helper=d.id;toast(RARE[d.k]?'🎉 Chúc mừng! Bạn vừa ấp nở '+RN(d.k)+' — '+RARE[d.k].t+'!':'Chào mừng '+RN(d.k)+'!');if(RARE[d.k])rareFx();change()});return}
  if(D.drag){dragonSheet(+D.drag);return}
@@ -2089,6 +2104,7 @@ function expClaim(i,t){const x=S.exped[i];if(!x||left(x)>0)return;const z=EXPD[x
  S.exDone=evo;change();openSheet('Rồng đã trở về!',html,null)}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if(D.open==='exp'){e.stopImmediatePropagation();expSheet();return}
+ if('hatch' in D){e.stopImmediatePropagation();hatchSheet();return}
  if(D.exz!==undefined){S.expSel={z:+D.exz,ids:[]};sheetFn();return}
  if('exback' in D){S.expSel=null;sheetFn();return}
  if(D.expick){const id=+D.expick,P=S.expSel.ids,j=P.indexOf(id);if(j>=0)P.splice(j,1);else if(P.length<3)P.push(id);sheetFn();return}
@@ -2131,6 +2147,26 @@ function chMove(e){if(!CHDRAG.on)return;const dx=(e.clientX-CHDRAG.sx)/FITK,dy=(
  const x=Math.max(0,Math.min(CHDRAG.W-c.offsetWidth,CHDRAG.x0+dx)),y=Math.max(0,Math.min(720-c.offsetHeight,CHDRAG.y0+dy));c.style.left=x+'px';c.style.top=y+'px';c.style.right='auto';c.style.bottom='auto'}
 function chUp(){if(!CHDRAG.on)return;CHDRAG.on=false;if(CHDRAG.moved){const c=$('chat');S.ui.chat=[c.offsetLeft,c.offsetTop];save();setTimeout(()=>CHDRAG.moved=false,50)}}
 ['chHead','chBubble'].forEach(id=>{const h=$(id);h.addEventListener('pointerdown',chDown);h.addEventListener('pointermove',chMove);h.addEventListener('pointerup',chUp);h.addEventListener('pointercancel',chUp)});
+
+// ---------- Ổ Ấp Trứng: nâng cấp + ấp nhanh ----------
+const HATCH=[null,{m:1,xu:0,lv:1,n:'Ổ Rơm'},{m:.85,xu:800,lv:5,n:'Ổ Lông Mây'},{m:.7,xu:2000,lv:9,n:'Ổ Đá Ấm'},{m:.55,xu:4500,lv:13,n:'Ổ Pha Lê'},{m:.4,xu:9000,lv:18,n:'Ổ Lửa Thần'}];
+const hLv=()=>Math.min(5,S.hlv||1),eggDur=k=>Math.max(20,Math.round(SPK[k].inc*HATCH[hLv()].m));
+const rushCost=d=>Math.max(1,Math.ceil(left(d.egg)/180000));// 1 ⭐ cho mỗi 3 phút còn lại
+function hatchSheet(){const f=()=>{const L=hLv(),H=HATCH[L],N=HATCH[L+1],eg=S.dragons.filter(d=>d.egg);
+ let h=`<div class="hsh"><div class="hnest hl${L}"><i></i><svg viewBox="85 40 290 260" style="width:90px">${eg[0]?eggK(eg[0].k,SPK[eg[0].k].el[0],'hs'):mystEgg('hs')}</svg></div><div><b style="font-size:22px">${H.n} · Cấp ${L}/5</b><div class="small">Trứng nở nhanh hơn <b>${Math.round((1-H.m)*100)}%</b> so với ổ thường.</div>`;
+ if(N)h+=`<div class="small" style="margin-top:4px">Lên <b>${N.n}</b>: nở nhanh hơn ${Math.round((1-N.m)*100)}% · cần cấp ${N.lv} · ${N.xu} xu</div><button type="button" class="btn o" data-hup ${S.plv>=N.lv&&S.coins>=N.xu?'':'disabled'} style="margin-top:6px">⬆️ Nâng cấp ổ (${N.xu} xu)</button>${S.plv<N.lv?`<span class="small"> Mở ở cấp ${N.lv}</span>`:''}`;
+ else h+=`<div class="small" style="margin-top:4px">Ổ đã đạt cấp cao nhất. 🔥</div>`;
+ h+=`</div></div><div class="small" style="text-align:center;margin:8px 0">Trứng đang ấp. Dùng ⭐ để sưởi ấm cho nở ngay (bạn có ${S.sao||0} ⭐).</div><div class="tiles">`;
+ eg.forEach(d=>{const r=left(d.egg)===0,c=rushCost(d),s=SPK[d.k];h+=`<div class="tile c"><svg viewBox="85 40 290 260" style="width:70px">${d.myst&&!r?mystEgg('hq'+d.id):eggK(d.k,s.el[0],'hq'+d.id)}</svg><b>${d.myst?'Trứng bí ẩn':'Trứng '+esc(RN(d.k))}</b><div class="qbar" style="width:100%"><span style="width:${prog(d.egg)*100}%"></span><em>${r?'Sẵn sàng nở!':'còn '+fmt(left(d.egg))}</em></div>${r?'<span class="small">Chạm trứng trên đảo để nở</span>':`<button type="button" class="btn o" data-rush="${d.id}" ${(S.sao||0)>=c?'':'disabled'}>🔥 Nở ngay · ${c} ⭐</button>`}</div>`});
+ if(!eg.length)h+=`<div class="tile">Chưa có trứng nào. Mua ở Chợ Trứng nhé!</div>`;
+ $('shBody').innerHTML=h+'</div>'};openSheet('🥚 Ổ Ấp Trứng','',f);f()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+ if('hup' in D){e.stopImmediatePropagation();const L=hLv(),N=HATCH[L+1];if(!N||S.plv<N.lv||S.coins<N.xu)return;S.coins-=N.xu;
+  // trứng đang ấp cũng được rút ngắn phần thời gian còn lại
+  const ratio=N.m/HATCH[L].m;S.dragons.forEach(d=>{if(d.egg&&left(d.egg)>0){const el=now()-d.egg.t0,tot=durMs(d.egg.dur),rem=tot-el,nr=rem*ratio;d.egg.dur=(el+nr)*sp()/1000}});
+  S.hlv=L+1;floatAt(t,'🏠 '+N.n);toast(`🥚 Ổ ấp lên cấp ${L+1}: ${N.n}! Trứng nở nhanh hơn ${Math.round((1-N.m)*100)}%.`);gainP(10);change();sheetFn();return}
+ if(D.rush){e.stopImmediatePropagation();const d=dragonById(+D.rush);if(!d||!d.egg||left(d.egg)===0)return;const c=rushCost(d);if((S.sao||0)<c)return;S.sao-=c;d.egg.t0=now()-durMs(d.egg.dur);floatAt(t,'🔥 Ấm sực!');toast('Trứng đã được sưởi ấm, chạm vào trứng trên đảo để nở!');change();sheetFn();return}
+},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
