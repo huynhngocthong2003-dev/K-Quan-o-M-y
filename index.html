@@ -204,8 +204,9 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 .afl.big{font-size:34px;color:#ffe14a}.afl.heal{color:#eaffd9;text-shadow:0 2px 0 #1b8a2a,2px 0 0 #1b8a2a,-2px 0 0 #1b8a2a,0 -2px 0 #1b8a2a}
 .aend{position:absolute;inset:0;z-index:700;background:#0007;display:grid;place-items:center}
 .aendbox{background:linear-gradient(#fffaf0,#f6e8c8);border:6px solid var(--gold);border-radius:24px;padding:24px 40px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:560px}
-#golds{position:absolute;inset:0;pointer-events:none;z-index:3}
+#golds{position:absolute;inset:0;pointer-events:none;z-index:5000}
 #golds .gold{position:absolute;pointer-events:auto;transform:translateX(-50%);white-space:nowrap;padding:3px 10px 3px 8px;border-radius:16px;background:linear-gradient(#fff6c8,#ffd23a);border:3px solid #b8860b;color:#6a4300;font-weight:900;font-size:16px;box-shadow:0 3px 0 #8a5a00;cursor:pointer;animation:gbob 1.6s ease-in-out infinite}
+#golds .gold{display:inline-flex;align-items:center;gap:4px}#golds .gold .gic{width:22px;height:22px;object-fit:contain}
 #golds .gold.full{background:linear-gradient(#fff,#ffe56a);box-shadow:0 0 12px #ffe14a,0 3px 0 #8a5a00}
 @keyframes gbob{50%{transform:translateX(-50%) translateY(-6px)}}
 .ords{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
@@ -626,10 +627,47 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 @keyframes rcspin{to{transform:rotate(360deg)}}
 .gpot.rarec.ready .crop img{filter:drop-shadow(0 0 10px #fff6b0) drop-shadow(0 0 4px #ffd23a)}
 @media (prefers-reduced-motion:reduce){.gpot.rarec::before{animation:none}}
+
+/* khung hinh dien thoai */
+#safeProbe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bgfill{position:absolute;inset:-30px;background:#1aa6dc center/cover no-repeat;filter:blur(14px) saturate(1.15) brightness(.97);z-index:0}
+.scene{inset:0 auto 0 var(--ox,0px);width:1280px}
+#stage.wide .scene .bgimg{-webkit-mask-image:linear-gradient(90deg,#0000,#000 60px,#000 calc(100% - 60px),#0000);mask-image:linear-gradient(90deg,#0000,#000 60px,#000 calc(100% - 60px),#0000)}
+.hl{margin-left:var(--sl,0px)}.hr{margin-right:var(--sr,0px)}#quest{margin-left:var(--ox,0px)}
+#arena .world{left:var(--ox,0px);right:auto;width:1280px}
+/* thu gon */
+.rp,#navL{transition:translate .35s cubic-bezier(.5,0,.3,1.2),opacity .3s}
+#stage.cr .rp{translate:calc(260px + var(--sr,0px)) 0;opacity:0;pointer-events:none}
+#stage.cl #navL{translate:calc(-100% - 40px - var(--sl,0px)) 0;opacity:0;pointer-events:none}
+.tg{width:42px;height:42px;border-radius:50%;background:linear-gradient(#fff,#e9e3ff);border:3px solid #6a48f0;box-shadow:0 3px 0 #3a2a90;color:#3a2a90;font-size:24px;font-weight:900;display:grid;place-items:center;line-height:1;transition:right .35s,left .35s,bottom .35s,top .35s}
+.tg span{display:block;margin-top:-3px;transition:transform .35s}
+#tgR{right:240px;top:44px}#stage.cr #tgR{right:16px}#stage.cr #tgR span{transform:rotate(180deg)}
+#tgL{left:16px;bottom:128px}#stage.cl #tgL{bottom:30px}#stage.cl #tgL span{transform:rotate(180deg)}
+/* chat the gioi */
+#chat{left:calc(var(--sl,0px) + 120px);top:250px;z-index:70;touch-action:none}
+#chat .chmin{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#c9f0ff,#3a8fd8 75%);border:4px solid #fff;box-shadow:0 4px 0 #1d4f8a,0 6px 14px #0005;font-size:30px;display:grid;place-items:center;cursor:grab}
+#chat .chmin b{position:absolute;right:-6px;top:-6px;min-width:24px;height:24px;border-radius:12px;background:#e2463f;color:#fff;font-size:13px;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+#chat .chmin b:empty{display:none}
+#chat .chwin{display:none;width:340px;background:#fffdf6ee;border:4px solid #3a8fd8;border-radius:18px;box-shadow:0 8px 24px #0006;overflow:hidden}
+#chat.open .chwin{display:block}#chat.open .chmin{display:none}
+#chat .chhead{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:linear-gradient(#5ab0f0,#2f80d0);color:#fff;cursor:grab;user-select:none}
+#chat .chhead b{font-size:17px}#chat .chhead .small{opacity:.9;font-size:12px;flex:1}
+#chat .chx{width:30px;height:30px;border-radius:50%;background:#fff3;color:#fff;font-weight:900}
+#chat .chlist{height:210px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;user-select:text;touch-action:pan-y}
+#chat .chm{background:#fff;border:2px solid #d6e8f8;border-radius:12px;padding:4px 8px;font-size:14px;max-width:92%;display:flex;flex-direction:column}
+#chat .chm b{font-size:12px;color:#2f80d0}#chat .chm b i{font-style:normal;color:#9a8fb0;font-weight:700}
+#chat .chm span{word-break:break-word}#chat .chm time{font-size:10px;color:#9a8fb0;align-self:flex-end}
+#chat .chm.me{align-self:flex-end;background:#fff4d6;border-color:#f3d08a}#chat .chm.me b{color:#c07a00}
+#chat .chsys{font-size:12px;color:#7a6f96;text-align:center;padding:4px}
+#chat .chform{display:flex;gap:6px;padding:6px;border-top:2px solid #d6e8f8}
+#chat .chform input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 10px;border-radius:12px;border:2px solid #9ac6ee}
+#chat .chform .btn{padding:6px 14px}
 </style>
 </head>
 <body>
+<div id="safeProbe" aria-hidden="true"></div>
 <div id="stage">
+ <div id="bgfill" aria-hidden="true"></div>
  <section class="scene on" id="scDao" aria-label="Đảo Rồng">
   <svg class="bg" id="svDao" viewBox="0 0 1280 720" aria-hidden="true"></svg>
   <div class="bgimg" id="bgDao"></div>
@@ -649,17 +687,17 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
  <div class="hud" id="quest" aria-live="polite"></div>
  <div class="hud" id="tray" aria-label="Kéo thả cho rồng"><button type="button" class="tr" data-tray="ball" aria-label="Kéo quả bóng thả vào đảo"><span class="trb"></span><span class="lb ol">Bóng</span></button><button type="button" class="tr" data-tray="food" aria-label="Kéo đồ ăn thả vào đảo"><span class="tre">🍲</span><span class="cnt ol"></span><span class="lb ol">Đồ Ăn</span></button></div>
 
- <button type="button" class="hud rd" data-open="event" style="right:18px;top:238px;background:radial-gradient(circle at 40% 35%,#ffb3e0,#c2368a 75%)" aria-label="Sự kiện"><span><img class="ic" src="img/ui/ic-le-hoi.webp" alt=""></span><span class="lb ol">Sự Kiện</span></button>
- <button type="button" class="hud rd" id="giftBtn" style="right:18px;top:126px" aria-label="Quà"><span><img class="ic" src="img/ui/ic-qua.webp" alt=""></span><span class="lb ol">Quà</span></button>
- <button type="button" class="hud rd" data-open="book" style="right:18px;top:14px" aria-label="Sưu tập rồng"><span><img class="ic" src="img/ui/ic-sach.webp" alt=""></span><span class="lb ol">Sưu Tập</span></button>
- <button type="button" class="hud rd" id="expBtn" data-open="exp" style="right:18px;top:462px;background:radial-gradient(circle at 40% 35%,#b8f0d0,#2a9a74 75%)" aria-label="Thám hiểm"><span>🧭</span><span class="lb ol">Thám Hiểm</span></button>
- <button type="button" class="hud rd" data-open="arena" style="right:18px;top:350px;background:radial-gradient(circle at 40% 35%,#ff9a7a,#c23a2a 75%)" aria-label="Đấu trường"><span>⚔️</span><span class="lb ol">Đấu Rồng</span></button>
- <button type="button" class="hud rd" id="fbBtn" data-open="fb" style="right:130px;top:14px;background:radial-gradient(circle at 40% 35%,#ffc2e0,#d0457f 75%)" aria-label="Bạn bè"><span><img class="ic" src="img/ui/ic-rong.webp" alt=""></span><span class="lb ol">Bạn Bè</span></button>
- <button type="button" class="hud rd" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
- <button type="button" class="hud rd" id="qBtn" data-open="quest" style="right:130px;top:238px;background:radial-gradient(circle at 40% 35%,#c9ffb0,#3fa24a 75%)" aria-label="Nhiệm vụ hằng ngày"><span><img class="ic" src="img/it/q-scroll.webp" alt=""></span><span class="lb ol">Nhiệm Vụ</span></button>
- <button type="button" class="hud rd" id="ordBtn" data-open="ord" style="right:130px;top:350px;background:radial-gradient(circle at 40% 35%,#9fe6ff,#2f8fd0 75%)" aria-label="Đơn hàng"><span><img class="ic" src="img/it/q-balloon.webp" alt=""></span><span class="lb ol">Đơn Hàng</span></button>
+ <button type="button" class="hud rd rp" data-open="event" style="right:18px;top:238px;background:radial-gradient(circle at 40% 35%,#ffb3e0,#c2368a 75%)" aria-label="Sự kiện"><span><img class="ic" src="img/ui/ic-le-hoi.webp" alt=""></span><span class="lb ol">Sự Kiện</span></button>
+ <button type="button" class="hud rd rp" id="giftBtn" style="right:18px;top:126px" aria-label="Quà"><span><img class="ic" src="img/ui/ic-qua.webp" alt=""></span><span class="lb ol">Quà</span></button>
+ <button type="button" class="hud rd rp" data-open="book" style="right:18px;top:14px" aria-label="Sưu tập rồng"><span><img class="ic" src="img/ui/ic-sach.webp" alt=""></span><span class="lb ol">Sưu Tập</span></button>
+ <button type="button" class="hud rd rp" id="expBtn" data-open="exp" style="right:18px;top:462px;background:radial-gradient(circle at 40% 35%,#b8f0d0,#2a9a74 75%)" aria-label="Thám hiểm"><span>🧭</span><span class="lb ol">Thám Hiểm</span></button>
+ <button type="button" class="hud rd rp" data-open="arena" style="right:18px;top:350px;background:radial-gradient(circle at 40% 35%,#ff9a7a,#c23a2a 75%)" aria-label="Đấu trường"><span>⚔️</span><span class="lb ol">Đấu Rồng</span></button>
+ <button type="button" class="hud rd rp" id="fbBtn" data-open="fb" style="right:130px;top:14px;background:radial-gradient(circle at 40% 35%,#ffc2e0,#d0457f 75%)" aria-label="Bạn bè"><span><img class="ic" src="img/ui/ic-rong.webp" alt=""></span><span class="lb ol">Bạn Bè</span></button>
+ <button type="button" class="hud rd rp" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
+ <button type="button" class="hud rd rp" id="qBtn" data-open="quest" style="right:130px;top:238px;background:radial-gradient(circle at 40% 35%,#c9ffb0,#3fa24a 75%)" aria-label="Nhiệm vụ hằng ngày"><span><img class="ic" src="img/it/q-scroll.webp" alt=""></span><span class="lb ol">Nhiệm Vụ</span></button>
+ <button type="button" class="hud rd rp" id="ordBtn" data-open="ord" style="right:130px;top:350px;background:radial-gradient(circle at 40% 35%,#9fe6ff,#2f8fd0 75%)" aria-label="Đơn hàng"><span><img class="ic" src="img/it/q-balloon.webp" alt=""></span><span class="lb ol">Đơn Hàng</span></button>
 
- <nav class="hud" style="left:16px;bottom:20px;display:flex;gap:14px" aria-label="Khu vực">
+ <nav class="hud" id="navL" style="left:16px;bottom:20px;display:flex;gap:14px" aria-label="Khu vực">
   <button type="button" class="sq" data-scene="dao" aria-label="Đảo Rồng" style="position:relative"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Đảo Rồng</span></button>
   <button type="button" class="sq" data-scene="vuon" aria-label="Vườn Mây" style="position:relative"><span><img class="ic" src="img/ui/ic-vuon.webp" alt=""></span><span class="lb ol">Vườn Mây</span></button>
   <button type="button" class="sq" data-open="kitchen" aria-label="Bếp" style="position:relative"><span><img class="ic" src="img/ui/ic-bep.webp" alt=""></span><span class="lb ol">Bếp</span></button>
@@ -671,6 +709,12 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
  <button type="button" class="hud rd" data-open="shop" style="right:150px;bottom:20px" aria-label="Chợ Trứng"><span><img class="ic" src="img/ui/ic-trung.webp" alt=""></span><span class="lb ol">Chợ Trứng</span></button>
  <button type="button" class="hud rd" data-open="store" style="right:20px;bottom:14px;width:118px;height:118px;font-size:58px" aria-label="Kho"><span><img class="ic" src="img/ui/ic-kho.webp" alt=""></span><span class="lb ol">Kho</span></button>
 
+ <button type="button" class="hud tg" id="tgR" aria-label="Thu gọn bảng công cụ bên phải" aria-expanded="true"><span>»</span></button>
+ <button type="button" class="hud tg" id="tgL" aria-label="Thu gọn thanh công cụ dưới" aria-expanded="true"><span>«</span></button>
+ <div class="hud" id="chat" role="region" aria-label="Chat thế giới"><button type="button" class="chmin" id="chBubble" aria-label="Mở chat thế giới">💬<b id="chUnread"></b></button>
+  <div class="chwin"><div class="chhead" id="chHead"><b>💬 Chat Thế Giới</b><span class="small" id="chOn"></span><button type="button" class="chx" id="chClose" aria-label="Thu nhỏ chat">—</button></div>
+  <div class="chlist" id="chList" aria-live="polite"></div>
+  <form class="chform" id="chForm"><input id="chIn" maxlength="80" placeholder="Nhắn gì đó cho cả thế giới…" autocomplete="off" aria-label="Tin nhắn"><button type="submit" class="btn o">Gửi</button></form></div></div>
  <div class="veil" id="veil"></div>
  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><header class="ol" id="shTitle"></header><button type="button" class="x" data-close aria-label="Đóng">✕</button><div class="body" id="shBody"></div></section>
  <div id="toast" aria-live="polite"></div>
@@ -824,7 +868,7 @@ Object.assign(CROPS,{
  samvang:{n:'Quả Sấm Hoàng Kim',e:'🌩️',cost:0,time:400,y:2,sell:90,lv:99,el:'Điện',ri:2,sao:18,ps:35,d:'Quả vàng tích đầy sấm sét, chạm vào tê tê.'},
  linhchi:{n:'Linh Chi Rồng',e:'🎋',cost:0,time:300,y:2,sell:75,lv:99,el:'Thảo Mộc',ri:3,sao:15,ps:25,d:'Nấm linh chi hình sừng rồng, bổ ơi là bổ.'},
  cauvong:{n:'Hoa Cầu Vồng',e:'🌈',cost:0,time:500,y:2,sell:120,lv:99,el:'Ánh Sáng',ri:4,sao:22,ps:45,d:'Mỗi cánh một màu, nhụy lấp lánh như sao.'},
- tienvang:{n:'Cây Hái Ra Vàng',e:'🪙',cost:0,time:600,y:3,sell:150,lv:99,el:null,ri:5,sao:25,ps:60,d:'Lá là những đồng xu vàng óng.'}});
+ tienvang:{n:'Cây Hái Ra Vàng',e:'💰',cost:0,time:600,y:3,sell:150,lv:99,el:null,ri:5,sao:25,ps:60,d:'Lá là những đồng xu vàng óng.'}});
 const RARECROP=Object.keys(CROPS).filter(k=>CROPS[k].ri!==undefined),isRC=k=>CROPS[k]&&CROPS[k].ri!==undefined,seeds=()=>S.seeds||(S.seeds={});
 for(const c of Object.values(CROPS))c.time*=6;// cây lớn lâu hơn: 2p → 11p
 const RECS={
@@ -1245,7 +1289,14 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
 
 // ---------- scenes ----------
 function setScene(s){scene=s;$('stage').classList.toggle('vuon',s==='vuon');$('scDao').classList.toggle('on',s==='dao');$('scVuon').classList.toggle('on',s==='vuon');document.querySelectorAll('[data-scene]').forEach(b=>{b.classList.toggle('on',b.dataset.scene===s);b.setAttribute('aria-pressed',b.dataset.scene===s)})}
-function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+// khung hình: màn hình điện thoại dài (iPhone, Galaxy ~19.5:9) thì nới rộng sân khấu cho khớp, chừa tai thỏ / thanh điều hướng
+function fit(){const vv=window.visualViewport,iw=vv?vv.width:innerWidth,ih=vv?vv.height:innerHeight,W=Math.round(Math.min(1720,Math.max(1280,720*iw/ih))),k=Math.min(iw/W,ih/720),st=$('stage');
+ st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
+ const cs=getComputedStyle($('safeProbe')),px=v=>(parseFloat(v)||0)/k;st.style.setProperty('--sl',px(cs.paddingLeft)+'px');st.style.setProperty('--sr',px(cs.paddingRight)+'px');st.style.setProperty('--sb',px(cs.paddingBottom)+'px');
+ FITK=k;syncFill()}
+let FITK=1;
+function syncFill(){const sc=document.querySelector('.scene.on .bgimg'),f=$('bgfill');if(!f)return;const bi=sc&&getComputedStyle(sc).display!=='none'?sc.style.backgroundImage:'';if(f.dataset.bi!==bi){f.dataset.bi=bi;f.style.backgroundImage=bi||'none'}}
+function hudSides(){document.querySelectorAll('#stage > .hud').forEach(el=>{if(el.id==='quest'||el.id==='chat')return;const x=el.offsetLeft+el.offsetWidth/2;el.classList.add(x<640?'hl':'hr')})}
 function tryBg(id,url,cb){const im=new Image();im.onload=()=>{const e=$(id);e.style.backgroundImage=`url(${url})`;e.style.display='block';cb&&cb()};im.src=url}
 
 // ---------- sheets (new) ----------
@@ -1575,7 +1626,7 @@ function goldTick(){const L=goldLayer();for(const[id,b]of GB)if(!ACT.has(id)){b.
   const show=v>=Math.max(3,cap*.12)&&!['held','drop','swim'].includes(a.state);
   if(!show){if(b){b.remove();GB.delete(id)}continue}
   if(!b){b=document.createElement('button');b.type='button';b.className='gold';b.dataset.gold=id;b.setAttribute('aria-label','Thu xu của '+SPK[d.k].n);L.appendChild(b);GB.set(id,b)}
-  const t='🪙 '+v;if(b.textContent!==t)b.textContent=t;b.classList.toggle('full',v>=cap)}}
+  const t=String(v);if(b.dataset.v!==t){b.dataset.v=t;b.innerHTML='<img class="gic" src="img/ui/ic-xu.webp" alt="">'+t}b.classList.toggle('full',v>=cap)}}
 function goldTake(id,el){const d=dragonById(id);const v=gAmt(d);if(v<=0)return 0;S.coins+=v;d.g0=now();floatAt(el,'+'+v+' xu');return v}
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-gold]'))e.stopImmediatePropagation()},true);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gold]');if(!g)return;e.stopImmediatePropagation();e.preventDefault();
@@ -1697,7 +1748,7 @@ const fbIn=id=>id!==FB.id&&(fbP(id)?.fr||[]).includes(FB.id)&&!fbMy().includes(i
 const fbOut=id=>fbMy().includes(id)&&!(fbP(id)?.fr||[]).includes(FB.id);
 const fbStage=p=>!p||!p.c?null:[p.c,left(p)===0?3:prog(p)>.5?2:1,p.wet?1:0,p.bug?1:0];
 function fbDoc(){const ds=S.dragons.filter(d=>!d.egg).sort((a,b)=>b.lv-a.lv).slice(0,8),a=ds[0];
- return{nick:String(fbNick()).slice(0,18),code:fbCode(FB.id),lv:S.plv,isl:cur(),av:a?[a.k,stageOf(a.lv)]:null,dr:ds.map(d=>[d.k,d.lv]),p:S.plots.slice(0,12).map(fbStage),fr:fbMy().slice(0,60)}}
+ return{nick:String(fbNick()).slice(0,18),code:fbCode(FB.id),lv:S.plv,isl:cur(),av:a?[a.k,stageOf(a.lv)]:null,dr:ds.map(d=>[d.k,d.lv]),p:S.plots.slice(0,12).map(fbStage),fr:fbMy().slice(0,60),ch:(S.chat||[]).slice(-8)}}
 async function fbSync(force){if(!FB.on||FB.ro||FB.busy)return;const d=fbDoc(),j=JSON.stringify(d);if(!force&&j===FB.last)return;FB.busy=true;
  try{await FB.db.doc('pub/'+FB.id).set({...d,ts:Date.now()});FB.last=j}catch(e){if(e&&e.code==='invalid_argument'){FB.ro=true;FB.err='ro'}}FB.busy=false}
 // áp dụng việc bạn bè giúp mình
@@ -1915,7 +1966,7 @@ addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<400&&e.target.clos
 let lastRK='';
 const readyKey=()=>[S.breed&&left(S.breed)===0?1:0,S.plots.map(p=>p.c?(left(p)===0?2:1)+(p.bug?'b':'')+(p.wet?'w':''):0).join(''),S.pots.map(p=>p.r&&left(p)===0?1:0).join(''),S.dragons.map(d=>d.egg&&left(d.egg)===0?1:0).join(''),giftReady()].join('|');
 function start(){
- buildDao();buildVuon();fit();addEventListener('resize',fit);setScene('dao');renderAll();
+ buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));setInterval(syncFill,700);setScene('dao');renderAll();
  tryBg('bgDao','img/bg-dao.webp',useBgDao);tryBg('bgVuon','img/bg-vuon.webp',()=>{BGV=true;$('svVuon').style.display='none';renderPlots()});
  requestAnimationFrame(tick);
  setInterval(()=>{
@@ -2048,6 +2099,38 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('exdone' in D){const ev=S.exDone;S.exDone=null;closeSheet();if(ev)setTimeout(()=>evolve(ev[0],ev[1][0],ev[1][1]),300);return}
 },true);
 setInterval(expBadge,2000);
+
+// ---------- thu gọn thanh công cụ + chat thế giới ----------
+function uiInit(){S.ui=S.ui||{};const st=$('stage');st.classList.toggle('cr',!!S.ui.cr);st.classList.toggle('cl',!!S.ui.cl);
+ $('tgR').setAttribute('aria-expanded',String(!S.ui.cr));$('tgL').setAttribute('aria-expanded',String(!S.ui.cl));
+ const c=$('chat'),P=S.ui.chat||[null,null];if(P[0]!=null){c.style.left=P[0]+'px';c.style.top=P[1]+'px'}c.classList.toggle('open',!!S.ui.cho);chRender()}
+const chMine=()=>S.chat||(S.chat=[]);
+function chAll(){const now0=Date.now(),L=[];chMine().forEach(m=>L.push({ts:m[0],t:m[1],n:fbNick(),me:1}));
+ if(FB.on)for(const[id,v]of Object.entries(FB.P)){if(id===FB.id||!v||!Array.isArray(v.ch))continue;v.ch.forEach(m=>{if(Array.isArray(m)&&typeof m[1]==='string'&&+m[0]>now0-864e5)L.push({ts:+m[0],t:m[1].slice(0,80),n:String(v.nick||'Đảo chủ').slice(0,18),lv:+v.lv||1})})}
+ return L.filter(m=>m.ts>now0-864e5).sort((a,b)=>a.ts-b.ts).slice(-40)}
+let CHSIG='';
+function chRender(){const L=chAll(),sig=L.length+':'+(L.length?L[L.length-1].ts:0)+':'+FB.on;$('chOn').textContent=FB.on?'● '+Object.keys(FB.P).length+' đảo':'ngoại tuyến';if(sig===CHSIG)return;
+ const last=+(S.ui.chSeen||0),un=L.filter(m=>!m.me&&m.ts>last).length;$('chUnread').textContent=un&&!S.ui.cho?(un>9?'9+':un):'';
+ CHSIG=sig;const box=$('chList'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-8;
+ box.innerHTML=(FB.on?'':'<div class="chsys">Chat thế giới hoạt động khi chơi game trong Claude (bản artifact). Ở đây bạn chỉ thấy tin của mình.</div>')+(L.length?L.map(m=>`<div class="chm ${m.me?'me':''}"><b>${esc(m.n)}${m.lv?` <i>Cấp ${m.lv}</i>`:''}</b><span>${esc(m.t)}</span><time>${new Date(m.ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time></div>`).join(''):'<div class="chsys">Chưa có tin nhắn nào. Chào mọi người đi! 👋</div>');
+ if(atEnd||S.ui.cho)box.scrollTop=box.scrollHeight;if(S.ui.cho&&L.length){S.ui.chSeen=L[L.length-1].ts}}
+setInterval(chRender,1500);
+let chLast=0;
+$('chForm').addEventListener('submit',e=>{e.preventDefault();const i=$('chIn'),t=i.value.replace(/\s+/g,' ').trim().slice(0,80);if(!t)return;if(Date.now()-chLast<3000){toast('Nhắn chậm thôi nhé, đợi vài giây.');return}chLast=Date.now();
+ const M=chMine();M.push([Date.now(),t]);while(M.length>8)M.shift();i.value='';save();fbSync(true);chRender()});
+function chOpen(o){S.ui.cho=o;$('chat').classList.toggle('open',o);if(o){CHSIG='';chRender();setTimeout(()=>$('chIn').focus(),50)}save()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='tgR'){e.stopImmediatePropagation();S.ui.cr=!S.ui.cr;uiInit();save();return}
+ if(t.id==='tgL'){e.stopImmediatePropagation();S.ui.cl=!S.ui.cl;uiInit();save();return}
+ if(t.id==='chBubble'){e.stopImmediatePropagation();if(CHDRAG.moved)return;chOpen(true);return}
+ if(t.id==='chClose'){e.stopImmediatePropagation();chOpen(false);return}},true);
+// kéo ô chat đi khắp màn hình
+const CHDRAG={on:false,moved:false};
+function chDown(e){if(e.target.closest('#chClose'))return;const c=$('chat'),st=$('stage');CHDRAG.on=true;CHDRAG.moved=false;CHDRAG.sx=e.clientX;CHDRAG.sy=e.clientY;CHDRAG.x0=c.offsetLeft;CHDRAG.y0=c.offsetTop;CHDRAG.W=st.offsetWidth;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}
+function chMove(e){if(!CHDRAG.on)return;const dx=(e.clientX-CHDRAG.sx)/FITK,dy=(e.clientY-CHDRAG.sy)/FITK;if(Math.abs(dx)+Math.abs(dy)>5)CHDRAG.moved=true;if(!CHDRAG.moved)return;const c=$('chat');
+ const x=Math.max(0,Math.min(CHDRAG.W-c.offsetWidth,CHDRAG.x0+dx)),y=Math.max(0,Math.min(720-c.offsetHeight,CHDRAG.y0+dy));c.style.left=x+'px';c.style.top=y+'px';c.style.right='auto';c.style.bottom='auto'}
+function chUp(){if(!CHDRAG.on)return;CHDRAG.on=false;if(CHDRAG.moved){const c=$('chat');S.ui.chat=[c.offsetLeft,c.offsetTop];save();setTimeout(()=>CHDRAG.moved=false,50)}}
+['chHead','chBubble'].forEach(id=>{const h=$(id);h.addEventListener('pointerdown',chDown);h.addEventListener('pointermove',chMove);h.addEventListener('pointerup',chUp);h.addEventListener('pointercancel',chUp)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
