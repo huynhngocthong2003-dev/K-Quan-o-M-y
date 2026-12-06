@@ -1001,7 +1001,20 @@ function renderAll(){renderHud();renderWorld();if(sheetFn&&$('sheet').classList.
 
 // ---------- dragon life ----------
 const ACT=new Map();window.__act=ACT;let spawnAt={};
-function rndPt(){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());return[WALK.cx+Math.cos(a)*WALK.rx*r,WALK.cy+Math.sin(a)*WALK.ry*r]}
+// vật cản trên mặt đất: [x,y,rx,ry] là chân đế (ellipse) theo toạ độ sân khấu
+const OBS={dao:[[852,272,55,30]],lua:[[365,440,70,45],[862,482,50,25]],bang:[[370,370,72,60],[465,450,45,25],[915,445,35,20]],sam:[[385,370,80,60],[450,450,40,25],[890,440,50,35],[970,385,30,20]],sang:[[400,440,85,40],[900,450,70,30]]};
+let OBF=[],OBT=0;
+function obsNow(){const t=performance.now();if(t-OBT<500)return OBF;OBT=t;const L=(OBS[cur()]||[]).slice();
+ let x0=1e9,x1=-1e9,py=0;document.querySelectorAll('#daoSpots .kpot').forEach(e=>{const x=parseFloat(e.style.left)+32;if(!isNaN(x)){x0=Math.min(x0,x);x1=Math.max(x1,x);py=parseFloat(e.style.top)+72}});if(x1>=x0)L.push([(x0+x1)/2,py,(x1-x0)/2+24,14]);
+ if(typeof NEST!=='undefined'&&NEST)L.push([NEST[0],NEST[1]+4,42,20]);return OBF=L}
+const OM=[14,7];
+function inObs(x,y,m=1){for(const o of obsNow())if(((x-o[0])/(o[2]+OM[0]*m))**2+((y-o[1])/(o[3]+OM[1]*m))**2<1)return o;return null}
+function outObs(x,y){for(let i=0;i<4;i++){const o=inObs(x,y);if(!o)break;const rx=o[2]+OM[0]+2,ry=o[3]+OM[1]+2;let dx=(x-o[0])/rx,dy=(y-o[1])/ry,d=Math.hypot(dx,dy);if(d<1e-3){dx=0;dy=1;d=1}x=o[0]+dx/d*rx;y=o[1]+dy/d*ry}return[x,y]}
+function avoidObs(a){const o=inObs(a.x,a.y);if(!o)return;const T=a.state==='gofood'?a.food:a.state==='play'?a.toy:null;if(T&&inObs(T.x,T.y,1.6))return;const rx=o[2]+OM[0],ry=o[3]+OM[1];let dx=(a.x-o[0])/rx,dy=(a.y-o[1])/ry,d=Math.hypot(dx,dy);if(d<1e-3){dx=0;dy=1;d=1}dx/=d;dy/=d;a.x=o[0]+dx*rx;a.y=o[1]+dy*ry;
+ let gx=dx/rx,gy=dy/ry;const gl=Math.hypot(gx,gy);gx/=gl;gy/=gl;const vn=(a.vx||0)*gx+(a.vy||0)*gy;if(vn<0){a.vx-=vn*gx;a.vy-=vn*gy}
+ let tx=-gy,ty=gx;const qx=(a.state==='gofood'&&a.food?a.food.x:a.state==='play'&&a.toy?a.toy.x:a.tx)-a.x,qy=(a.state==='gofood'&&a.food?a.food.y:a.state==='play'&&a.toy?a.toy.y:a.ty)-a.y;if(tx*qx+ty*qy<0){tx=-tx;ty=-ty}
+ const sp=Math.max(30,Math.hypot(a.vx||0,a.vy||0));a.vx=(a.vx||0)+tx*sp*.6;a.vy=(a.vy||0)+ty*sp*.6}
+function rndPt(){for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),p=[WALK.cx+Math.cos(a)*WALK.rx*r,WALK.cy+Math.sin(a)*WALK.ry*r];if(!inObs(p[0],p[1],1.3))return p}return outObs(WALK.cx,WALK.cy)}
 function syncActors(){const box=$('actors'),ids=new Set();
  S.dragons.forEach(d=>{if(d.egg||isl(d)!==cur())return;ids.add(d.id);let a=ACT.get(d.id);const st=stageOf(d.lv),src=img(d,st),H=SIZE[st];
   if(!a){const el=document.createElement('button');el.type='button';el.className='drg'+(RARE[d.k]?' rare '+d.k:'');el.dataset.drag=d.id;el.innerHTML=`<div class="sh"></div><div class="ring"></div><div class="body"><div class="anim"><div class="lv"><img alt=""><img class="up" alt=""><img class="mz" alt=""></div></div><div class="aura"></div></div><div class="bowl"></div><div class="tub"><i></i></div><div class="fx"></div><span class="nm ol"></span><div class="ssw"><img alt=""></div>`;box.appendChild(el);
@@ -1036,7 +1049,7 @@ function brain(a){
  const s=a.state;
  if(s==='yawn')return setState(a,'sleep',rnd(6000,12000));
  if(s==='sleep')return setState(a,'wake',600);
- if(a.helper&&cooking()&&cur()==='dao'){const d=Math.hypot(a.x-KSPOT[0],a.y-KSPOT[1]);if(d>8){a.tx=KSPOT[0];a.ty=KSPOT[1];return setState(a,'walk',20000)}a.dir=1;return setState(a,'cook',rnd(3000,5000))}
+ if(a.helper&&cooking()&&cur()==='dao'){const K=outObs(KSPOT[0],KSPOT[1]),d=Math.hypot(a.x-K[0],a.y-K[1]);if(d>8){a.tx=K[0];a.ty=K[1];return setState(a,'walk',20000)}a.dir=1;return setState(a,'cook',rnd(3000,5000))}
  const r=Math.random();
  if(r<.34){const p=rndPt();a.tx=p[0];a.ty=p[1];return setState(a,canFly(a)&&Math.random()<.4?'fly':'walk',20000)}
  if(r<.47)return setState(a,'idle',rnd(1500,3500));
@@ -1081,6 +1094,7 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
    if(a.state==='happy'&&n-a.fxT>350){a.fxT=n;fx(a,Math.random()<.7?'❤️':'✨')}
    if(a.state==='eat'&&n-a.fxT>300){a.fxT=n;fx(a,'·',rnd(-20,20),'crumb')}
    if(a.state==='cook'&&n-a.fxT>900){a.fxT=n;fx(a,'♨️',rnd(-10,10))}
+   if(!a.alt&&!/^(held|drop|swim|shake|fly|land|cook)$/.test(a.state)){avoidObs(a);if(a.state==='walk'&&inObs(a.tx,a.ty)){const q=outObs(a.tx,a.ty);a.tx=q[0];a.ty=q[1]}}
    const dep=a.state==='held'||a.state==='drop'?1:Math.max(.82,Math.min(1.06,.82+.24*(a.y-(WALK.cy-WALK.ry))/(2*WALK.ry)));a.el.style.transform=`translate(${f1(a.x)}px,${f1(a.y)}px) scale(${dep.toFixed(3)})`;
    const want=a.dir*(a.face||1);if(a.sxT===undefined){a.sx0=a.sxT=a.sxv=want;a.turnT=-1e9}if(want!==a.sxT){a.sx0=a.sxv;a.sxT=want;a.turnT=n;if(a.state!=='held'&&a.state!=='swim'&&n-(a.dustT||0)>900){a.dustT=n;fx(a,'💨',-a.dir*20)}}const tp=Math.min(1,(n-a.turnT)/380),te=(1-Math.cos(Math.PI*tp))/2;let sxv=a.sx0+(a.sxT-a.sx0)*te;if(Math.abs(sxv)<.14)sxv=(sxv<0||(sxv===0&&a.sxT<0)?-1:1)*.14;if(tp>=1)sxv=a.sxT;a.sxv=sxv;const tsy=1+.06*Math.sin(tp*Math.PI);
    const an=a.el.querySelector('.anim');if(a.state==='walk'&&a.k==='ech-com'){const q=(a.hq||0)%1,hh=a.H||80,sg=(a.vx||0)<0?-1:1;let tr;if(q<.55){const u=q/.55,j=Math.sin(u*Math.PI);tr=`translateY(${f1(-j*hh*.42)}px) rotate(${((u-.5)*18*sg).toFixed(1)}deg) scale(${(1-.06*j).toFixed(3)},${(1+.09*j).toFixed(3)})`}else{const u=(q-.55)/.45,k=Math.sin(u*Math.PI);tr=`scale(${(1+.12*k).toFixed(3)},${(1-.14*k).toFixed(3)})`}an.style.transform=tr;a.anT=1}else if(a.state==='walk'||a.state==='play'||a.state==='gofood'){const v=Math.hypot(a.vx||0,a.vy||0);a.ph=(a.ph||0)+v*dt*.085;if(a.legs&&a.el.classList.contains('hl')){const sn=Math.sin(a.ph),cs=Math.cos(a.ph),m=Math.min(1,v/30),hh=a.H||80;for(const l of a.legs){const g=l.dataset.g==='1'?-1:1;l.style.transform=`translateY(${f1(-Math.max(0,g*sn)*hh*.07*m)}px) rotate(${(g*cs*8*m).toFixed(2)}deg)`}}const bob=Math.abs(Math.sin(a.ph)),hh=(a.H||80);a.lean=(a.lean||0)+((a.vx||0)/(a.state==='play'?14:20)-(a.lean||0))*Math.min(1,dt*5);an.style.transform=`translateY(${f1(-bob*hh*.07*Math.min(1,v/30))}px) rotate(${(Math.sin(a.ph*2)*2.5*Math.min(1,v/30)+Math.max(-5,Math.min(5,a.lean))).toFixed(2)}deg) scale(${(1+.03*(1-bob)).toFixed(3)},${(1-.03*(1-bob)).toFixed(3)})`;a.anT=1}else if(a.anT){an.style.transform='';a.anT=0}a.el.style.zIndex=Math.round(a.y);
