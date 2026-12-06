@@ -755,6 +755,22 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 .pdb i{font-style:normal;font-size:26px}.pdb b{font-size:28px;line-height:1}
 .pd.p1 .pdb{height:120px;background:linear-gradient(#ffd84a,#e0a000)}.pd.p2 .pdb{height:88px;background:linear-gradient(#e4e9f2,#9aa6b8)}.pd.p3 .pdb{height:66px;background:linear-gradient(#f3b98a,#b86a2e)}
 .pd.me .pdn{color:#e2463f}
+
+/* tai khoan */
+#acct{position:absolute;inset:0;z-index:99990;background:radial-gradient(circle at 50% 30%,#bfe8ffee,#3a6fb8f2);display:grid;place-items:center}
+#acct .acbox{width:min(520px,90%);background:#fffaf0;border:4px solid #f3c84a;border-radius:26px;padding:22px 26px;box-shadow:0 16px 0 #0003;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#acct .acl{font-size:44px}#acct h2{margin:0;font-size:30px;color:#6b3fd0}
+#acct .acb{width:100%;display:flex;flex-direction:column;gap:8px;align-items:stretch}#acct .ach{font-size:20px}
+#acct .acok{background:#e6f9ec;border-radius:12px;padding:8px;font-size:14px}#acct .acwarn{background:#fff1d6;border-radius:12px;padding:8px;font-size:14px}
+#acct input,#acct textarea,.actile textarea{font:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:2px solid #d8c08a;width:100%;box-sizing:border-box}
+#acct .acgo{font-size:19px;padding:10px}#acct .acr{text-align:left;font-size:14px}#acct .acr summary{cursor:pointer;color:#6b3fd0;font-weight:800}
+.acfile{cursor:pointer}.actile{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.actile textarea{font-size:12px}
+
+.drg.st-plaunch:not(.hw) .anim,.drg.st-pglide:not(.hw) .anim{animation:und 1.8s ease-in-out infinite}
+.drg.st-plaunch:not(.hw) .lv,.drg.st-pglide:not(.hw) .lv{transform-origin:50% 60%;animation:und2 .5s ease-in-out infinite}
+.drg.hw.st-plaunch .anim,.drg.hw.st-pglide .anim{animation:fbob .5s cubic-bezier(.45,0,.55,1) infinite}
+.st-pboing .anim{animation:pboing .32s ease-in-out}@keyframes pboing{0%{transform:scale(1)}45%{transform:scale(1.25,.7) translateY(8px)}100%{transform:scale(.85,1.2)}}
+.swayL i.mboing{animation:mboing .9s ease-out forwards}@keyframes mboing{0%{transform:scale(1)}20%{transform:scale(1.18,.72)}45%{transform:scale(.9,1.15)}70%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -1008,12 +1024,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fresh=()=>({v:2,coins:120,speed:1,plv:1,pxp:0,inv:{lua:2,dau:2},dish:{},plots:[{},{},{},{}],pots:[{},{}],
  dragons:[{id:1,k:'mam-may',lv:1,exp:0,egg:{t0:Date.now(),dur:30}}],nid:2,helper:null,tut:0});
 let S=fresh(),saveT=null,store=null;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const j=JSON.stringify(S);try{localStorage.setItem('vmbr-save2',j)}catch(e){}if(store)store.set({j}).catch(()=>{})},600)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const j=JSON.stringify(S);try{localStorage.setItem('vmbr-save2',j)}catch(e){}if(store)store.set({j}).then(()=>{CLOUD.last=Date.now();CLOUD.err=0},()=>{CLOUD.err=1})},600)};
+const CLOUD={ok:false,last:0,err:0,done:false};
 function load(j){try{const o=JSON.parse(j);if(o&&o.v===2){S=Object.assign(fresh(),o);for(const[o2,n2]of Object.entries(MIG)){if(S.inv[o2]){S.inv[n2]=(S.inv[n2]||0)+S.inv[o2];delete S.inv[o2]}S.plots.forEach(p=>{if(p.c===o2)p.c=n2})}S.plots.forEach(p=>{if(p.c&&!CROPS[p.c])delete p.c});if(S.ppot)S.ppot=S.ppot.map(x=>POTS[x]?x:'dat');if(S.potInv)for(const k in S.potInv)if(!POTS[k])delete S.potInv[k];return true}}catch(e){}return false}
 try{const j=localStorage.getItem('vmbr-save2');if(j)load(j)}catch(e){}
-(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+const CLOUDP=(async()=>{try{if(!window.claude)return false;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return false;const id=await user.id();if(!id)return false;
  const ref=db.collection('data/users/'+id).doc('save2');const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
- store=ref;const r=snap&&(typeof snap.data==='function'?snap.data():snap);if(r&&r.j){const o=JSON.parse(r.j);if((o.ts||0)>(S.ts||0)){load(r.j);renderAll()}}else save()}catch(e){}})();
+ store=ref;CLOUD.ok=true;const r=snap&&(typeof snap.data==='function'?snap.data():snap);if(r&&r.j){CLOUD.last=Date.now();const o=JSON.parse(r.j);if((o.ts||0)>(S.ts||0)||(o.acct&&!S.acct)){load(r.j);renderAll()}}else save();return true}catch(e){return CLOUD.ok}})().then(v=>{CLOUD.done=true;return v});
 const now=()=>Date.now(), sp=()=>S.speed, durMs=s=>s*1000/sp();
 const left=o=>Math.max(0,o.t0+durMs(o.dur)-now()), prog=o=>Math.min(1,(now()-o.t0)/durMs(o.dur));
 const faceTo=(k,st,dir)=>dir*(FACE[k+'-'+st]||1);
@@ -1065,7 +1082,7 @@ function dragonSheet(id){REL=null;const f=()=>{const d=dragonById(id);if(!d)retu
  if(!items.length)h+=`<div class="small">Kho chưa có món ăn. Ra Bếp Rồng nấu món nhé.</div>`;
  for(const[k,n]of items){const r=RECS[k],m=k===s.fav?2:(r.el&&s.el.includes(r.el))?1.5:1;h+=`<button type="button" data-eat="${id}:${k}" ${d.lv>=50?'disabled':''}><span>${r.e} ${r.n} ×${n}</span><span>+${Math.round(r.exp*m*(S.speed>1?5:1))} KN${k===s.fav?' ❤️':''}</span></button>`}
  $('shBody').innerHTML=h+`</div>`;$('shTitle').textContent=RN(s.k)};openSheet('','',f);f()}
-function settingsSheet(){const f=()=>{$('shBody').innerHTML=`<div class="tile"><b>Tua nhanh ×10</b><div class="small">Thời gian nhanh gấp 10 và kinh nghiệm gấp 5, để thử cả vòng chơi trong vài phút.</div><div class="row" style="margin-top:8px"><button type="button" class="btn ${S.speed>1?'g':'w'}" data-speed>${S.speed>1?'Đang bật':'Đang tắt'}</button></div></div><div class="tile"><b>Chơi lại từ đầu</b><div class="small">Mất hết xu, nông sản, món ăn và rồng.</div><div class="row" style="margin-top:8px"><button type="button" class="btn o" data-reset>Chơi lại</button></div></div>`};openSheet('Cài đặt','',f);f()}
+function settingsSheet(){const f=()=>{const _ae=document.activeElement;if(_ae&&_ae.tagName==='TEXTAREA'&&_ae.closest('#shBody'))return;$('shBody').innerHTML=acctTile()+`<div class="tile"><b>Tua nhanh ×10</b><div class="small">Thời gian nhanh gấp 10 và kinh nghiệm gấp 5, để thử cả vòng chơi trong vài phút.</div><div class="row" style="margin-top:8px"><button type="button" class="btn ${S.speed>1?'g':'w'}" data-speed>${S.speed>1?'Đang bật':'Đang tắt'}</button></div></div><div class="tile"><b>Chơi lại từ đầu</b><div class="small">Mất hết xu, nông sản, món ăn và rồng.</div><div class="row" style="margin-top:8px"><button type="button" class="btn o" data-reset>Chơi lại</button></div></div>`};openSheet('Cài đặt','',f);f()}
 function evolve(d,a,b){const s=SPK[d.k];openSheet('Tiến hóa!',`<div class="evo"><div class="dpic" style="--g:${ELC[s.el[0]]}"><div class="rays"></div><img class="old" src="${img(d,a)}" alt=""><div class="flash"></div><img class="new" src="${img(d,b)}" alt="${esc(RN(s.k))} ${STG[b]}"></div><b>${esc(RN(s.k))} đã lớn thành ${STG[b]}!</b><div class="small">${b===2?'Cổ dài ra, cánh lớn hơn, bắt đầu bay lượn được.':b===3?'Oai vệ hẳn lên, phụ bếp giỏi hơn.':'Huyền thoại của đảo mây.'}</div><div class="row"><button type="button" class="btn g" data-close>Tuyệt!</button></div></div>`)}
 function addExp(d,x){if(homeBonus(d))x=Math.round(x*1.3);const before=stageOf(d.lv);d.exp+=x;let ups=0;while(d.lv<50&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);d.lv++;ups++}if(d.lv>=50)d.exp=0;const after=stageOf(d.lv);return{ups,evo:after>before?[before,after]:null}}
 // ---------- v3: world, scenes, dragon life ----------
@@ -1364,7 +1381,13 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  if(scene==='dao'&&!document.hidden){const n=now();
   for(const a of ACT.values()){
    if(a.state==='pjump'||a.state==='pdown'){const u=Math.min(1,(n-a.j0)/a.jd),e=u<.5?2*u*u:1-2*(1-u)*(1-u);a.x=a.jx0+(a.jx1-a.jx0)*e;a.alt=a.ja0+(a.ja1-a.ja0)*e+Math.sin(u*Math.PI)*a.jh;
-    if(u>=1){a.alt=a.ja1;if(a.state==='pjump'){setState(a,'perch',rnd(9000,20000));fx(a,Math.random()<.5?'✨':'🎵')}else{a.alt=0;a.perch=null;setState(a,'plop',450);a.next='happy'}}}
+    if(u>=1){a.alt=a.ja1;if(a.state==='pjump'&&a.perch&&a.perch.b){a.j0=n;setState(a,'pboing',1e9);fx(a,'🍄',0);mushBoing(a.perch)}else if(a.state==='pjump'){setState(a,'perch',rnd(9000,20000));fx(a,Math.random()<.5?'✨':'🎵')}else{a.alt=0;a.perch=null;setState(a,'plop',450);a.next='happy'}}}
+   else if(a.state==='pboing'){if(n-a.j0>320){let T=rndPt();for(let k=0;k<8&&Math.hypot(T[0]-a.x,T[1]-a.y)<200;k++)T=rndPt();a.ja0=a.alt;a.ja1=a.alt+a.y+160+rnd(0,80);a.jx0=a.x;a.jx1=a.x+(T[0]-a.x)*.3;a.j0=n;a.jd=1000;a.gT=T;setState(a,'plaunch',1e9);fx(a,'💨',0);fx(a,'✨',20)}}
+   else if(a.state==='plaunch'){const u=Math.min(1,(n-a.j0)/a.jd),e=1-(1-u)*(1-u)*(1-u);a.alt=a.ja0+(a.ja1-a.ja0)*e;a.x=a.jx0+(a.jx1-a.jx0)*e;
+    if(u>=1){a.ja0=a.alt;a.jx0=a.x;a.jy0=a.y;a.j0=n;a.jd=rnd(4800,6200);a.dir=a.gT[0]>=a.x?1:-1;setState(a,'pglide',1e9)}}
+   else if(a.state==='pglide'){const u=Math.min(1,(n-a.j0)/a.jd),e=u<.5?2*u*u:1-2*(1-u)*(1-u),q=1-u;a.alt=a.ja0*(q*q*(3-2*q))+Math.sin(u*Math.PI*3)*12*q;a.x=a.jx0+(a.gT[0]-a.jx0)*e+Math.sin(u*Math.PI*2)*40*q;a.y=a.jy0+(a.gT[1]-a.jy0)*e;
+    if(n-(a.fxT||0)>900){a.fxT=n;fx(a,['🪶','✨','💨'][Math.floor(Math.random()*3)],rnd(-30,30))}
+    if(u>=1){a.alt=0;a.perch=null;setState(a,'plop',450);a.next='happy';fx(a,'💫',0)}}
    else if(a.state==='perch'){if(n>a.until){const d=Math.random()<.5?1:-1;a.jx0=a.x;a.jx1=a.x+d*rnd(40,70);a.ja0=a.alt;a.ja1=0;a.jh=30;a.j0=n;a.jd=650+a.alt*2;a.dir=d;setState(a,'pdown',1e9)}else if(n-a.fxT>2600){a.fxT=n;fx(a,['❤️','🎵','✨','😊'][Math.floor(Math.random()*4)])}}
    else if(a.state==='walk'||a.state==='fly'){const fly=a.state==='fly';if(fly)a.alt+=(70-a.alt)*Math.min(1,dt*2.2);const fr=!fly&&a.k==='ech-com';if(fr)a.hq=(a.hq||0)+dt/(.62+.04*a.stg);const d=fr?steer(a,a.tx,a.ty,(a.hq%1)<.55?150+a.stg*10:0,dt,14,10):steer(a,a.tx,a.ty,fly?100:44+a.stg*6,dt);if(d<4&&Math.hypot(a.vx,a.vy)<20){a.vx=a.vy=0;if(fly){a.state='land'}else brain(a)}}
    else if(a.state==='play'&&a.toy){const d=steer(a,a.toy.x,a.toy.y,72+a.stg*8,dt,14);if(d<=(a.H||80)*.35)kickToy(a)}
@@ -2329,14 +2352,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gbean]');i
 
 // ---------- rồng trèo lên mái nhà, ngọn cây (Đảo Rồng gốc) ----------
 // t = chỗ đặt chân trên cao, g = điểm đứng dưới đất để nhảy lên (tọa độ ảnh 1280x720)
-const PERCH=[{n:'mái nhà',t:[966,198],g:[960,318]},{n:'ngọn cây anh đào',t:[282,172],g:[300,262]},{n:'nấm xanh',t:[306,268],g:[330,322]},{n:'tán cây',t:[890,160],g:[880,248]},{n:'mỏm đá',t:[470,104],g:[480,200]},{n:'cây cạnh nhà',t:[1036,252],g:[1010,330]}];
-const perchBusy=(P,me)=>[...ACT.values()].some(b=>b!==me&&b.perch===P&&/^(pjump|perch|pdown)$/.test(b.state));
+const PERCH=[{n:'mái nhà',t:[966,198],g:[960,318]},{n:'ngọn cây anh đào',t:[282,172],g:[300,262]},{n:'nấm xanh',t:[306,268],g:[330,322],b:1,m:[300,282]},{n:'tán cây',t:[890,160],g:[880,248]},{n:'mỏm đá',t:[470,104],g:[480,200]},{n:'cây cạnh nhà',t:[1036,252],g:[1010,330]}];
+const perchBusy=(P,me)=>[...ACT.values()].some(b=>b!==me&&b.perch===P&&/^(pjump|perch|pdown|pboing)$/.test(b.state));
+function mushBoing(P){const L=$('swDao');if(!L)return;const bi=$('bgDao').style.backgroundImage;if(!bi)return;const[cx,cy]=P.m||P.t,el=document.createElement('i');el.className='mboing';
+ el.style.cssText=`background-image:${bi};-webkit-mask-image:radial-gradient(ellipse 52px 46px at ${cx}px ${cy+10}px,#000 60%,#0000 100%);mask-image:radial-gradient(ellipse 52px 46px at ${cx}px ${cy+10}px,#000 60%,#0000 100%);transform-origin:${cx}px ${cy+52}px;filter:${$('bgDao').style.filter||'none'}`;L.appendChild(el);setTimeout(()=>el.remove(),900)}
 const PERCHS={dao:PERCH,
  lua:[{n:'cột đá',t:[475,122],g:[480,235]},{n:'cột đá cao',t:[1000,182],g:[945,300]},{n:'tán cây đỏ',t:[298,150],g:[340,255]},{n:'mỏm đá',t:[935,432],g:[880,420]},{n:'tảng đá',t:[392,128],g:[420,240]}],
  bang:[{n:'mái lều tuyết',t:[250,128],g:[370,265]},{n:'tảng đá tuyết',t:[420,168],g:[460,235]},{n:'tảng đá cạnh suối',t:[700,92],g:[700,200]},{n:'đá tuyết',t:[1065,378],g:[960,385]}],
  sam:[{n:'tán cây vàng',t:[465,72],g:[480,205]},{n:'tán cây vàng',t:[820,68],g:[800,205]},{n:'tán cây góc',t:[210,258],g:[390,280]},{n:'cây vàng phải',t:[1065,225],g:[950,270]}],
  sang:[{n:'mái vòm',t:[618,52],g:[620,220]},{n:'cổng vòm trái',t:[195,182],g:[330,300]},{n:'cổng vòm phải',t:[1075,186],g:[975,300]},{n:'tán hoa',t:[460,118],g:[470,225]},{n:'tán hoa',t:[835,122],g:[820,225]}]};
-function pickPerch(a){const L=PERCHS[cur()];if(!L||getComputedStyle($('bgDao')).display==='none'||a.stg<1)return null;const ok=L.filter(P=>!perchBusy(P,a)&&!a.goPerch);return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
+function pickPerch(a){const L=PERCHS[cur()];if((a.mushNow||Math.random()<.3)&&L&&a.stg>=1&&getComputedStyle($("bgDao")).display!=="none"){const M=L.find(P=>P.b&&!perchBusy(P,a));a.mushNow=0;if(M)return M}if(!L||getComputedStyle($('bgDao')).display==='none'||a.stg<1)return null;const ok=L.filter(P=>!perchBusy(P,a)&&!a.goPerch);return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
 function perchJump(a,P){a.perch=P;a.jx0=a.x;a.jx1=P.t[0];a.ja0=0;a.ja1=Math.max(20,a.y-P.t[1]);a.jh=40;a.j0=now();a.jd=700+a.ja1*2.5;a.dir=P.t[0]>=a.x?1:-1;fx(a,'❗',0);return setState(a,'pjump',1e9)}
 
 // ---------- Chúc Phúc Sao ----------
@@ -2381,6 +2406,36 @@ function rankSheet(){const f=()=>{const C=RANKS.find(r=>r[0]===RK.c)||RANKS[0],L
  openSheet('Bảng Xếp Hạng','',f);f()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open="rank"],[data-rkc],[data-rksc]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
  if(D.rkc){RK.c=D.rkc;sheetFn()}else if(D.rksc){RK.sc=D.rksc;sheetFn()}else{if(typeof fbSync==='function')fbSync(true);rankSheet()}},true);
+
+// ---------- Tài khoản & sao lưu ----------
+const bkEnc=()=>{S.ts=now();const b=new TextEncoder().encode(JSON.stringify(S));let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'KQDM1.'+btoa(t)};
+function bkDec(c){c=String(c||'').trim().replace(/\s+/g,'');if(!c.startsWith('KQDM1.'))return null;try{const t=atob(c.slice(6)),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);const j=new TextDecoder().decode(b),o=JSON.parse(j);return o&&o.v===2&&Array.isArray(o.dragons)?j:null}catch(e){return null}}
+function bkRestore(c){const j=bkDec(c);if(!j){toast('Mã sao lưu không đúng. Hãy dán lại toàn bộ mã.');return false}if(!load(j)){toast('Không đọc được bản sao lưu.');return false}S.ts=now();save();try{localStorage.setItem('vmbr-save2',JSON.stringify(S))}catch(e){}toast('✅ Đã khôi phục tiến trình!');setTimeout(()=>location.reload(),700);return true}
+function bkFile(){const c=bkEnc(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download='ky-quan-dao-may-saoluu.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const cloudTxt=()=>CLOUD.ok?(CLOUD.err?'⚠️ Chưa sao lưu được, sẽ thử lại':CLOUD.last?'☁️ Đã sao lưu lúc '+new Date(CLOUD.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'☁️ Đang sao lưu…'):'💾 Chỉ lưu trên máy này';
+function acctGate(){if(S.acct)return;const ov=document.createElement('div');ov.id='acct';ov.innerHTML=`<div class="acbox"><div class="acl">☁️🐉</div><h2>Kỳ Quan Đảo Mây</h2><div class="acb"><div class="small">Đang kết nối máy chủ…</div></div></div>`;$('stage').appendChild(ov);
+ const B=ov.querySelector('.acb'),cur0=S.nick||'';
+ CLOUDP.then(ok=>{if(S.acct){ov.remove();renderAll();return}
+  B.innerHTML=ok?`<b class="ach">Tạo tài khoản đảo chủ</b><div class="acok">🔐 Đã đăng nhập bằng tài khoản Claude của bạn. Tiến trình sẽ <b>tự động sao lưu lên mây</b>, mở game trên máy khác bằng cùng tài khoản là chơi tiếp được.</div>
+   <label class="small" for="acName">Tên đảo chủ</label><input id="acName" maxlength="18" placeholder="Ví dụ: Rồng Con 99" autocomplete="nickname"><button type="button" class="btn o acgo" data-acct="new">Tạo tài khoản và vào đảo</button>`
+  :`<b class="ach">Đăng nhập để sao lưu</b><div class="acwarn">Chưa kết nối được tài khoản. Hãy mở game qua link Claude và đăng nhập để tiến trình được sao lưu tự động.</div>
+   <label class="small" for="acName">Tên đảo chủ</label><input id="acName" maxlength="18" placeholder="Ví dụ: Rồng Con 99" autocomplete="nickname"><button type="button" class="btn o acgo" data-acct="local">Tạo hồ sơ trên máy này</button>
+   <details class="acr"><summary>Đã có tiến trình? Khôi phục bằng mã sao lưu</summary><textarea id="acCode" rows="3" placeholder="Dán mã sao lưu bắt đầu bằng KQDM1."></textarea><div class="row"><button type="button" class="btn g" data-acct="code">Khôi phục</button><label class="btn w acfile">Chọn tệp sao lưu<input type="file" accept=".txt,text/plain" data-acct-file hidden></label></div></details>`;
+  const I=$('acName');I.value=cur0;setTimeout(()=>I.focus(),50)})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-acct],[data-bk]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
+ if(D.acct==='new'||D.acct==='local'){const v=($('acName').value||'').replace(/\s+/g,' ').trim().slice(0,18);if(v.length<2){toast('Tên đảo chủ cần ít nhất 2 ký tự.');$('acName').focus();return}
+  S.nick=v;S.acct={t:now(),c:D.acct==='new'?1:0};S.ts=now();save();if(typeof fbSync==='function')fbSync(true);$('acct')?.remove();toast(D.acct==='new'?`🎉 Chào mừng ${v}! Tiến trình đã được sao lưu lên mây.`:`🎉 Chào mừng ${v}! Nhớ xuất mã sao lưu trong Cài đặt nhé.`);renderAll()}
+ else if(D.acct==='code')bkRestore($('acCode').value);
+ else if(D.bk==='now'){if(!CLOUD.ok)return toast('Chưa đăng nhập máy chủ, hãy dùng mã sao lưu.');S.ts=now();save();toast('☁️ Đang sao lưu…');setTimeout(()=>sheetFn&&sheetFn(),1500)}
+ else if(D.bk==='copy'){const c=bkEnc();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('📋 Đã chép mã sao lưu.'),()=>{const x=$('bkOut');if(x){x.value=c;x.select()}toast('Hãy chép mã trong ô bên dưới.')});const x=$('bkOut');if(x)x.value=c}
+ else if(D.bk==='file')bkFile();
+ else if(D.bk==='in'){if(confirm('Khôi phục sẽ thay toàn bộ tiến trình hiện tại bằng bản sao lưu. Tiếp tục?'))bkRestore($('bkIn').value)}},true);
+document.addEventListener('change',e=>{const t=e.target.closest('[data-acct-file],[data-bk-file]');if(!t||!t.files[0])return;t.files[0].text().then(c=>{if(t.matches('[data-bk-file]')&&!confirm('Khôi phục sẽ thay toàn bộ tiến trình hiện tại. Tiếp tục?'))return;bkRestore(c)})},true);
+function acctTile(){return `<div class="tile actile"><b>👤 Tài khoản & Sao lưu</b><div><b>${esc(S.nick||"Đảo chủ")}</b> <span class="small">${CLOUD.ok?'· 🔐 Tài khoản Claude':'· Hồ sơ trên máy này'}</span></div><div class="small">${cloudTxt()}</div>
+ <div class="row">${CLOUD.ok?'<button type="button" class="btn g" data-bk="now">☁️ Sao lưu ngay</button>':''}<button type="button" class="btn w" data-bk="copy">📋 Chép mã sao lưu</button><button type="button" class="btn w" data-bk="file">💾 Tải tệp sao lưu</button></div>
+ <textarea id="bkOut" rows="2" readonly placeholder="Mã sao lưu sẽ hiện ở đây" aria-label="Mã sao lưu"></textarea>
+ <details><summary class="small">Khôi phục từ mã hoặc tệp sao lưu</summary><textarea id="bkIn" rows="2" placeholder="Dán mã KQDM1…" aria-label="Dán mã sao lưu"></textarea><div class="row"><button type="button" class="btn o" data-bk="in">Khôi phục</button><label class="btn w acfile">Chọn tệp<input type="file" accept=".txt,text/plain" data-bk-file hidden></label></div></details></div>`}
+setTimeout(acctGate,300);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
