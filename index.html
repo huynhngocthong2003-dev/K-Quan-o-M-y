@@ -961,6 +961,37 @@ body.zoomed #scDao{cursor:grab}
 #zmBox .sq b{position:absolute;right:4px;bottom:0;font:900 22px/1 system-ui;color:#fff;text-shadow:0 0 3px #0c3d70,0 2px 0 #0c3d70}
 #zmBox .sq:disabled{opacity:.45;filter:grayscale(.6)}
 #zmLv{position:absolute;top:-24px;left:0;right:0;text-align:center;font:900 18px/1 system-ui;color:#fff}
+/* Vườn nhiều tầng */
+#vfNav{position:absolute;left:calc(118px + var(--sl,0px));top:250px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:52;background:none;border:0;box-shadow:none}
+#vfNav .sq{font-size:30px;position:relative}#vfNav .sq:disabled{opacity:.4;filter:grayscale(.7)}
+#vfNav .vfname{display:flex;flex-direction:column;align-items:center;background:#0c3d70cc;border:3px solid var(--gold);border-radius:14px;padding:4px 10px;color:#fff;white-space:nowrap}
+#vfNav .vfname b{font-size:17px}#vfNav .vfname small{font-size:13px;color:#ffe9a8}
+#vfSky{position:absolute;inset:0;pointer-events:none;z-index:0}
+#vfSky b{position:absolute;font-size:26px;animation:vfTw 2.6s ease-in-out infinite;opacity:.85}
+@keyframes vfTw{50%{transform:translateY(-10px) scale(1.2);opacity:.35}}
+#vfSky .rb{position:absolute;left:18%;right:18%;top:-30%;height:90%;border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(ellipse at 50% 100%,transparent 54%,#ff5a5a66 55%,#ffa94a66 59%,#ffe95a66 63%,#6fe06f66 67%,#58b8ff66 71%,#a07aff66 75%,transparent 76%)}
+#vfSky .sun{position:absolute;left:50%;top:-180px;width:520px;height:520px;margin-left:-260px;border-radius:50%;background:radial-gradient(circle,#fff6c0cc,#ffd75a55 40%,transparent 70%)}
+#scVuon[data-vf="1"] .bgimg{filter:saturate(1.35) brightness(1.06) hue-rotate(-12deg)}
+#scVuon[data-vf="2"] .bgimg{filter:hue-rotate(195deg) saturate(1.25) brightness(1.08)}
+#scVuon[data-vf="3"] .bgimg{filter:sepia(.45) saturate(1.7) hue-rotate(-8deg) brightness(1.08)}
+#scVuon[data-vf="2"] .gpot img.p{filter:drop-shadow(0 0 8px #b98cff)}
+#scVuon[data-vf="3"] .gpot img.p{filter:drop-shadow(0 0 10px #ffd75a)}
+#scVuon.vfup #plots,#scVuon.vfup .bgimg{animation:vfUp .5s ease-out}
+#scVuon.vfdn #plots,#scVuon.vfdn .bgimg{animation:vfDn .5s ease-out}
+@keyframes vfUp{from{transform:translateY(-140px);opacity:.2}}
+@keyframes vfDn{from{transform:translateY(140px);opacity:.2}}
+.vfunl{position:absolute;width:240px;min-height:84px;border-radius:18px;border:4px dashed #fff;background:#0c3d70bb;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 20px/1.1 system-ui;z-index:3;cursor:pointer}
+.vfunl span{font-size:18px;color:#ffe9a8;display:flex;align-items:center;gap:4px}.vfunl .mi{width:24px;height:24px}
+.vfunl:not(.wait){animation:bob2 1.6s ease-in-out infinite;border-color:#ffd75a}
+.vfunl.wait{opacity:.7}
+#vfNav .vfpot{font-size:16px;padding:6px 10px;white-space:nowrap}
+.ptgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}
+.ptcell{position:relative;border:3px solid #cfe3f5;border-radius:12px;background:#f4fbff;padding:4px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.ptcell img{width:100%;max-width:64px;height:52px;object-fit:contain}
+.ptcell i{position:absolute;top:2px;right:4px;font-style:normal;font-size:18px}
+.ptcell small{font-size:12px;color:#456}
+.ptcell.on{border-color:#ff9a1c;background:#fff3dc;box-shadow:0 0 0 3px #ffd27a}
+.ptcell:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -3489,6 +3520,82 @@ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener('click',e=>{const t=e.target.closest('#zmIn,#zmOut');if(!t)return;e.stopImmediatePropagation();zmStep(t.id==='zmIn'?1:-1)},true);
 setInterval(()=>{const b=$('zmBox');if(b)b.style.display=scene==='dao'&&!document.querySelector('.nbov,.nbw')?'':'none'},500);
 zmApply(false);
+
+// ---------- Vườn Mây nhiều tầng: leo cây đậu thần lên vườn trên cao ----------
+// Mỗi trang vườn có 2 tầng × 8 chậu. Trang 0 là vườn gốc (tầng 1–2). Tầng trên mở bằng xu, càng cao càng xịn.
+const VF=[
+ {n:'Vườn Mây',e:'☁️',tag:'Tầng 1–2'},
+ {n:'Vườn Cầu Vồng',e:'🌈',tag:'Tầng 3–4',pot:'trang',t:.10,cost:[2500,3500],lv:[6,8],fx:'Chậu Mây Trắng có sẵn · cây lớn nhanh thêm 10%'},
+ {n:'Vườn Pha Lê',e:'💎',tag:'Tầng 5–6',pot:'vang',t:.20,cost:[6000,8000],lv:[12,15],fx:'Chậu Mây Vàng có sẵn (+1 nông sản) · nhanh thêm 20%'},
+ {n:'Vườn Hoàng Kim',e:'👑',tag:'Tầng 7–8',pot:'thien',t:.30,cost:[14000,18000],lv:[20,25],fx:'Chậu Thiên Thần có sẵn (+1 nông sản, ×2 kinh nghiệm) · nhanh thêm 30%'}];
+let VFP=0;// trang đang xem
+const vfShelves=()=>Math.floor(S.plots.length/8);// số tầng đã mở
+const vfOf=i=>Math.floor(i/16);
+// vẽ chậu của trang đang xem bằng hàm gốc
+{const f=renderPlots;renderPlots=function(){const pg=VFP,off=pg*16;
+ if(!pg){const P=S.plots,Q=S.ppot;try{S.plots=P.slice(0,16);f()}finally{S.plots=P}vfDeco();return}
+ const P=S.plots,Q=S.ppot||[];try{S.plots=P.slice(off,off+16);S.ppot=Q.slice(off,off+16);f()}finally{S.plots=P;S.ppot=Q}
+ const L=$('plots');L.querySelectorAll('[data-buyplot]').forEach(b=>b.remove());
+ L.querySelectorAll('[data-plot]').forEach(b=>{b.dataset.plot=+b.dataset.plot+off});
+ // nút mở tầng
+ const have=S.plots.length-off;let h='';
+ for(const sh of [0,1]){if(have>sh*8)continue;const k=pg*2+sh,F=VF[pg],c=F.cost[sh],lv=F.lv[sh],[x,y]=plotXY(sh*8+3),ok=S.plots.length===off+sh*8;
+  h+=`<button type="button" class="vfunl${ok?'':' wait'}" data-vfunl="${k}" style="left:${x-60}px;top:${y+60}px"><b>🔒 Tầng ${k+1}</b><span>${ok?(S.plv<lv?'Cần cấp '+lv:`<img class="mi" src="img/ui/ic-xu.webp" alt="xu"> ${c.toLocaleString('vi-VN')}`):'Mở tầng dưới trước'}</span></button>`}
+ L.insertAdjacentHTML('beforeend',h);vfDeco()}}
+// giao diện trang
+function vfDeco(){const sc=$('scVuon');if(!sc)return;sc.dataset.vf=VFP;let d=$('vfSky');if(!d){d=document.createElement('div');d.id='vfSky';d.setAttribute('aria-hidden','true');$('plots').before(d)}
+ if(d.dataset.p!==String(VFP)){d.dataset.p=VFP;d.innerHTML=VFP===1?'<i class="rb"></i>'+Array.from({length:8},(_,i)=>`<b style="left:${8+i*12}%;top:${10+(i*37)%40}%;animation-delay:-${i*.7}s">✨</b>`).join(''):VFP===2?Array.from({length:12},(_,i)=>`<b style="left:${4+i*8}%;top:${6+(i*29)%55}%;animation-delay:-${i*.5}s">${i%3?'✨':'💎'}</b>`).join(''):VFP===3?'<i class="sun"></i>'+Array.from({length:12},(_,i)=>`<b style="left:${4+i*8}%;top:${5+(i*31)%55}%;animation-delay:-${i*.6}s">${i%4?'✨':'🌟'}</b>`).join(''):''}
+ let n=$('vfNav');if(!n){n=document.createElement('div');n.id='vfNav';n.className='hud';$('stage').appendChild(n)}
+ const top=VFP>=VF.length-1,F=VF[VFP],nx=VF[VFP+1];
+ n.innerHTML=`<button type="button" class="sq sm" data-vfgo="1" ${top?'disabled':''} aria-label="${top?'Đã lên tầng cao nhất':'Lên '+nx.n}">⬆️</button><div class="vfname ol"><b>${F.e} ${F.n}</b><small>${F.tag}</small></div><button type="button" class="sq sm" data-vfgo="-1" ${VFP?'':'disabled'} aria-label="Xuống tầng dưới">⬇️</button>`;vfVis()}
+function vfVis(){const n=$('vfNav');if(n)n.style.display=scene==='vuon'?'':'none'}
+setInterval(vfVis,500);
+function vfGo(d){const p=Math.max(0,Math.min(VF.length-1,VFP+d));if(p===VFP)return;VFP=p;const sc=$('scVuon');sc.classList.remove('vfup','vfdn');void sc.offsetWidth;sc.classList.add(d>0?'vfup':'vfdn');renderPlots();try{sfx('tap')}catch(e){}
+ if(p&&S.plots.length<=p*16)toast(`${VF[p].e} ${VF[p].n}: ${VF[p].fx}`)}
+// mở tầng bằng xu
+function vfUnlock(k,el){const pg=Math.floor(k/2),sh=k%2,F=VF[pg];if(!F||!F.cost)return;
+ if(S.plots.length!==k*8)return toast(S.plots.length<k*8?'Hãy mua đủ chậu ở các tầng dưới trước nhé.':'Tầng này đã mở rồi.');
+ if(S.plv<F.lv[sh])return toast(`Tầng ${k+1} mở khi đạt cấp ${F.lv[sh]}.`);
+ const c=F.cost[sh];if(S.coins<c)return toast(`Cần ${c.toLocaleString('vi-VN')} xu để mở Tầng ${k+1}.`);
+ S.coins-=c;const pp=S.ppot||(S.ppot=[]);for(let j=0;j<8;j++){S.plots.push({});pp[k*8+j]=F.pot}
+ if(el)floatAt(el,'Mở Tầng '+(k+1)+'!');toast(`${F.e} Đã mở Tầng ${k+1} – ${F.n}! 8 chậu mới đang chờ bạn gieo hạt.`);try{sfx('gift')}catch(e){}
+ S.ts=now();save();renderHud();renderPlots()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-vfgo],[data-vfunl]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.vfgo)vfGo(+t.dataset.vfgo);else vfUnlock(+t.dataset.vfunl,t)},true);
+// tầng cao: cây lớn nhanh hơn
+function vfBoost(){let ch=0;for(let i=16;i<S.plots.length;i++){const p=S.plots[i],F=VF[vfOf(i)];if(p&&p.c&&!p.vfb&&F&&F.t){p.vfb=1;if(left(p)>0){p.dur=p.dur*(1-F.t);ch=1}}}if(ch){save();if(scene==='vuon')renderPlots()}}
+setInterval(vfBoost,1000);document.addEventListener('click',()=>setTimeout(vfBoost,30),true);
+renderPlots();
+
+// ---------- Nút 🪴 Đổi chậu trong Vườn Mây ----------
+let PTSEL=null;
+function potSheet(sel){if(sel!=null)PTSEL=sel;const f=()=>{const off=VFP*16,n=Math.max(0,Math.min(16,S.plots.length-off));
+ if(PTSEL!=null&&(PTSEL<off||PTSEL>=off+n||S.plots[PTSEL].d))PTSEL=null;
+ let h=`<div class="tile" style="text-align:center"><b>🪴 Đổi chậu – ${VF[VFP].e} ${VF[VFP].n}</b><div class="small">① Chạm một chậu bên dưới &nbsp; ② Chọn loại chậu muốn đặt. Chậu cũ tự cất vào kho, đổi lúc nào cũng được.</div></div>`;
+ if(!n)h+=`<div class="small" style="text-align:center">Tầng này chưa mở.</div>`;
+ h+=`<div class="ptgrid">`;for(let j=0;j<n;j++){const i=off+j,p=S.plots[i],pt=ppot(i),dc=p.d&&DECO[p.d];
+  h+=`<button type="button" class="ptcell${PTSEL===i?' on':''}" data-ptsel="${i}" ${dc?'disabled':''} aria-label="Chậu số ${j+1}: ${dc?DECO[p.d].n:POTS[pt].n}"><img src="img/pot-${pt}.webp" alt=""><i>${dc?'🌸':p.c?CROPS[p.c].e:''}</i><small>${j<8?'T'+(VFP*2+1):'T'+(VFP*2+2)} · ${j%8+1}</small></button>`}
+ h+=`</div>`;
+ if(PTSEL!=null){const cur=ppot(PTSEL);h+=`<div class="tile"><b>Chậu đang chọn: ${POTS[cur].n}</b> <span class="small">(${POTS[cur].fx})</span><div class="tiles">`;
+  for(const[k,P]of Object.entries(POTS)){if(k===cur)continue;const c=k==='dat'?'∞':(pinv()[k]||0);
+   h+=`<div class="tile c"><img src="img/pot-${k}.webp" alt="" style="width:86px;height:76px;object-fit:contain"><b>${P.n}</b><span class="small">${P.fx}</span><button type="button" class="btn ${c?'g':'w'}" data-pot2="${PTSEL}:${k}" ${c?'':'disabled'}>${c?'Đặt vào (có '+c+')':'Chưa có'}</button></div>`}
+  h+=`</div></div>`}
+ h+=`<div class="rchead"><b>🛒 Mua chậu</b><span class="small">Bạn có ${S.coins.toLocaleString('vi-VN')} xu · ${S.sao||0} ⭐</span></div><div class="tiles">`;
+ for(const[k,P]of Object.entries(POTS)){if(k==='dat')continue;const cost=P.xu?P.xu+' xu':P.sao+' ⭐',ok=P.xu?S.coins>=P.xu:(S.sao||0)>=P.sao;
+  h+=`<div class="tile c"><img src="img/pot-${k}.webp" alt="" style="width:86px;height:76px;object-fit:contain"><b>${P.n}</b><span class="small">${P.fx}</span><span class="small">Trong kho: ${pinv()[k]||0}</span><button type="button" class="btn ${P.xu?'o':'g'}" data-getpot="${k}" ${ok?'':'disabled'}>${P.xu?'Mua':'Đổi'} ${cost}</button></div>`}
+ $('shBody').innerHTML=h+`</div>`};openSheet('🪴 Đổi Chậu','',f);f()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-potsh],[data-ptsel]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.potsh!==undefined)potSheet(null);else{PTSEL=+t.dataset.ptsel;sheetFn&&sheetFn()}},true);
+// gắn nút vào thanh tầng
+{const f=vfDeco;vfDeco=function(){f();const n=$('vfNav');if(n&&!n.querySelector('[data-potsh]'))n.insertAdjacentHTML('beforeend',`<button type="button" class="btn o vfpot" data-potsh>🪴 Đổi chậu</button>`)}}
+vfDeco();
+// bảng gieo hạt: nút đổi chậu rõ ràng
+{const f=seedSheet;seedSheet=function(i){f(i);const fn=sheetFn;if(!fn)return;sheetFn=function(){fn();const t=$('shBody').querySelector('.tile');if(t&&!t.querySelector('[data-potsh2]'))t.insertAdjacentHTML('afterbegin',`<button type="button" class="btn o" data-potsh2="${i}">🪴 Đổi chậu này</button>`)};sheetFn()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-potsh2]');if(!t)return;e.stopImmediatePropagation();const i=+t.dataset.potsh2;closeSheet();setTimeout(()=>potSheet(i),250)},true);
+TIPS.push(['vfloor','#vfNav','🌈 Vườn Trên Cao','Bấm ⬆️ để leo cây đậu thần lên vườn trên cao. Mở tầng mới bằng xu: càng cao chậu càng xịn, cây càng mau lớn.',()=>scene==='vuon'&&S.plots.length>=12],
+ ['potsh','[data-potsh]','🪴 Đổi Chậu','Bấm "Đổi chậu" để thay chậu xịn hơn: chậu nhanh lớn, chậu thêm nông sản… Mua chậu ngay trong bảng này.',()=>scene==='vuon'&&S.plv>=3]);
+BOOK.push(['🌈 Vườn nhiều tầng','Trong Vườn Mây, bấm ⬆️ / ⬇️ cạnh cây đậu thần để lên xuống. Mua đủ 16 chậu ở Tầng 1–2 rồi mở tiếp bằng xu: Vườn Cầu Vồng (Tầng 3–4, chậu Mây Trắng, nhanh thêm 10%), Vườn Pha Lê (Tầng 5–6, chậu Mây Vàng, nhanh thêm 20%), Vườn Hoàng Kim (Tầng 7–8, chậu Thiên Thần, nhanh thêm 30%). Mỗi tầng có 8 chậu và cần đạt cấp nhất định.'],
+ ['🪴 Đổi chậu','Trong Vườn Mây bấm nút "🪴 Đổi chậu" (hoặc chạm chậu trống → "Đổi chậu này"). Chọn chậu rồi chọn loại muốn đặt; chậu cũ cất vào kho. Mua chậu ngay trong bảng đó bằng xu hoặc ⭐.']);
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
