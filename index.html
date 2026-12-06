@@ -1908,7 +1908,7 @@ function nbSheet(){const f=()=>{const D=nbDay();let h=`<div class="small" style=
    <div class="small">${todo>0?`🌱 Cần giúp: ${todo}`:'✔ Đã giúp xong'}${x.g?'':' · 🎁 Có quà'}</div></div><button type="button" class="btn o" data-nb-go="${i}">Ghé thăm</button></div>`});
   $('shBody').innerHTML=h+'</div>'};openSheet('Hàng Xóm','',f);f()}
 let NBV=null;
-function nbVisit(i){closeSheet();const D=nbDay(),x=D.L[i],N=NBR[i],I=ISL[N.i],w=I.walk||[640,330,235,95],bg=I.bg||'img/bg-dao.webp';
+function nbVisit(i){closeSheet();const D=nbDay(),x=D.L[i],N=NBR[i],I=ISL[N.i],w=I.walk||[WALK.cx,WALK.cy,WALK.rx,WALK.ry],bg=I.bg||'img/bg-dao.webp';
  const ov=document.createElement('div');ov.id='nbv';
  ov.innerHTML=`<div class="nbbg" style="background-image:url(${bg})"></div><div class="nbw"></div>
  <div class="nbtop"><img src="img/t/${N.k}-${stageOf(x.dr[0][1])}.webp" alt=""><div><b class="ol">Đảo của ${esc(N.n)}</b><div class="small ol">Cấp ${x.lv} · ${I.e} ${I.n}</div></div><div class="nbh ol"></div><button type="button" class="btn w" data-nb-home>🏠 Về đảo mình</button></div><div class="nbpanel" role="region" aria-label="Việc có thể giúp"><b class="nbpt">📋 Việc có thể giúp</b><div class="nbrows"></div></div>`;
@@ -1918,11 +1918,11 @@ function nbVisit(i){closeSheet();const D=nbDay(),x=D.L[i],N=NBR[i],I=ISL[N.i],w=
  x.p.forEach((p,j)=>{const b=document.createElement('button');b.type='button';b.className='nbp';b.dataset.nbP=j;b.style.cssText=`left:${x0+j*gap-48}px;top:${py-122}px;z-index:${py}`;W.appendChild(b)});
  const A=x.dr.map(([k,lv],j)=>{const st=stageOf(lv),a=Math.random()*6.28,r=Math.sqrt(Math.random())*.8,e=document.createElement('button');e.type='button';e.className='nbd';e.dataset.nbD=j;e.setAttribute('aria-label','Thả tim cho rồng');
   const H=Math.round(SIZE[st]*.9);e.innerHTML=`<span class="fw"><img class="s${st}" src="img/t/${k}-${st}.webp" alt="" style="height:${H}px;max-width:${H*1.4}px"></span>`;W.appendChild(e);
-  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]-30-Math.abs(Math.sin(a))*w[3]*r*.7,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
- const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.nbGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]-40}px;top:${w[1]-w[3]-40}px;z-index:${w[1]}`;W.appendChild(gb);
+  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]+Math.sin(a)*w[3]*r,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
+ const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.nbGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]*.5}px;top:${w[1]+w[3]*.45}px;z-index:${Math.round(w[1]+w[3]*.45+86)}`;W.appendChild(gb);
  NBV={i,ov,A,w,last:performance.now()};nbDraw();
  const loop=t=>{if(!NBV||NBV.ov!==ov)return;const dt=Math.min(50,t-NBV.last);NBV.last=t;
-  for(const d of A){if(d.wait>0){d.wait-=dt}else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]-30-Math.abs(Math.sin(a))*w[3]*r*.7}
+  for(const d of A){if(d.wait>0){d.wait-=dt}else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]+Math.sin(a)*w[3]*r}
     const dx=d.tx-d.x,dy=d.ty-d.y,L=Math.hypot(dx,dy),v=.045*dt;if(L<v){d.x=d.tx;d.y=d.ty;d.tx=0;d.wait=1200+Math.random()*2600}else{d.x+=dx/L*v;d.y+=dy/L*v;if(Math.abs(dx)>2)d.dir=dx>0?1:-1}}
    d.img.style.scale=faceTo(d.k,d.st,d.dir)+' 1';d.e.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-100%)`;d.e.style.zIndex=Math.round(d.y)}
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
@@ -2019,7 +2019,7 @@ async function fvPush(){if(!FB.on||FB.ro)return;const D=fvDay(),to={};for(const[
  const j=JSON.stringify(to);if(j===FV?.pj)return;if(FV)FV.pj=j;try{await FB.db.doc('help/'+FB.id).set({day:D.day,to})}catch(e){}}
 let fvT=null;const fvPushSoon=()=>{clearTimeout(fvT);fvT=setTimeout(fvPush,1500)};
 function fvVisit(id){const v=fbP(id);if(!v||!fbIsFr(id)){toast('Chỉ ghé thăm được khi hai bạn đã kết bạn.');return}closeSheet();if(NBV){NBV.ov.remove();NBV=null}
- const I=ISL[v.isl]||ISL.dao,w=I.walk||[640,330,235,95],bg=I.bg||'img/bg-dao.webp',av=Array.isArray(v.av)&&SPK[v.av[0]]?`img/t/${v.av[0]}-${Math.min(4,Math.max(1,+v.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
+ const I=ISL[v.isl]||ISL.dao,w=I.walk||[WALK.cx,WALK.cy,WALK.rx,WALK.ry],bg=I.bg||'img/bg-dao.webp',av=Array.isArray(v.av)&&SPK[v.av[0]]?`img/t/${v.av[0]}-${Math.min(4,Math.max(1,+v.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
  const ov=document.createElement('div');ov.id='nbv';ov.className='fv';
  ov.innerHTML=`<div class="nbbg" style="background-image:url(${bg})"></div><div class="nbw"></div><div class="nbtop"><img src="${av}" alt=""><div><b class="ol"></b><div class="small ol">Cấp ${+v.lv||1} · ${I.e} ${I.n} · 🤝 Bạn bè</div></div><div class="nbh ol"></div><button type="button" class="btn w" data-fv-home>🏠 Về đảo mình</button></div><div class="nbtip ol">Chạm 💧 để tưới · 🐛 để bắt sâu · rồng để thả tim · 🎁 nhận quà — bạn của bạn sẽ thấy bạn đã giúp!</div>`;
  ov.querySelector('.nbtop b').textContent='Đảo của '+(v.nick||'bạn');$('stage').appendChild(ov);const W=ov.querySelector('.nbw');
@@ -2028,11 +2028,11 @@ function fvVisit(id){const v=fbP(id);if(!v||!fbIsFr(id)){toast('Chỉ ghé thăm
  const DR=(Array.isArray(v.dr)?v.dr:[]).filter(d=>Array.isArray(d)&&SPK[d[0]]).slice(0,8);
  const A=DR.map(([k,lv],j)=>{const st=stageOf(Math.max(1,Math.min(50,+lv||1))),a=Math.random()*6.28,r=Math.sqrt(Math.random())*.8,e=document.createElement('button');e.type='button';e.className='nbd';e.dataset.fvD=j;e.setAttribute('aria-label','Thả tim cho rồng');
   const H=Math.round(SIZE[st]*.9);e.innerHTML=`<span class="fw"><img class="s${st}" src="img/t/${k}-${st}.webp" alt="" style="height:${H}px;max-width:${H*1.4}px"></span>`;W.appendChild(e);
-  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]-30-Math.abs(Math.sin(a))*w[3]*r*.7,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
- const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.fvGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]-40}px;top:${w[1]-w[3]-40}px;z-index:${w[1]}`;W.appendChild(gb);
+  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]+Math.sin(a)*w[3]*r,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
+ const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.fvGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]*.5}px;top:${w[1]+w[3]*.45}px;z-index:${Math.round(w[1]+w[3]*.45+86)}`;W.appendChild(gb);
  FV={id,ov,P,last:performance.now()};fvDraw();
  const loop=t=>{if(!FV||FV.ov!==ov)return;const dt=Math.min(50,t-FV.last);FV.last=t;
-  for(const d of A){if(d.wait>0)d.wait-=dt;else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]-30-Math.abs(Math.sin(a))*w[3]*r*.7}
+  for(const d of A){if(d.wait>0)d.wait-=dt;else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]+Math.sin(a)*w[3]*r}
     const dx=d.tx-d.x,dy=d.ty-d.y,L=Math.hypot(dx,dy),vv=.045*dt;if(L<vv){d.x=d.tx;d.y=d.ty;d.tx=0;d.wait=1200+Math.random()*2600}else{d.x+=dx/L*vv;d.y+=dy/L*vv;if(Math.abs(dx)>2)d.dir=dx>0?1:-1}}
    d.img.style.scale=faceTo(d.k,d.st,d.dir)+' 1';d.e.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-100%)`;d.e.style.zIndex=Math.round(d.y)}
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
