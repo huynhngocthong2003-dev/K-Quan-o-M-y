@@ -8,28 +8,65 @@
 <meta name="theme-color" content="#1aa6dc">
 <script>
 // Bản GitHub Pages: dùng Firebase thay cho máy chủ của artifact (cùng giao diện claude.use).
+// Tiết kiệm lượt đọc: danh sách (pub, chợ, bang...) không nghe liên tục mà chỉ tải phần mới đổi (theo dấu thời gian _t),
+// phần còn lại nhớ trên máy; ngừng tải khi người chơi không mở game.
 (()=>{if(window.claude)return;const h=location.hostname;if(!(h.endsWith('github.io')||/[?&]fb=1/.test(location.search)))return;
  const CFG={apiKey:"AIzaSyBgLx1LVDqJ_rLFGS88KFVNHehXzW501j8",authDomain:"kyquandaomay.firebaseapp.com",projectId:"kyquandaomay",storageBucket:"kyquandaomay.firebasestorage.app",messagingSenderId:"753690277843",appId:"1:753690277843:web:27dc67154390bc360c2126"};
  const V='10.14.1',js=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  const T=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
- const READY=T((async()=>{if(!window.firebase)await js('app');await Promise.all([js('auth'),js('firestore')]);const app=firebase.apps.length?firebase.app():firebase.initializeApp(CFG);
-  const au=firebase.auth();const u=au.currentUser||await new Promise(ok=>{const un=au.onAuthStateChanged(x=>{if(x){un();ok(x)}});setTimeout(()=>{if(!au.currentUser)au.signInAnonymously().catch(()=>{})},400)});
-  return{fs:firebase.firestore(),uid:u.uid}})(),15000);
+ let AU=null;
+ const READY=T((async()=>{if(!window.firebase)await js('app');await Promise.all([js('auth'),js('firestore')]);if(!firebase.apps.length)firebase.initializeApp(CFG);
+  AU=firebase.auth();const u=await new Promise(ok=>{let done=0;const un=AU.onAuthStateChanged(x=>{if(x&&!done){done=1;un();ok(x)}});setTimeout(()=>{if(!AU.currentUser)AU.signInAnonymously().catch(()=>{})},600)});
+  let uu=u;try{if(!u.isAnonymous&&!localStorage.getItem('vmbr-acc')){await AU.signOut();uu=(await AU.signInAnonymously()).user}}catch(e){}
+  return{fs:firebase.firestore(),uid:uu.uid}})(),15000);
  // Firestore không nhận mảng lồng nhau/undefined: lưu cả bản ghi thành chuỗi JSON, giữ trường đơn giản ở ngoài để tìm kiếm.
- const enc=v=>{const o={__j:JSON.stringify(v===undefined?null:v)};if(v&&typeof v==='object'&&!Array.isArray(v))for(const k in v){const x=v[k];if(k!=='__j'&&(typeof x==='string'&&x.length<200||typeof x==='number'&&isFinite(x)||typeof x==='boolean'))o[k]=x}return o};
+ const enc=v=>{const o={__j:JSON.stringify(v===undefined?null:v),_t:firebase.firestore.FieldValue.serverTimestamp()};if(v&&typeof v==='object'&&!Array.isArray(v))for(const k in v){const x=v[k];if(k[0]!=='_'&&(typeof x==='string'&&x.length<200||typeof x==='number'&&isFinite(x)||typeof x==='boolean'))o[k]=x}return o};
  const dec=r=>{if(!r)return r;if(typeof r.__j==='string'){try{return JSON.parse(r.__j)}catch(e){return null}}return r};
- const sn=s=>({id:s.id,exists:s.exists,data:()=>s.exists===false?undefined:dec(s.data())});
- const qs=s=>({docs:s.docs.map(sn),size:s.size,empty:s.empty});
+ const tms=r=>r&&r._t&&typeof r._t.toMillis==='function'?r._t.toMillis():(r&&typeof r._t==='number'?r._t:0);
+ const live=r=>r&&!r._del;
+ const sn=s=>{const r=s.exists?s.data():null;return{id:s.id,exists:!!(r&&live(r)),data:()=>live(r)?dec(r):undefined}};
+ const qs=L=>({docs:L,size:L.length,empty:!L.length});
  const nop=()=>{};
- const D=r=>({id:r.id,get:()=>r.get().then(sn),set:v=>r.set(enc(v)),delete:()=>r.delete(),onSnapshot:(cb,er)=>r.onSnapshot(s=>cb(sn(s)),er||nop)});
- const Q=q=>({where:(f,o,v)=>Q(q.where(f,o,v)),limit:n=>Q(q.limit(n)),orderBy:(...a)=>Q(q.orderBy(...a)),get:()=>q.get().then(qs),onSnapshot:(cb,er)=>q.onSnapshot(s=>cb(qs(s)),er||nop),doc:k=>D(q.doc(k))});
+ // bộ nhớ danh sách: { [đường dẫn]: {d:{id:bản ghi}, m:mốc thời gian lớn nhất, cb:[...] } }
+ const PO={},POLL={pub:40e3,help:40e3,market:60e3,buy:60e3,guild:90e3,mail:120e3,ban:120e3,report:120e3};
+ const ck=p=>'fbc1:'+p;
+ const emit=P=>{const L=Object.entries(P.d).filter(([,r])=>live(r)).map(([id,r])=>({id,exists:true,data:()=>dec(r)}));P.cb.forEach(f=>{try{f(qs(L))}catch(e){}})};
+ const keep=P=>{try{const j=JSON.stringify({d:P.d,m:P.m});if(j.length<1500000)localStorage.setItem(ck(P.p),j)}catch(e){}};
+ function poller(R,p,lim,cb){let P=PO[p];if(!P){P=PO[p]={p,lim,cb:[],d:{},m:0,run:0};try{const o=JSON.parse(localStorage.getItem(ck(p))||'null');if(o&&o.d){P.d=o.d;P.m=+o.m||0}}catch(e){}
+   const tick=async()=>{if(document.hidden&&Date.now()-(P.lf||0)<300e3){P.tm=setTimeout(tick,15000);return}P.lf=Date.now();
+    try{let q=R.fs.collection(p);if(P.m)q=q.where('_t','>',firebase.firestore.Timestamp.fromMillis(Math.max(0,P.m-3000)));const s=await T(q.limit(P.lim).get(),20000);let ch=!P.run;
+     s.docs.forEach(d=>{const r=d.data(),t=tms(r);r._t=t;P.d[d.id]=r;if(t>P.m)P.m=t;ch=true});P.run=1;if(ch){emit(P);keep(P)}
+     P.tm=setTimeout(tick,s.size>=P.lim?1500:(POLL[p]||60e3))}catch(e){P.tm=setTimeout(tick,30e3)}};
+   P.kick=()=>{clearTimeout(P.tm);tick()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.run)P.kick()});tick()}
+  P.lim=Math.max(P.lim,lim);P.cb.push(cb);if(Object.keys(P.d).length)setTimeout(()=>emit(P),0);return()=>{P.cb=P.cb.filter(f=>f!==cb)}}
+ const mine=(p,r)=>{const i=p.lastIndexOf('/'),c=p.slice(0,i),P=PO[c];if(P){P.d[p.slice(i+1)]=r;emit(P);keep(P)}};
+ const D=(R,p)=>{const r=R.fs.doc(p);return{id:r.id,get:()=>r.get().then(sn),
+  set:v=>{const e=enc(v);return r.set(e).then(()=>mine(p,Object.assign({},e,{_t:Date.now()})))},
+  delete:()=>r.set({_del:true,__j:'null',_t:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>mine(p,{_del:true})),
+  onSnapshot:(cb,er)=>r.onSnapshot(s=>cb(sn(s)),er||nop)}};
+ const Q=(R,p,o)=>{let q=R.fs.collection(p);if(o.w)q=q.where(...o.w);if(o.l)q=q.limit(o.l);
+  return{where:(f,op,v)=>Q(R,p,Object.assign({},o,{w:[f,op,v]})),limit:n=>Q(R,p,Object.assign({},o,{l:n})),orderBy:()=>Q(R,p,o),
+   get:()=>q.get().then(s=>qs(s.docs.map(sn).filter(x=>x.exists))),
+   onSnapshot:(cb,er)=>o.w?q.onSnapshot(s=>cb(qs(s.docs.map(sn).filter(x=>x.exists))),er||nop):poller(R,p,o.l||300,cb),
+   doc:k=>D(R,p+'/'+k)}};
  let DB=null,US=null;
- window.claude={fb:true,use:async n=>{const R=await READY;
-  if(n==='db')return DB||(DB={doc:p=>D(R.fs.doc(p)),collection:p=>Q(R.fs.collection(p))});
-  if(n==='user')return US||(US={id:async()=>R.uid,can:async()=>true,canEdit:async()=>{try{return(await T(R.fs.doc('admins/'+R.uid).get(),8000)).exists}catch(e){return false}}});
+ // đăng nhập theo tài khoản game: email ảo từ tên đăng nhập, mật khẩu Firebase suy ra từ khóa của tài khoản
+ const hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ async function fbAuth(mode,u,secret){const R=await READY;const email='k'+(await hex('kqdm|'+u)).slice(0,28)+'@kyquandaomay.app',pw=(await hex('kqdm-fb|'+secret)).slice(0,40);
+  const cred=firebase.auth.EmailAuthProvider.credential(email,pw),cur=AU.currentUser,prev=cur&&cur.uid,code=e=>(e&&e.code||'').replace('auth/','');
+  const link=async()=>{if(!cur||!cur.isAnonymous)throw{code:'not-anon'};const r=await cur.linkWithCredential(cred);return{uid:r.user.uid,changed:false}};
+  try{if(cur&&!cur.isAnonymous&&cur.email===email)return{uid:cur.uid,changed:false};
+   if(mode==='reg'){if(cur&&cur.isAnonymous)return await link();const r=await AU.createUserWithEmailAndPassword(email,pw);return{uid:r.user.uid,changed:r.user.uid!==prev}}
+   try{const r=await AU.signInWithEmailAndPassword(email,pw);return{uid:r.user.uid,changed:r.user.uid!==prev}}
+   catch(e){const c=code(e);if(c==='operation-not-allowed')throw e;if(cur&&cur.isAnonymous)return await link();const r=await AU.createUserWithEmailAndPassword(email,pw);return{uid:r.user.uid,changed:true}}}
+  catch(e){const c=code(e);if(c==='operation-not-allowed'||c==='not-anon')return{skip:1};if(c==='email-already-in-use'||c==='credential-already-in-use')return{taken:1};return{skip:1,err:c}}}
+ async function fbOut(){await READY;try{await AU.signOut()}catch(e){}}
+ window.claude={fb:true,auth:fbAuth,out:fbOut,use:async n=>{const R=await READY;
+  if(n==='db')return DB||(DB={doc:p=>D(R,p),collection:p=>Q(R,p,{})});
+  if(n==='user')return US||(US={id:async()=>(AU.currentUser||{}).uid||R.uid,can:async()=>true,canEdit:async()=>{try{const s=await T(R.fs.doc('admins/'+(AU.currentUser||{}).uid).get(),8000);return s.exists}catch(e){return false}}});
   return null}};
- window.daoMayUid=()=>READY.then(R=>R.uid);
- if(location.hash==='#uid')READY.then(R=>prompt('Mã người chơi (UID) của bạn — dùng để cấp quyền admin trong Firebase:',R.uid)).catch(()=>{});
+ window.daoMayUid=()=>READY.then(()=>(AU.currentUser||{}).uid);
+ if(location.hash==='#uid')READY.then(()=>prompt('Mã người chơi (UID) của bạn — dùng để cấp quyền admin trong Firebase:',(AU.currentUser||{}).uid)).catch(()=>{});
 })();
 </script>
 <style>
@@ -862,6 +899,26 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 #nbv.sv .nbgv{display:block}#nbv.sv .nbw,#nbv.sv .nbbg{display:none}
 #nbv .nbfl{position:absolute;right:120px;color:#fff;font-weight:900;font-size:15px;background:#6aa84fdd;border-radius:14px;padding:3px 12px;box-shadow:0 3px 0 #3a6a2a}
 #nbv .nbgv .nbp{scale:1.2;transform-origin:50% 100%}
+
+/* khoi phuc, bao cao */
+.rcbox{display:flex;flex-direction:column;gap:10px;text-align:center}.rccode{font:900 30px/1.2 ui-monospace,monospace;letter-spacing:2px;background:#fff;border:3px dashed #f3c84a;border-radius:14px;padding:12px;color:#5a3200;user-select:all}
+.aclink{background:none;border:0;color:#6b3fd0;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}.acnor{color:#c03a00;font-weight:800}
+.rkr{position:relative}.rkrep{margin-left:6px;background:none;border:0;font-size:16px;cursor:pointer;opacity:.55}.rkrep:hover{opacity:1}
+
+/* mua le, thong bao */
+.demj{display:inline-block;filter:drop-shadow(0 4px 3px #0004)}.gpot.deco .demj{display:flex;align-items:flex-end;justify-content:center;font-size:92px;line-height:1;bottom:14px}
+.sstile{display:flex;flex-direction:column;gap:6px;color:#fff;margin-bottom:8px}.sstile .small{color:#fff}.ssitems{display:flex;gap:8px;flex-wrap:wrap}.ssit{display:flex;flex-direction:column;align-items:center;background:#fff8;border-radius:12px;padding:4px 8px;color:#333}.ssit small{font-size:11px;font-weight:700}
+.ssbadge{position:absolute;left:-6px;top:-6px;font-size:24px;filter:drop-shadow(0 2px 2px #0006);animation:ybob 1.6s ease-in-out infinite}
+
+.dlban{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);z-index:9999;background:linear-gradient(135deg,#fff,#ffe3ea);border:3px solid #d0457f;border-radius:18px;padding:10px 16px;box-shadow:0 8px 24px #0004;transition:transform .3s;max-width:92vw;text-align:center;color:#4a2030}
+.dlban.on{transform:translate(-50%,0)}.dlban .row{justify-content:center;margin-top:6px}
+.bt.dllive{position:relative}.dlfx{position:absolute;bottom:20%;font-size:46px;animation:dlup 2.2s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes dlup{from{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.1)}to{transform:translateY(-220px) scale(1);opacity:0}}
+.dlrx{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}.dlrx .btn{font-size:22px;padding:6px 12px;min-width:0}
+.dlon{background:#e0283c;color:#fff;font-weight:800;border-radius:10px;padding:4px 10px;animation:dlbl 1.2s infinite}@keyframes dlbl{50%{opacity:.55}}
+.sty.lock{opacity:.6}.stq{display:flex;gap:10px;align-items:flex-start;margin:6px 0;text-align:left}.stav{font-size:40px;line-height:1;background:#fff8;border-radius:50%;padding:4px}
+.stbar{position:relative;height:22px;background:#0002;border-radius:11px;overflow:hidden;margin:6px 0}.stbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fd36a,#3fa24a)}.stbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:700;line-height:22px}
+.snapimg{display:block;width:100%;max-width:900px;margin:0 auto 10px;border-radius:12px;box-shadow:0 4px 16px #0003}
 </style>
 </head>
 <body>
@@ -1367,7 +1424,7 @@ function renderPlots(){let h='';
  for(let i=0;i<16;i++){const[x,y]=plotXY(i),st=`left:${x}px;top:${y}px`;
   if(i>=S.plots.length){if(i===S.plots.length){const lockF=i>=8&&S.plv<FLOOR2_LV;h+=`<button type="button" class="gpot lock" data-buyplot style="${st}" aria-label="${lockF?'Tầng mây 2 mở ở cấp '+FLOOR2_LV:'Mua chậu mới '+PLOT_PRICE[i]+' xu'}">${potSvg('dat')}<div class="crop" style="font-size:30px;opacity:1">${lockF?'🔒':'➕'}</div><div class="pill">${lockF?'Cấp '+FLOOR2_LV:PLOT_PRICE[i]+' xu'}</div></button>`}continue}
   const p=S.plots[i],pt=ppot(i);
-  if(p.d&&DECO[p.d]){h+=`<button type="button" class="gpot deco" data-plot="${i}" style="${st}" aria-label="${DECO[p.d].n}, đồ trang trí"><img class="dimg" src="img/deco/${p.d}.webp" alt=""></button>`;continue}
+  if(p.d&&DECO[p.d]){h+=`<button type="button" class="gpot deco" data-plot="${i}" style="${st}" aria-label="${DECO[p.d].n}, đồ trang trí">${DECO[p.d].em?`<span class="dimg demj">${DECO[p.d].em}</span>`:`<img class="dimg" src="img/deco/${p.d}.webp" alt="">`}</button>`;continue}
   if(!p.c){h+=`<button type="button" class="gpot empty pt-${pt}" data-plot="${i}" style="${st}" aria-label="${POTS[pt].n} trống, chạm để gieo">${potSvg(pt)}<div class="crop">·</div><div class="pill" style="opacity:.8">Gieo</div></button>`;continue}
   const c=CROPS[p.c],r=left(p)===0,pr=prog(p);
   h+=`<button type="button" class="gpot ${r?'ready':'grow'}${isRC(p.c)?' rarec':''} ce-${ELK[c.el]||'tm'} pt-${pt}" data-plot="${i}" style="${st};--sd:${(i*.37%2).toFixed(2)}s" aria-label="${c.n} ${r?'đã chín':'đang lớn'}${p.bug?', có sâu':''}${!r&&!p.wet?', cần tưới':''}" ${r?'':`data-t0="${p.t0}" data-dur="${p.dur}"`}>${potSvg(pt)}<div class="crop s${r?3:pr<.4?1:2}"><i class="cglow"></i>${cropTag(p.c,r?3:pr<.4?1:2)}<i class="cfx"></i></div>${r?`<div class="bubble" style="top:56px;left:90%;min-width:32px;height:32px;font-size:16px">${c.e}</div><div class="spk">✨</div>`:`<div class="pill" data-left>${fmt(left(p))}</div>`}${p.bug?'<div class="bubble" style="top:60px;left:88%;background:#ffe0e0">🐛</div>':(!r&&!p.wet?'<div class="bubble" style="top:66px;left:88%;min-width:30px;height:30px;font-size:15px;background:#e0f4ff">💧</div>':'')}</button>`}
@@ -1575,10 +1632,10 @@ const DECO={'bong-may':{n:'Hoa Bông Mây',xu:150,b:1},'tulip':{n:'Tulip Kẹo N
 const dinv=()=>S.decoInv||(S.decoInv={});
 const beauty=()=>S.plots.reduce((t,p)=>t+(p.d&&DECO[p.d]?DECO[p.d].b:0),0);
 function decoSheet(i){const f=()=>{const p=S.plots[i];let h='';
- if(p.d){h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px"><img src="img/deco/${p.d}.webp" alt="" style="height:120px"><b>${DECO[p.d].n}</b><span class="small">+${DECO[p.d].b} điểm đẹp</span><button type="button" class="btn w" data-deco-off="${i}">Cất vào kho</button></div>`}
+ if(p.d){h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">${decoImg(p.d,120)}<b>${DECO[p.d].n}</b><span class="small">+${DECO[p.d].b} điểm đẹp</span><button type="button" class="btn w" data-deco-off="${i}">Cất vào kho</button></div>`}
  else{h+=`<div class="small" style="text-align:center">Đặt đồ trang trí vào chậu trống. Mỗi điểm đẹp cho thêm 3% kinh nghiệm khi thu hoạch. Vườn đang có <b>${beauty()} điểm đẹp</b>.</div><div class="tiles">`;
-  for(const[k,D]of Object.entries(DECO)){const own=dinv()[k]||0,can=D.xu?S.coins>=D.xu:(S.sao||0)>=D.sao;
-   h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/deco/${k}.webp" alt="" style="height:76px"><b>${D.n}</b><span class="small">+${D.b} điểm đẹp${own?' · có '+own:''}</span>${own?`<button type="button" class="btn g" data-deco-on="${i}:${k}">Đặt vào</button>`:`<button type="button" class="btn o" data-deco-buy="${i}:${k}" ${can?'':'disabled'}>${D.xu?D.xu+' xu':D.sao+' ⭐'}</button>`}</div>`}
+  for(const[k,D]of Object.entries(DECO)){if(D.ss&&!ssNow(D.ss)&&!(dinv()[k]>0))continue;const own=dinv()[k]||0,can=D.xu?S.coins>=D.xu:(S.sao||0)>=D.sao;
+   h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">${decoImg(k,76)}<b>${D.n}</b><span class="small">+${D.b} điểm đẹp${own?' · có '+own:''}</span>${own?`<button type="button" class="btn g" data-deco-on="${i}:${k}">Đặt vào</button>`:`<button type="button" class="btn o" data-deco-buy="${i}:${k}" ${can?'':'disabled'}>${D.xu?D.xu+' xu':D.sao+' ⭐'}</button>`}</div>`}
   h+=`</div>`}
  $('shBody').innerHTML=h};openSheet('Trang Trí Vườn','',f);f()}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
@@ -2108,7 +2165,7 @@ const qRw=()=>({xu:40+S.plv*8,sao:2,xp:8+S.plv});
 const qReady=()=>{const D=dailyInit();return !D.lg||D.q.some(q=>q.c>=q.n&&!q.ok)||(!D.box&&D.q.every(q=>q.ok))};
 function qBadge(){const b=$('qBtn');if(!b)return;const r=qReady();let x=b.querySelector('.badge');if(r&&!x){x=document.createElement('span');x.className='badge';x.textContent='!';b.appendChild(x)}else if(!r&&x)x.remove()}
 function rwTxt([t,v]){return t==='xu'?`${v} xu`:t==='sao'?`${v} sao`:'Trứng bí ẩn'}
-function questSheet(){const f=()=>{if(QT!=='q'){$('shBody').innerHTML=qTabs()+(QT==='ach'?achHtml():bookHtml());return}const D=dailyInit(),R=qRw();
+function questSheet(){const f=()=>{if(QT!=='q'){$('shBody').innerHTML=qTabs()+(QT==='ach'?achHtml():QT==='story'?storyHtml():bookHtml());return}const D=dailyInit(),R=qRw();
   let h=`<div class="small" style="text-align:center">${GI('img/it/q-calendar.webp','hic')}<b>Quà đăng nhập liên tục</b> — vào game mỗi ngày để nhận quà lớn hơn. Bỏ một ngày sẽ tính lại từ ngày 1.</div><div class="lgrow">`;
   LOGIN.forEach((r,i)=>{const d=i+1,got=d<D.streak||(d===D.streak&&D.lg),today=d===D.streak;h+=`<div class="lg ${got?'got':''} ${today&&!D.lg?'now':''}"><small>Ngày ${d}</small>${GI(r[0]==='xu'?'img/ui/ic-xu.webp':r[0]==='sao'?'img/ui/ic-sao.webp':'img/ui/ic-trung.webp','lgi')}<b>${rwTxt(r)}</b>${got?'<span class="tick">✔</span>':''}</div>`});
   h+=`</div><div style="text-align:center;margin:6px 0 10px">${D.lg?'<span class="small">Hôm nay đã nhận quà. Mai quay lại nhé!</span>':'<button type="button" class="btn o" data-q-login>Nhận quà ngày '+D.streak+'</button>'}</div>`;
@@ -2583,7 +2640,7 @@ setTimeout(acctGate,300);setInterval(()=>{if(AC.key&&S.ts>(AC.last||0))acPushSoo
 // ---------- Máy chủ: cấu hình, thư quà, khóa (do quản trị viên ghi) ----------
 const SV={cfg:{},mail:{},ban:{},on:false,admin:false};
 const svFlag=(id,f)=>!!(id&&SV.ban[id]&&SV.ban[id][f]);
-const evMul=k=>{const c=SV.cfg||{},u=+c[k+'2']||0;return u>Date.now()?Math.max(1,Math.min(5,+c[k+'m']||2)):1};
+const evMul=k=>{const c=SV.cfg||{},u=+c[k+'2']||0;return (u>Date.now()?Math.max(1,Math.min(5,+c[k+'m']||2)):1)*ssMul(k)};
 const mailMine=()=>Object.entries(SV.mail).filter(([mid,m])=>m&&(m.to==='all'||m.to===FB.id)&&!(S.mailGot||[]).includes(mid)&&!(m.exp&&+m.exp<Date.now())&&(+m.ts||0)>=(m.to==='all'?((S.acct&&S.acct.t)||0)-7*864e5:0)).sort((a,b)=>(+b[1].ts||0)-(+a[1].ts||0));
 (async()=>{try{if(!window.claude)return;const db=await claude.use('db'),user=await claude.use('user');if(!db)return;SV.on=true;try{SV.admin=!!(user&&await user.canEdit())}catch(e){}svAdminBtn();
  db.doc('cfg/main').onSnapshot(d=>{SV.cfg=(d&&(typeof d.data==='function'?d.data():d))||{};svApply()},()=>{});
@@ -2725,7 +2782,7 @@ function achHtml(){const A=achGot(),titles=[];let h=`<div class="small" style="t
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ach]');if(!t)return;e.stopImmediatePropagation();const k=t.dataset.ach,A=achGot(),g=A[k]||0,a=ACH.find(x=>x[0]===k);if(!a||g>=4||achVal(k)<a[4][g])return;
  const rw=achRw(g);A[k]=g+1;S.coins+=rw.xu;S.sao=(S.sao||0)+rw.sao;if(!S.title)S.title=a[2]+' '+TIERN[g];floatAt(t,`+${rw.xu} xu`);toast(`🏅 ${a[2]} ${TIERN[g]}: +${rw.xu} xu, +${rw.sao} ⭐`);sfx('gift');change();achCheck();sheetFn&&sheetFn()},true);
 document.addEventListener('change',e=>{const t=e.target.closest('[data-title]');if(!t)return;S.title=t.value.slice(0,40);save();if(typeof fbSync==='function')fbSync(true);toast(S.title?'🎖️ Đã đeo danh hiệu '+S.title:'Đã bỏ danh hiệu')},true);
-let QT='q';const qTabs=()=>`<div class="tabs qtabs">${[['q','📜 Nhiệm vụ'],['ach','🏅 Thành tựu'+(achReady()?' ('+achReady()+')':'')],['book','📘 Sổ tay']].map(([k,n])=>`<button type="button" class="btn ${QT===k?'o':'w'}" data-qt="${k}">${n}</button>`).join('')}</div>`;
+let QT='q';const qTabs=()=>`<div class="tabs qtabs">${[['q','📜 Nhiệm vụ'],['ach','🏅 Thành tựu'+(achReady()?' ('+achReady()+')':'')],['story','📖 Cốt truyện'+(styReady()?' ('+styReady()+')':'')],['book','📘 Sổ tay']].map(([k,n])=>`<button type="button" class="btn ${QT===k?'o':'w'}" data-qt="${k}">${n}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-qt]');if(!t)return;e.stopImmediatePropagation();QT=t.dataset.qt;sheetFn&&sheetFn()},true);
 
 // ---------- Hướng dẫn người mới: mẹo theo từng tính năng + sổ tay ----------
@@ -2891,6 +2948,351 @@ function nbCnt(){const ov=$('nbv');if(!ov)return;const v=[...ov.querySelectorAll
 {const a=nbVisit;nbVisit=function(i){a(i);nbSplit()};const b=fvVisit;fvVisit=function(id){b(id);nbSplit()};
  const c=nbDraw;nbDraw=function(){c();nbCnt()};const d=fvDraw;fvDraw=function(){d();nbCnt()}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nbtab]');if(!t)return;e.stopImmediatePropagation();nbTab(t.dataset.nbtab)},true);
+
+// ---------- Tài khoản: mã khôi phục khi quên mật khẩu + gắn danh tính máy chủ theo tài khoản ----------
+// Bản lưu mã hóa bằng khóa K. K = PBKDF2(mật khẩu) như cũ; sau khi đổi mật khẩu bằng mã khôi phục, K giữ nguyên
+// và được bọc bằng mật khẩu mới (pk). Mã khôi phục cũng bọc K (r). Mật khẩu không bao giờ rời khỏi máy.
+const RCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rcNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rcNew(){const b=crypto.getRandomValues(new Uint8Array(16));let s='';b.forEach((x,i)=>{s+=RCA[x%32];if(i%4===3&&i<15)s+='-'});return s}
+async function acWrap(kraw,raw){return acEnc(await acKey(kraw),b64(raw))}
+async function acUnwrap(kraw,w){return ub64(await acDec(await acKey(kraw),w.iv,w.c))}
+acRemember=async function(u,salt,raw){AC.key=await acKey(raw);AC.raw=raw;AC.u=u;AC.salt=b64(salt);
+ try{localStorage.setItem('vmbr-acc',JSON.stringify({u,s:AC.salt,k:b64(raw),m:1,pk:AC.pk||null,r:AC.r||null}))}catch(e){}}
+ACP.then(()=>{try{const k=JSON.parse(localStorage.getItem('vmbr-acc')||'null');if(k&&k.k){AC.raw=ub64(k.k);if(k.m){AC.pk=k.pk||null;AC.r=k.r||null;AC.meta=1}}}catch(e){}});
+acPush=async function(){if(!AC.key||!AC.db||AC.busy)return;AC.busy=true;try{
+  if(!AC.meta){try{const s=await AC.db.doc('acct/'+AC.id).get(),v=s&&s.exists!==false&&(typeof s.data==='function'?s.data():s);if(v&&v.s===AC.salt){AC.pk=v.pk||null;AC.r=v.r||null}AC.meta=1;acRemember(AC.u,ub64(AC.salt),AC.raw)}catch(e){AC.busy=false;AC.err=1;return}}
+  const e=await acEnc(AC.key,JSON.stringify(S)),d={u:AC.u,d:S.acct&&S.acct.d||AC.u,s:AC.salt,iv:e.iv,c:e.c,ts:Date.now()};if(AC.pk)d.pk=AC.pk;if(AC.r)d.r=AC.r;
+  await AC.db.doc('acct/'+AC.id).set(d);AC.last=Date.now();AC.err=0}catch(e){AC.err=1}AC.busy=false}
+// bản GitHub (Firebase): đăng nhập máy chủ bằng tài khoản game để giữ cùng một mã người chơi trên mọi máy
+async function acSrvAuth(mode,u,raw){if(!window.claude||!claude.auth)return{};try{return await claude.auth(mode,u,b64(raw))||{}}catch(e){return{}}}
+let acNeedReload=false;
+acRegister=async function(name,pw){const u=unorm(name);const L=await acFind(u);if(L.some(x=>x.id!==AC.id))throw new Error('Tên đăng nhập này đã có người dùng, hãy chọn tên khác.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),raw=await acDerive(pw,salt);
+ const a=await acSrvAuth('reg',u,raw);if(a.taken)throw new Error('Tên đăng nhập này đã có người dùng, hãy chọn tên khác.');if(a.uid&&a.changed){AC.id=a.uid;acNeedReload=true}
+ AC.pk=null;AC.r=null;AC.meta=1;await acRemember(u,salt,raw);S.nick=String(name).trim().slice(0,18);S.acct={u,d:String(name).trim(),t:now()};S.ts=now();save();
+ const code=rcNew();await acSetRecovery(code);await acPush();if(AC.err)throw new Error('Không gửi được lên máy chủ, thử lại sau nhé.');setTimeout(()=>rcShow(code,true),700)}
+async function acFinish(u,x,name,raw,j,salt){const o=JSON.parse(j);AC.pk=x.v.pk||null;AC.r=x.v.r||null;AC.meta=1;await acRemember(u,salt,raw);if(!load(j))throw new Error('Không đọc được bản lưu.');
+ S.acct=Object.assign({},o.acct||{},{u,d:x.v.d||name});S.ts=now();
+ const a=await acSrvAuth('in',u,raw);if(a.uid&&a.changed)AC.id=a.uid;
+ try{localStorage.setItem('vmbr-save2',JSON.stringify(S))}catch(e){}save();await acPush()}
+acLogin=async function(name,pw){const u=unorm(name),L=await acFind(u);if(!L.length)throw new Error('Không tìm thấy tài khoản này.');
+ for(const x of L){try{const salt=ub64(x.v.s),kk=await acDerive(pw,salt),raw=x.v.pk?await acUnwrap(kk,x.v.pk):kk,j=await acDec(await acKey(raw),x.v.iv,x.v.c),o=JSON.parse(j);
+  if(o&&o.v===2){await acFinish(u,x,name,raw,j,salt);return}}catch(e){}}
+ throw new Error('Sai mật khẩu.')}
+async function acSetRecovery(code){if(!AC.raw)throw new Error('Hãy đăng nhập lại.');const rs=crypto.getRandomValues(new Uint8Array(16)),w=await acWrap(await acDerive(rcNorm(code),rs),AC.raw);AC.r={s:b64(rs),iv:w.iv,c:w.c};await acRemember(AC.u,ub64(AC.salt),AC.raw)}
+async function acRecover(name,code,pw){const u=unorm(name),L=await acFind(u),c=rcNorm(code);if(!L.length)throw new Error('Không tìm thấy tài khoản này.');if(c.length!==16)throw new Error('Mã khôi phục gồm 16 ký tự.');
+ for(const x of L){if(!x.v.r)continue;try{const raw=await acUnwrap(await acDerive(c,ub64(x.v.r.s)),x.v.r),j=await acDec(await acKey(raw),x.v.iv,x.v.c),o=JSON.parse(j);if(!o||o.v!==2)continue;
+  const ns=crypto.getRandomValues(new Uint8Array(16)),pk=await acWrap(await acDerive(pw,ns),raw);const y={id:x.id,v:Object.assign({},x.v,{pk,s:b64(ns)})};await acFinish(u,y,name,raw,j,ns);return}catch(e){}}
+ throw new Error(L.some(x=>x.v.r)?'Mã khôi phục không đúng.':'Tài khoản này chưa tạo mã khôi phục nên không lấy lại được.')}
+function rcShow(code,fresh){openSheet('🔑 Mã Khôi Phục','',()=>{});$('shBody').innerHTML=`<div class="tile rcbox"><div>${fresh?'Tài khoản đã tạo xong! ':''}Đây là <b>mã khôi phục</b> của bạn. Nếu quên mật khẩu, dùng mã này để đặt mật khẩu mới.</div>
+ <div class="rccode" aria-label="Mã khôi phục">${esc(code)}</div><div class="row"><button type="button" class="btn o" data-rc="copy">📋 Chép mã</button><button type="button" class="btn g" data-rc="ok">Tôi đã cất mã</button></div>
+ <div class="small">⚠️ Mã chỉ hiện <b>một lần</b>. Hãy chụp màn hình hoặc ghi ra giấy, đừng đưa cho ai. Mất cả mật khẩu lẫn mã này thì không ai lấy lại được tài khoản.</div></div>`;RCC=code}
+let RCC='';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rc],[data-bk="rec"],[data-acforgot],[data-acrec]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
+ if(D.rc==='copy'){(navigator.clipboard?navigator.clipboard.writeText(RCC):Promise.reject()).then(()=>toast('📋 Đã chép mã khôi phục.'),()=>toast('Hãy chụp màn hình mã này.'))}
+ else if(D.rc==='ok'){closeSheet();if(acNeedReload){acNeedReload=false;setTimeout(()=>location.reload(),300)}}
+ else if(D.bk==='rec'){if(!AC.raw)return toast('Hãy đăng nhập lại để tạo mã khôi phục.');if(AC.r&&!confirm('Tạo mã mới sẽ làm mã khôi phục cũ hết hiệu lực. Tiếp tục?'))return;const c=rcNew();acSetRecovery(c).then(acPush).then(()=>{if(AC.err)return toast('⚠️ Chưa lưu được, thử lại sau.');rcShow(c,false)},()=>toast('Không tạo được mã, thử lại sau.'))}
+ else if('acforgot' in D){const B=$('acct')&&$('acct').querySelector('.acb');if(!B)return;const pu=($('acU')||{}).value||'';
+  B.innerHTML=`<b>🔑 Lấy lại tài khoản</b><label class="small" for="arU">Tên đăng nhập</label><input id="arU" maxlength="20" autocapitalize="off" spellcheck="false">
+  <label class="small" for="arC">Mã khôi phục (16 ký tự)</label><input id="arC" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+  <label class="small" for="arP">Mật khẩu mới</label><input id="arP" type="password" maxlength="64" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
+  <label class="small" for="arP2">Nhập lại mật khẩu mới</label><input id="arP2" type="password" maxlength="64" autocomplete="new-password">
+  <div class="acmsg small" role="status" aria-live="polite"></div><button type="button" class="btn o acgo" data-acrec>Đặt mật khẩu mới và vào đảo</button>
+  <button type="button" class="btn w" data-acm="in">← Quay lại đăng nhập</button>`;$('arU').value=pu}
+ else if('acrec' in D){const m=$('acct').querySelector('.acmsg'),say=s=>m.textContent=s,u=$('arU').value.trim(),c=$('arC').value,p=$('arP').value,p2=$('arP2').value;
+  if(!/^[\p{L}\p{N}_]{3,20}$/u.test(u))return say('Tên đăng nhập 3 đến 20 ký tự.');if(p.length<6)return say('Mật khẩu ít nhất 6 ký tự.');if(p!==p2)return say('Hai mật khẩu chưa giống nhau.');
+  t.disabled=true;say('Đang kiểm tra mã khôi phục…');acRecover(u,c,p).then(()=>{toast('✅ Đã đặt mật khẩu mới!');setTimeout(()=>location.reload(),600)},er=>{say(er&&er.message||'Không kết nối được máy chủ.');t.disabled=false})}},true);
+// chèn nút vào màn đăng nhập và thẻ tài khoản
+new MutationObserver(()=>{const g=$('acct');if(!g)return;const a=g.querySelector('[data-acct="in"]');if(a&&!g.querySelector('[data-acforgot]')){const b=document.createElement('button');b.type='button';b.className='aclink';b.dataset.acforgot=1;b.textContent='Quên mật khẩu?';a.after(b)}
+ const w=g.querySelector('.acwarn');if(w&&!w.dataset.fx){w.dataset.fx=1;w.textContent=window.claude&&claude.fb?'Chưa kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.':'Không kết nối được máy chủ tài khoản. Hãy mở game qua link Claude (đã đăng nhập) để đăng ký hoặc đăng nhập.'}}).observe(document.body,{childList:true,subtree:true});
+{const f=acctTile;acctTile=function(){let h=f();if(S.acct&&S.acct.u&&AC.key)h=h.replace('<button type="button" class="btn w" data-bk="out">',`<button type="button" class="btn w" data-bk="rec">🔑 ${AC.r?'Tạo mã khôi phục mới':'Tạo mã khôi phục'}</button><button type="button" class="btn w" data-bk="out">`);
+ if(S.acct&&S.acct.u&&AC.key&&AC.meta&&!AC.r)h=h.replace('<div class="small">','<div class="small acnor">⚠️ Bạn chưa có mã khôi phục: quên mật khẩu sẽ mất tài khoản.</div><div class="small">');return h+admCodeTile()}}
+setTimeout(()=>{if(S.acct&&S.acct.u&&AC.key&&AC.meta&&!AC.r)toast('🔑 Vào ⚙️ Cài đặt → Tài khoản để tạo mã khôi phục, phòng khi quên mật khẩu.')},90000);
+
+// ---------- Mã chủ game: thành quản trị viên trên bản GitHub (Firebase) ----------
+function admCodeTile(){if(!(window.claude&&claude.fb)||SV.admin)return '';return `<details class="tile"><summary class="small">🛡️ Mã chủ game (dành cho người quản lý)</summary><div class="row"><input id="admCode" type="password" maxlength="80" placeholder="Nhập mã chủ game" aria-label="Mã chủ game"><button type="button" class="btn o" data-admcode>Xác nhận</button></div></details>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-admcode]');if(!t)return;e.stopImmediatePropagation();const k=($('admCode')||{}).value||'';if(k.length<4)return toast('Mã quá ngắn.');
+ (async()=>{const db=await claude.use('db'),id=await (await claude.use('user')).id();await db.doc('admins/'+id).set({k,ts:Date.now()})})().then(()=>{toast('🛡️ Đã nhận quyền quản trị! Đang tải lại…');setTimeout(()=>location.reload(),900)},()=>toast('Mã không đúng.'))},true);
+
+// ---------- Chống gian lận: lọc số liệu vô lý + báo cáo ----------
+let SUSMAX=null;
+function susMax(){if(SUSMAX)return SUSMAX;let pw=0;try{const ks=Object.keys(SPK);let best=0;for(const k of ks){const p=power([unit(k,50,true)]);if(p>best)best=p}pw=best*8*2}catch(e){pw=1e9}SUSMAX={pow:pw||1e9,col:(typeof SPE!=='undefined'?SPE.length:200)};return SUSMAX}
+function susWhy(v){if(!v||typeof v!=='object')return '';const r=v.rk&&typeof v.rk==='object'?v.rk:{},M=susMax(),lv=+v.lv||1,why=[];
+ if(lv>200)why.push('cấp đảo '+lv);if(Array.isArray(v.dr)&&v.dr.some(d=>Array.isArray(d)&&+d[1]>50))why.push('rồng quá cấp 50');
+ if(+r.pow>M.pow)why.push('lực chiến '+Math.round(+r.pow));if(+r.col>M.col)why.push('sưu tập '+r.col);
+ if(+r.xu>100000+lv*lv*10000)why.push(Math.round(+r.xu).toLocaleString('vi-VN')+' xu');
+ if(+r.cup>100+40*((+r.win||0)+(+r.are||0)))why.push('cúp '+r.cup);if(+r.bos>20+lv*30)why.push('boss '+r.bos);return why.join(', ')}
+const susOf=id=>id!==FB.id?susWhy(FB.P[id]):'';
+{const f=rkRows;rkRows=function(){return f().filter(x=>x.me||!susOf(x.id))}}
+// nút báo cáo trên bảng xếp hạng
+const REPW=[['cheat','Gian lận số liệu'],['name','Tên xấu, phản cảm'],['chat','Chat quấy rối'],['other','Lý do khác']];
+async function repSend(to,why){S.rep=S.rep||[];if(S.rep.some(r=>r.to===to&&r.why===why&&Date.now()-r.ts<864e5))return toast('Bạn đã báo cáo người này rồi.');
+ S.rep.push({to,why,ts:Date.now()});S.rep=S.rep.slice(-20);save();try{await FB.db.doc('report/'+FB.id).set({L:S.rep,n:fbNick(),ts:Date.now()});toast('🚩 Đã gửi báo cáo. Cảm ơn bạn!')}catch(e){toast('Chưa gửi được báo cáo, thử lại sau.')}}
+function repSheet(id){const v=FB.P[id]||{};const back=sheetFn;openSheet('🚩 Báo cáo người chơi','',()=>{});$('shBody').innerHTML=`<div class="tile">Báo cáo <b></b> vì:</div><div class="tiles">${REPW.map(([k,n])=>`<button type="button" class="btn w" data-repgo="${k}">${n}</button>`).join('')}</div><div class="small">Quản trị viên sẽ xem và xử lý. Báo cáo sai nhiều lần có thể bị khóa.</div>`;
+ $('shBody').querySelector('.tile b').textContent=String(v.nick||'người chơi');REPT=id}
+let REPT='';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rep],[data-repgo]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.rep){if(!FB.on)return toast('Cần kết nối máy chủ.');repSheet(t.dataset.rep)}else{repSend(REPT,t.dataset.repgo).then(()=>closeSheet())}},true);
+// gắn id cho từng dòng xếp hạng để có nút báo cáo
+{const f=rankSheet;rankSheet=function(){f();const deco=()=>{const b=$('shBody');if(!b)return;const L=rkRows();b.querySelectorAll('.rkr').forEach((r,i)=>{if(r.classList.contains('me')||r.querySelector('[data-rep]'))return;const x=L[i+3];if(!x||x.me)return;const k=document.createElement('button');k.type='button';k.className='rkrep';k.dataset.rep=x.id;k.title='Báo cáo';k.setAttribute('aria-label','Báo cáo '+x.n);k.textContent='🚩';r.appendChild(k)})};
+ deco();const g=sheetFn;if(g&&!g.__rp){const h=function(){g();deco()};h.__rp=1;sheetFn=h}}}
+// trang quản trị: tab báo cáo & nghi gian lận
+let REPS={};
+function repStart(){if(repStart.on||!FB.on||!SV.admin)return;repStart.on=1;FB.db.collection('report').limit(300).onSnapshot(q=>{const M={};q.docs.forEach(d=>{M[d.id]=d.data()});REPS=M;if($('adm')&&ADM.tab==='rep')admDraw()},()=>{})}
+{const f=admDraw;admDraw=function(){repStart();if(ADM.tab!=='rep'){f();const o=$('adm');const tb=o&&o.querySelector('.admtabs');if(tb&&!tb.querySelector('[data-admt="rep"]'))tb.insertAdjacentHTML('beforeend',`<button type="button" class="btn w" data-admt="rep">🚩 Báo cáo & Gian lận</button>`);return}
+ ADM.tab='sum';f();ADM.tab='rep';const o=$('adm');o.querySelectorAll('.admtabs .btn').forEach(b=>b.className='btn w');const tb=o.querySelector('.admtabs');if(!tb.querySelector('[data-admt="rep"]'))tb.insertAdjacentHTML('beforeend',`<button type="button" class="btn o" data-admt="rep">🚩 Báo cáo & Gian lận</button>`);else tb.querySelector('[data-admt="rep"]').className='btn o';
+ const A={};for(const[from,r]of Object.entries(REPS)){(r&&Array.isArray(r.L)?r.L:[]).forEach(x=>{if(!x||!x.to)return;const a=A[x.to]=A[x.to]||{n:0,w:{},from:new Set()};if(a.from.has(from+x.why))return;a.from.add(from+x.why);a.n++;a.w[x.why]=(a.w[x.why]||0)+1})}
+ for(const id of Object.keys(FB.P))if(susWhy(FB.P[id])){A[id]=A[id]||{n:0,w:{},from:new Set()}}
+ const rows=Object.entries(A).map(([id,a])=>({id,a,s:susWhy(FB.P[id]),v:FB.P[id]||{}})).sort((x,y)=>(y.s?1:0)-(x.s?1:0)||y.a.n-x.a.n);
+ let h=`<div class="small">Người có số liệu vô lý tự động bị ẩn khỏi bảng xếp hạng. Bấm ⛔ để khóa hẳn.</div>`;
+ if(!rows.length)h+='<div class="tile" style="text-align:center">Chưa có báo cáo hay dấu hiệu gian lận nào. 🎉</div>';
+ rows.forEach(({id,a,s,v})=>{const b=SV.ban[id]||{};h+=`<div class="admrow"><span><b data-rpn="${esc(id)}"></b> <span class="small">Cấp ${+v.lv||'?'}</span><div class="small">${[s?'⚠️ Nghi gian lận: '+esc(s):'',a.n?`🚩 ${a.n} báo cáo (${Object.entries(a.w).map(([k,n])=>(REPW.find(w=>w[0]===k)||[0,k])[1]+' ×'+n).join(', ')})`:''].filter(Boolean).join(' · ')}</div></span>
+  <span class="admact"><button type="button" class="btn w" data-admf="${esc(id)}:hide">${b.hide?'Hiện BXH':'🙈 Ẩn BXH'}</button><button type="button" class="btn w" data-admf="${esc(id)}:ban">${b.ban?'Mở khóa':'⛔ Khóa'}</button></span></div>`});
+ o.querySelector('.admbd').innerHTML=h;o.querySelectorAll('[data-rpn]').forEach(e=>e.textContent=String((FB.P[e.dataset.rpn]||{}).nick||e.dataset.rpn.slice(0,8)))}}
+
+// ---------- Chợ: người mua nhận hàng ngay cả khi người bán chưa online ----------
+// Ai đặt mua sớm nhất thì được; sau 1 phút không có ai đặt sớm hơn, người mua tự nhận hàng. Người bán nhận xu khi vào game.
+{const f=mkSettle;mkSettle=function(){const R=S.mkReq||{};let ch=false;
+ for(const[i,r]of Object.entries(R)){if(r.st||Date.now()-r.ts<60000)continue;const sd=MK.L[r.sl],x=sd&&Array.isArray(sd.L)?sd.L.find(y=>y.i===i):null;if(!x||x.sold)continue;
+  let best=null;for(const[bid,b]of Object.entries(MK.B)){if(!b||!Array.isArray(b.R))continue;for(const q of b.R)if(q&&q.i===i&&q.sl===r.sl&&+q.p===+x.p&&(!best||+q.ts<best.ts||(+q.ts===best.ts&&bid<best.to)))best={to:bid,ts:+q.ts}}
+  if(best&&best.to===FB.id){x.sold={to:FB.id,ts:best.ts,self:1};ch=true}}
+ f();if(ch){for(const sd of Object.values(MK.L))(sd&&Array.isArray(sd.L)?sd.L:[]).forEach(x=>{if(x&&x.sold&&x.sold.self)delete x.sold})}}}
+setInterval(()=>{if(MK.on&&Object.values(S.mkReq||{}).some(r=>!r.st))mkSettle()},20000);
+
+
+// ---------- Thông báo trên điện thoại/máy tính (khi game đang mở nền) ----------
+const NTK='vmbr-notif';
+const ntOn=()=>{try{return localStorage.getItem(NTK)==='1'&&'Notification' in window&&Notification.permission==='granted'}catch(e){return false}};
+let NTT=[],NTLast=0;
+async function ntShow(title,body){if(!ntOn())return;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification){r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:title});return}}catch(e){}try{new Notification(title,{body,tag:title})}catch(e){}}
+function ntPlan(){NTT.forEach(clearTimeout);NTT=[];if(!ntOn()||!document.hidden)return;const add=(ms,t,b)=>{if(ms>0&&ms<6*36e5)NTT.push(setTimeout(()=>ntShow(t,b),ms+1500))};
+ const cr=S.plots.filter(p=>p&&p.c).map(left).filter(x=>x>0);if(cr.length)add(Math.min(...cr),'🌾 Cây đã chín!','Vào Vườn Mây thu hoạch thôi.');
+ const eg=S.dragons.filter(d=>d.egg).map(d=>left(d.egg)).filter(x=>x>0);if(eg.length)add(Math.min(...eg),'🥚 Trứng sắp nở!','Một bé rồng đang chờ bạn chạm để nở.');}
+document.addEventListener('visibilitychange',ntPlan);
+// tin quan trọng (bán được hàng, bạn bè giúp, thư quà...) lúc game đang ẩn thì báo ra ngoài
+{const f=toast;toast=function(t){f(t);if(document.hidden&&ntOn()&&/^(🔁|🤝|🎁|📬|🛡️|💬|⚔️)/u.test(String(t))&&Date.now()-NTLast>20000){NTLast=Date.now();ntShow('Kỳ Quan Đảo Mây',String(t))}}}
+function ntTile(){const ok='Notification' in window,on=ntOn();return `<div class="tile"><b>🔔 Thông báo</b><div class="small">${!ok?'Trình duyệt này không hỗ trợ thông báo.':on?'Đang bật: báo khi cây chín, trứng nở, bán được hàng (lúc game còn mở trong nền).':'Nhận báo khi cây chín, trứng sắp nở hay có người mua hàng của bạn.'}</div>
+ ${ok?`<div class="row"><button type="button" class="btn ${on?'w':'o'}" data-ntf="${on?'off':'on'}">${on?'Tắt thông báo':'Bật thông báo'}</button></div>`:''}<div class="small" style="opacity:.75">Trên iPhone: thêm game vào màn hình chính (Chia sẻ → Thêm vào MH chính) rồi mở từ biểu tượng đó mới bật được.</div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ntf]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.ntf==='off'){try{localStorage.setItem(NTK,'0')}catch(e){}toast('Đã tắt thông báo.');sheetFn&&sheetFn();return}
+ Notification.requestPermission().then(p=>{if(p==='granted'){try{localStorage.setItem(NTK,'1')}catch(e){}toast('🔔 Đã bật thông báo!');ntShow('Kỳ Quan Đảo Mây','Thông báo đã bật. Hẹn gặp lại trên Đảo Mây! ☁️')}else toast('Bạn chưa cho phép thông báo trong trình duyệt.');sheetFn&&sheetFn()})},true);
+{const f=acctTile;acctTile=function(){return f()+ntTile()}}
+
+// ---------- Sự kiện theo mùa (theo lịch thật) ----------
+// Tết Nguyên Đán (ngày mùng 1 âm lịch) và Trung Thu (rằm tháng 8) theo dương lịch
+function ssList(){const TET={2026:'02-17',2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11'},TT={2026:'09-25',2027:'09-15',2028:'10-03',2029:'09-22',2030:'09-12',2031:'10-01',2032:'09-19'};
+ const y=new Date().getFullYear(),L=[],d=(yy,md,off)=>{const x=new Date(yy+'-'+md+'T00:00:00');x.setDate(x.getDate()+off);return x.getTime()};
+ for(const yy of[y-1,y,y+1]){
+  if(TET[yy])L.push({k:'tet',n:'Tết Nguyên Đán',e:'🧧',bg:'linear-gradient(135deg,#ffdf6b,#ff5a3c)',a:d(yy,TET[yy],-10),b:d(yy,TET[yy],8),mul:{xu:1.3},txt:'Lì xì mỗi ngày, x1,3 xu khi rồng đẻ xu, đồ trang trí Tết.'});
+  if(TT[yy])L.push({k:'tt',n:'Tết Trung Thu',e:'🏮',bg:'linear-gradient(135deg,#ffe9a8,#ff9a3c)',a:d(yy,TT[yy],-10),b:d(yy,TT[yy],3),mul:{exp:1.3},txt:'Rồng lớn nhanh hơn x1,3 kinh nghiệm, đèn lồng và bánh trung thu.'});
+  L.push({k:'noel',n:'Mùa Giáng Sinh',e:'🎄',bg:'linear-gradient(135deg,#c8f0ff,#3a8f5a)',a:d(yy,'12-15',0),b:d(yy,'12-31',1),mul:{xu:1.2,exp:1.1},txt:'Quà Giáng Sinh mỗi ngày, cây thông và người tuyết cho vườn.'});
+  L.push({k:'hlw',n:'Lễ Hội Bí Ngô',e:'🎃',bg:'linear-gradient(135deg,#ffcf8a,#6b2f7a)',a:d(yy,'10-25',0),b:d(yy,'11-02',1),mul:{exp:1.2},txt:'Bí ngô cười và ma bông cho vườn, kẹo mỗi ngày.'});
+  L.push({k:'val',n:'Lễ Tình Nhân',e:'💝',bg:'linear-gradient(135deg,#ffd1e6,#ff5a8a)',a:d(yy,'02-10',0),b:d(yy,'02-15',1),mul:{xu:1.1},txt:'Thả tim cho bạn bè được thêm quà, hộp quà trái tim.'});
+  L.push({k:'he',n:'Hè Rực Rỡ',e:'🍉',bg:'linear-gradient(135deg,#bff3ff,#ffd84a)',a:d(yy,'06-01',0),b:d(yy,'06-08',0),mul:{xu:1.15,exp:1.15},txt:'Mừng Ngày Thiếu Nhi: dưa hấu và phao bơi cho vườn.'})}
+ return L}
+function ssNow(k){const t=Date.now();return ssList().find(s=>t>=s.a&&t<s.b&&(!k||s.k===k))||null}
+function ssNext(){const t=Date.now();return ssList().filter(s=>s.a>t).sort((a,b)=>a.a-b.a)[0]||null}
+function ssMul(k){try{const s=ssNow();return s&&s.mul&&s.mul[k]||1}catch(e){return 1}}
+Object.assign(DECO,{'mai-vang':{n:'Cành Mai Vàng',sao:25,b:3,em:'🌼',ss:'tet'},'bao-li-xi':{n:'Bao Lì Xì Đỏ',sao:15,b:2,em:'🧧',ss:'tet'},
+ 'den-ong-sao':{n:'Đèn Ông Sao',sao:20,b:2,em:'🏮',ss:'tt'},'banh-tt':{n:'Bánh Trung Thu',sao:25,b:3,em:'🥮',ss:'tt'},
+ 'thong-noel':{n:'Cây Thông Noel',sao:25,b:3,em:'🎄',ss:'noel'},'nguoi-tuyet':{n:'Người Tuyết',sao:20,b:2,em:'⛄',ss:'noel'},
+ 'bi-ngo':{n:'Bí Ngô Cười',sao:20,b:2,em:'🎃',ss:'hlw'},'ma-bong':{n:'Ma Bông',sao:15,b:2,em:'👻',ss:'hlw'},
+ 'hop-tim':{n:'Hộp Quà Trái Tim',sao:20,b:2,em:'💝',ss:'val'},'dua-hau':{n:'Dưa Hấu Mát Lạnh',sao:15,b:2,em:'🍉',ss:'he'},'phao-boi':{n:'Phao Bơi Vịt',sao:20,b:2,em:'🦆',ss:'he'}});
+function decoImg(k,h){const D=DECO[k];return D&&D.em?`<span class="demj" style="font-size:${Math.round(h*.8)}px;line-height:${h}px">${D.em}</span>`:`<img src="img/deco/${k}.webp" alt="" style="height:${h}px">`}
+const ssLeft=ms=>{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?`${d} ngày ${h} giờ`:`${h} giờ`};
+function ssTileHtml(){const s=ssNow(),n=ssNext();if(!s)return n?`<div class="tile sstile" style="background:linear-gradient(135deg,#eef6ff,#dfe9ff)"><b>${n.e} Sắp tới: ${n.n}</b><div class="small">Bắt đầu sau ${ssLeft(n.a-Date.now())}. ${n.txt}</div></div>`:'';
+ const got=S.ssd===s.k+dayKey(),items=Object.entries(DECO).filter(([,D])=>D.ss===s.k);
+ return `<div class="tile sstile" style="background:${s.bg}"><b class="ol" style="font-size:20px">${s.e} ${s.n}</b><div class="ol small">Còn ${ssLeft(s.b-Date.now())} · ${s.txt}</div>
+  <div class="row"><button type="button" class="btn ${got?'w':'o'}" data-ssgift ${got?'disabled':''}>${got?'✔ Đã nhận quà hôm nay':'🎁 Nhận quà mùa lễ hôm nay'}</button></div>
+  <div class="ssitems">${items.map(([k,D])=>`<span class="ssit"><span style="font-size:30px">${D.em}</span><small>${D.n} · ${D.sao}⭐</small></span>`).join('')}</div><div class="small ol">Đồ trang trí giới hạn: mua trong Trang Trí Vườn (chạm chậu trống ở Vườn Mây).</div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ssgift]');if(!t)return;e.stopImmediatePropagation();const s=ssNow();if(!s||S.ssd===s.k+dayKey())return;
+ S.ssd=s.k+dayKey();const xu=150+Math.round(S.plv*25*Math.random()+S.plv*10),sao=3+Math.floor(Math.random()*4);S.coins+=xu;S.sao=(S.sao||0)+sao;floatAt(t,'+'+xu+' xu');toast(`${s.e} Quà ${s.n}: +${xu} xu · +${sao} ⭐`);sfx('gift');change();sheetFn&&sheetFn()},true);
+{const f=eventSheet;eventSheet=function(){f();const g=sheetFn,inj=()=>{const b=$('shBody');if(b&&!b.querySelector('.sstile'))b.insertAdjacentHTML('afterbegin',ssTileHtml())};inj();if(g&&!g.__ss){const h=function(){g();inj()};h.__ss=1;sheetFn=h}}}
+// huy hiệu mùa lễ trên nút Sự Kiện + tuyết/đèn nhẹ trên đảo
+function ssBadge(){const b=document.querySelector('[data-open="event"]');if(!b)return;const s=ssNow();let z=b.querySelector('.ssbadge');if(s&&!z){z=document.createElement('span');z.className='ssbadge';b.appendChild(z)}if(z){if(!s)z.remove();else z.textContent=s.e}
+ document.body.dataset.ss=s?s.k:''}
+setInterval(ssBadge,60000);setTimeout(ssBadge,800);
+
+
+// ---------- Đấu trực tiếp với bạn bè đang online ----------
+// Người thách đấu gửi lời mời (duel/{mình}), bạn nhận lời thì máy bạn chạy trận (hai đội tự động ra đòn)
+// và phát từng lượt lên duel/{bạn}; người thách đấu xem cùng lúc, hai bên thả biểu cảm cho nhau.
+const DL={L:{},ask:null,seen:{},rx:{},doc:null,last:'',lastW:0,spec:null,inv:null};
+const dlTm=()=>myTeam().map(d=>[d.k,d.lv,myRole(d.id),d.bl||0]);
+async function dlPut(o){if(!FB.on||FB.ro)return;DL.doc=Object.assign({nick:String(fbNick()).slice(0,18)},o);try{await FB.db.doc('duel/'+FB.id).set(DL.doc)}catch(e){}}
+const dlDay=()=>{const k=dayKey();if(!S.dlv||S.dlv.day!==k)S.dlv={day:k,n:0};return S.dlv};
+function dlWatch(){if(!FB.on||!FB.db)return;const want=fbMy().filter(fbIsFr);
+ for(const id of want)if(!DL.L[id]){try{DL.L[id]=FB.db.doc('duel/'+id).onSnapshot(s=>{try{dlSnap(id,s&&s.exists?s.data():null)}catch(e){}},()=>{})}catch(e){}}
+ for(const id in DL.L)if(!want.includes(id)){try{DL.L[id]()}catch(e){}delete DL.L[id]}}
+setInterval(dlWatch,15000);setTimeout(dlWatch,4000);
+function dlSnap(id,v){if(!v||v.to!==FB.id)return;const t=Date.now(),nm=esc(String(v.nick||fbP(id)?.nick||'Bạn').slice(0,18));
+ // biểu cảm
+ if(Array.isArray(v.rx)&&+v.rx[1]>(DL.rx[id]||0)){const fresh=!DL.rx[id]?false:true;DL.rx[id]=+v.rx[1];if(fresh&&BT&&(BT.live&&BT.live.id===id||BT.spec&&BT.spec.id===id))dlFloat(String(v.rx[0]).slice(0,4))}
+ else if(Array.isArray(v.rx)&&!DL.rx[id])DL.rx[id]=+v.rx[1];
+ // lời mời tới mình
+ if(v.st==='ask'&&t-(+v.ts||0)<90000&&!DL.seen[v.ts]){DL.seen[v.ts]=1;dlInvite(id,v,nm);return}
+ // trận mình mời đã được nhận / đang diễn ra / kết thúc
+ if(DL.ask&&DL.ask.to===id&&v.k===DL.ask.ts){
+  if(v.st==='no'){DL.ask=null;toast(`⚔️ ${nm} đang bận, hẹn dịp khác nhé.`);return}
+  if(v.st==='ok'||v.st==='live'||v.st==='end')dlSpec(id,v,nm)}}
+function dlInvite(id,v,nm){dlBanner(`<b>⚔️ ${nm} mời bạn đấu trực tiếp!</b><div class="row"><button type="button" class="btn g" data-dlok="${esc(id)}">Nhận lời</button><button type="button" class="btn w" data-dlno="${esc(id)}">Để sau</button></div>`,60000);DL.inv={id,v};toast(`⚔️ ${nm} mời bạn đấu trực tiếp!`);try{sfx('gift')}catch(e){}}
+function dlBanner(h,ms){let b=document.querySelector('.dlban');if(!b){b=document.createElement('div');b.className='dlban';document.body.appendChild(b)}b.innerHTML=h;b.classList.add('on');clearTimeout(DL.bt);DL.bt=setTimeout(()=>b.classList.remove('on'),ms)}
+const dlHide=()=>{const b=document.querySelector('.dlban');if(b)b.classList.remove('on')};
+function dlFloat(em){const s=document.querySelector('#sheet .bt');if(!s)return;const e=document.createElement('span');e.className='dlfx';e.textContent=em;e.style.left=(20+Math.random()*60)+'%';s.appendChild(e);setTimeout(()=>e.remove(),2200)}
+// gửi lời mời
+async function dlAsk(id){if(!myTeam().length){BT=null;S.atab='pve';arenaSheet();return toast('Chọn đội rồng (Thiếu Niên trở lên) trước đã!')}
+ if(DL.ask&&Date.now()-DL.ask.ts<90000)return toast('Đang chờ bạn ấy trả lời lời mời trước…');
+ const ts=Date.now();DL.ask={to:id,ts};await dlPut({to:id,st:'ask',ts,tm:dlTm()});const nm=String(fbP(id)?.nick||'bạn').slice(0,18);
+ dlBanner(`<b>⏳ Đã mời ${esc(nm)} đấu trực tiếp…</b><div class="small">Bạn ấy cần đang mở game. Chờ tối đa 90 giây.</div><div class="row"><button type="button" class="btn w" data-dlcancel>Hủy</button></div>`,90000);
+ setTimeout(()=>{if(DL.ask&&DL.ask.ts===ts&&!DL.spec){DL.ask=null;dlHide();dlPut({st:'idle',ts:Date.now()});toast(`⚔️ ${nm} chưa trả lời. Thử lại khi bạn ấy online nhé.`)}},90000)}
+// nhận lời: máy mình chạy trận
+async function dlAccept(id){const inv=DL.inv;dlHide();if(!inv||inv.id!==id)return;DL.inv=null;const v=inv.v;
+ if(Date.now()-(+v.ts||0)>95000)return toast('Lời mời đã hết hạn.');
+ if(!myTeam().length){await dlPut({to:id,st:'no',k:v.ts,ts:Date.now()});BT=null;S.atab='pve';arenaSheet();return toast('Chọn đội rồng (Thiếu Niên trở lên) trước đã!')}
+ const en=fdTeam(v);if(!en.length){await dlPut({to:id,st:'no',k:v.ts,ts:Date.now()});return toast('Đội của bạn ấy chưa đủ lớn để đấu.')}
+ const nm=String(v.nick||'bạn').slice(0,18);await dlPut({to:id,st:'ok',k:v.ts,ts:Date.now()});
+ BT=null;arenaSheet();startBattle(en,'img/bg-dau-truong.webp',{live:{id,k:v.ts,nm},msg:''});BT.auto=true;BT.msg=`🔴 Trực tiếp với ${esc(nm)}! Hai đội tự ra đòn, cả hai cùng xem.`;sheetFn();dlCast(true)}
+// phát trạng thái trận
+const dlPk=u=>[u.k,u.st,Math.max(0,Math.round(u.hp)),u.max,u.role||'',u.el,u.bl||0,u.burn?1:0,u.frz?1:0];
+function dlCast(force){if(!BT||!BT.live)return;const L=BT.live,s={me:BT.me.map(dlPk),en:BT.en.map(dlPk),m:String(BT.msg||'').slice(0,240)},j=JSON.stringify(s);
+ if(!BT.end&&!force&&(j===DL.last||Date.now()-DL.lastW<900))return;DL.last=j;DL.lastW=Date.now();
+ const o={to:L.id,k:L.k,ts:Date.now(),st:BT.end?'end':'live',s};if(BT.end)o.w=BT.end==='win'?1:0;if(DL.doc&&DL.doc.rx)o.rx=DL.doc.rx;dlPut(o)}
+setInterval(()=>{if(BT&&BT.live&&!BT.end){BT.auto=true;dlCast()}},1000);
+// người thách đấu xem trận
+const dlUn=(a,mine)=>({k:a[0],st:a[1],hp:a[2],max:a[3],role:a[4]||null,el:a[5],bl:a[6],burn:a[7],frz:a[8],mine});
+function dlSpec(id,v,nm){const s=v.s;dlHide();if(!DL.spec){DL.spec={id,k:v.k,t:Date.now()};toast(`⚔️ ${nm} đã nhận lời! Trận đấu bắt đầu.`);BT=null;arenaSheet()}
+ DL.spec.t=Date.now();if(!s){if(BT&&BT.spec)return;BT={spec:DL.spec,me:[],en:[],turn:-1,tgt:-1,bg:'img/bg-dau-truong.webp',q:[],msg:`🔴 ${nm} đã nhận lời, chờ trận bắt đầu…`,busy:true};sheetFn&&sheetFn();return}
+ if(BT&&!BT.spec&&!BT.end)return; // đang bận trận khác
+ const was=BT&&BT.spec&&BT.end;if(was)return;
+ BT={spec:DL.spec,me:(s.en||[]).map(a=>dlUn(a,true)),en:(s.me||[]).map(a=>dlUn(a,false)),turn:-1,tgt:-1,bg:'img/bg-dau-truong.webp',q:[],msg:'🔴 '+(s.m||''),busy:true,nm};
+ if(v.st==='end'){const win=!v.w;BT.end=win?'win':'lose';BT.busy=false;dlReward(win);DL.ask=null;DL.spec=null;dlPut({st:'idle',ts:Date.now()})}
+ if(sheetFn)sheetFn()}
+setInterval(()=>{if(DL.spec&&Date.now()-DL.spec.t>45000){DL.spec=null;DL.ask=null;if(BT&&BT.spec&&!BT.end){BT.end='lose';BT.busy=false;BT.rw='(mất kết nối với bạn)';sheetFn&&sheetFn()}}},5000);
+function dlReward(win){const D=dlDay(),ok=D.n<3;let rw='';if(ok){D.n++;const xu=win?120:40;S.coins+=xu;rw=`+${xu} xu`;if(win){S.sao=(S.sao||0)+3;rw+=' · +3 ⭐'}}else rw='(hết thưởng đấu trực tiếp hôm nay)';
+ if(BT)BT.rw=rw;if(win)qAdd('win');gainP(win?6:2);S.ts=now();save();renderHud()}
+// kết thúc trận ở máy chạy trận
+{const f=btEnd;btEnd=function(r){if(!BT||!BT.live)return f(r);BT.end=r;BT.busy=false;BT.auto=false;dlReward(r==='win');dlCast(true);sheetFn&&sheetFn()}}
+// máy xem không tự chạy lượt
+{const f=btRun;btRun=function(...a){if(BT&&BT.spec)return;return f.apply(this,a)}}
+{const f=btAct;btAct=function(...a){if(BT&&(BT.spec||BT.live&&a[0]!=='ai'))return;return f.apply(this,a)}}
+// giao diện: nút trong trận trực tiếp là biểu cảm
+const DLE=['👏','😆','😱','🔥','💪','🐉'];
+{const f=battleHtml;battleHtml=function(){let h=f();if(!BT||!(BT.live||BT.spec))return h;
+ h=h.replace('<div class="bt"','<div class="bt dllive"');if(BT.end)return h;const i=h.lastIndexOf('<div style="display:flex;gap:10px;justify-content:center');
+ return (i>0?h.slice(0,i):h)+`<div class="dlrx"><span class="dlon">🔴 TRỰC TIẾP</span>${DLE.map(e=>`<button type="button" class="btn w" data-dlr="${e}">${e}</button>`).join('')}</div>`}}
+// nút trên thẻ bạn bè
+{const f=fbCard;fbCard=function(id,btns){if(btns&&btns.includes('data-fduel='))btns=btns.replace(/(<button type="button" class="btn w sm3" data-fb-del)/,`<button type="button" class="btn r" data-dlask="${esc(id)}">🔴 Đấu trực tiếp</button>$1`);return f(id,btns)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dlask],[data-dlok],[data-dlno],[data-dlcancel],[data-dlr]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
+ if(D.dlask)dlAsk(D.dlask);
+ else if(D.dlok)dlAccept(D.dlok);
+ else if(D.dlno){const inv=DL.inv;DL.inv=null;dlHide();if(inv)dlPut({to:inv.id,st:'no',k:inv.v.ts,ts:Date.now()})}
+ else if(D.dlcancel!==undefined){DL.ask=null;dlHide();dlPut({st:'idle',ts:Date.now()})}
+ else if(D.dlr){const ts=Date.now();if(ts-(DL.rxw||0)<1500)return;DL.rxw=ts;dlFloat(D.dlr);const b=DL.doc||{};dlPut(Object.assign({},b,{rx:[D.dlr,ts]}))}},true);
+
+// ---------- Cốt truyện từng đảo ----------
+const dOn=k=>S.dragons.filter(d=>!d.egg&&(d.isl&&ISL[d.isl]?d.isl:'dao')===k).length;
+const STORY=[
+ {k:'dao',g:'Ông Mây',e:'👴',t:'Hòn đảo bị lãng quên',s:[
+  ['Ngày xưa Đảo Mây xanh mướt, nhưng cơn bão lớn đã cuốn trôi hết hạt giống. Cháu hãy gieo trồng và thu hoạch 10 lần để đất sống lại nhé!',o=>[o.harv,10],'Thu hoạch 10 lần'],
+  ['Đất đã ấm rồi! Những quả trứng rồng ngủ quên trong mây bắt đầu rung rinh. Hãy nuôi 3 chú rồng.',o=>[o.drg,3],'Có 3 rồng'],
+  ['Rồng con đói lắm. Bếp Rồng cũ vẫn còn đó — nấu 5 món để cả đảo được bữa no.',o=>[o.cook,5],'Nấu 5 món'],
+  ['Ta nghe tiếng gọi từ phía chân trời… Có những hòn đảo khác đang chờ. Hãy mở thêm một đảo mới!',o=>[o.isl,2],'Mở 2 đảo']]},
+ {k:'lua',g:'Bà Than Hồng',e:'👵',t:'Ngọn lửa sắp tắt',s:[
+  ['Lò lửa giữa núi đang nguội dần. Đưa 2 chú rồng sang Đảo Núi Lửa để sưởi ấm lò giúp bà.',o=>[dOn('lua'),2],'2 rồng ở Đảo Núi Lửa'],
+  ['Lũ quái đá đang chặn đường lên miệng núi. Thắng 10 trận đấu rồng nhé!',o=>[o.win,10],'Thắng 10 trận'],
+  ['Lửa đã bùng lên, nhưng cần người giữ lửa giỏi. Hãy đạt cấp 6.',o=>[o.plv,6],'Cấp người chơi 6'],
+  ['Cuối cùng: một chú rồng thật mạnh để canh lò. Nuôi một rồng tới cấp 20!',o=>[o.top,20],'Rồng cấp 20']]},
+ {k:'bang',g:'Cụ Tuyết',e:'🧓',t:'Mùa đông không dứt',s:[
+  ['Băng giá phủ kín đảo, lũ rồng tuyết run cầm cập. Đưa 2 chú rồng sang Đảo Băng Giá.',o=>[dOn('bang'),2],'2 rồng ở Đảo Băng Giá'],
+  ['Rồng cần ăn nhiều mới chống được rét. Cho rồng ăn 30 lần.',o=>[o.feed,30],'Cho ăn 30 lần'],
+  ['Hang băng sâu nhất có kho báu cổ. Vượt tới ải 5 của Đấu Rồng.',o=>[o.are,5],'Qua ải 5'],
+  ['Sổ của cụ ghi tên mọi loài rồng. Hãy sưu tập 8 loài khác nhau!',o=>[o.col,8],'8 loài rồng']]},
+ {k:'sam',g:'Anh Sấm',e:'🧔',t:'Cơn giông mất kiểm soát',s:[
+  ['Sét đánh lung tung khắp đảo! Đưa 2 chú rồng sang Đảo Sấm Sét để hút bớt điện.',o=>[dOn('sam'),2],'2 rồng ở Đảo Sấm Sét'],
+  ['Khinh khí cầu chở hàng bị sét đánh chậm chuyến. Giao 10 đơn hàng giúp anh.',o=>[o.ord,10],'Giao 10 đơn'],
+  ['Bà con các đảo cũng khốn khổ vì giông. Giúp đỡ bạn bè, hàng xóm 10 lần.',o=>[o.help,10],'Giúp đỡ 10 lần'],
+  ['Kẻ gây giông là con trùm trên mây! Đánh bại Boss 3 lần.',o=>[o.bos,3],'Thắng Boss 3 lần']]},
+ {k:'sang',g:'Nữ thần Bình Minh',e:'👸',t:'Bình minh trở lại',s:[
+  ['Ánh sáng đã yếu đi từ khi cơn bão đầu tiên tới. Đưa 2 chú rồng sang Đảo Ánh Sáng.',o=>[dOn('sang'),2],'2 rồng ở Đảo Ánh Sáng'],
+  ['Cần một chú rồng huyền thoại để thắp đèn trời. Nuôi một rồng tới cấp 40.',o=>[o.top,40],'Rồng cấp 40'],
+  ['Mỗi loài rồng giữ một tia sáng. Sưu tập 12 loài.',o=>[o.col,12],'12 loài rồng'],
+  ['Hãy trở thành Người Giữ Đảo Mây thật sự — đạt cấp 15 để bình minh trở lại mãi mãi!',o=>[o.plv,15],'Cấp người chơi 15']]}];
+const styRw=(ci,si)=>({xu:(150+ci*250)*(si+1),sao:si===3?8+ci*2:2+ci});
+function storyHtml(){const o=rkMine(),P=S.sty||{};let h=`<div class="small" style="text-align:center">Mỗi hòn đảo có một người giữ đảo và một câu chuyện. Hoàn thành từng chương để nhận quà lớn.</div>`;
+ STORY.forEach((C,ci)=>{const open=C.k==='dao'||(S.isl||{})[C.k],n=P[C.k]||0,I=ISL[C.k];
+  h+=`<div class="tile sty ${open?'':'lock'}"><b>${I.e} ${I.n}: ${C.t}</b>`;
+  if(!open){h+=`<div class="small">🔒 Mở ${I.n} để bắt đầu chương này.</div></div>`;return}
+  if(n>=4){h+=`<div class="small">✅ ${C.e} ${C.g}: “Cảm ơn cháu! Đảo đã bình yên.”</div></div>`;return}
+  const[txt,fn,goal]=C.s[n],[c,need]=fn(o),ok=c>=need,r=styRw(ci,n);
+  h+=`<div class="stq"><span class="stav">${C.e}</span><div><small><b>${C.g}</b> · Phần ${n+1}/4</small><div>${txt}</div></div></div>
+   <div class="stbar"><i style="width:${Math.min(100,c/need*100)}%"></i><span>${goal}: ${Math.min(c,need)}/${need}</span></div>
+   <div class="row"><button type="button" class="btn ${ok?'g':'w'}" data-sty="${C.k}" ${ok?'':'disabled'}>${ok?'🎁 Nhận':'Chưa xong'} · ${r.xu} xu · ${r.sao} ⭐</button></div></div>`});
+ return h}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sty]');if(!t)return;e.stopImmediatePropagation();const k=t.dataset.sty,ci=STORY.findIndex(C=>C.k===k),C=STORY[ci];if(!C)return;
+ S.sty=S.sty||{};const n=S.sty[k]||0;if(n>=4)return;const[c,need]=C.s[n][1](rkMine());if(c<need)return;const r=styRw(ci,n);
+ S.sty[k]=n+1;S.coins+=r.xu;S.sao=(S.sao||0)+r.sao;floatAt(t,'+'+r.xu+' xu');toast(n===3?`📖 Hoàn thành chương “${C.t}”! +${r.xu} xu · +${r.sao} ⭐`:`📖 ${C.g} cảm ơn bạn! +${r.xu} xu · +${r.sao} ⭐`);sfx('gift');change();sheetFn&&sheetFn()},true);
+const styReady=()=>{try{const o=rkMine(),P=S.sty||{};return STORY.filter(C=>(C.k==='dao'||(S.isl||{})[C.k])&&(P[C.k]||0)<4&&(([c,n])=>c>=n)(C.s[P[C.k]||0][1](o))).length}catch(e){return 0}};
+
+// ---------- Chụp ảnh đảo & chia sẻ ----------
+function snapLoad(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+async function snapIsland(){const st=$('stage');if(!st)return;const R=st.getBoundingClientRect(),sx=1280/R.width,sy=720/R.height;
+ const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const g=cv.getContext('2d');g.fillStyle='#1aa6dc';g.fillRect(0,0,1280,720);
+ const skip='.hud,#sheet,#veil,.toast,#acct,.dlban,#toast,.tip,.coach,.fl,.float';const L=[];let ord=0;
+ const zOf=el=>{const ch=[];for(let e=el;e&&e!==st;e=e.parentElement)ch.unshift(e);const top=parseInt(getComputedStyle(ch[0]).zIndex)||0,z=[top];for(const e of ch.slice(1)){const v=parseInt(getComputedStyle(e).zIndex);if(!isNaN(v))z.push(v<-1e6?0:v)}while(z.length<3)z.push(0);return z.slice(0,3)};
+ const zc=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];
+ const flip=el=>{let f=1;for(let e=el;e&&e!==st;e=e.parentElement){const cs=getComputedStyle(e);const m=cs.transform;if(m&&m.startsWith('matrix(')){const a=parseFloat(m.slice(7));if(a<0)f=-f}const sc=cs.scale;if(sc&&sc!=='none'&&parseFloat(sc)<0)f=-f}return f};
+ const vis=el=>{for(let e=el;e&&e!==st;e=e.parentElement){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false}return true};
+ st.querySelectorAll('*').forEach(el=>{if(el.closest(skip))return;const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.right<R.left||r.left>R.right||r.bottom<R.top||r.top>R.bottom)return;
+  const box=[(r.left-R.left)*sx,(r.top-R.top)*sy,r.width*sx,r.height*sy];
+  if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){if(vis(el))L.push({z:zOf(el),o:ord++,img:el,box,f:flip(el)})}
+  else if(el.classList.contains('demj')){if(vis(el))L.push({z:zOf(el),o:ord++,txt:el.textContent,box})}
+  else{const cs=getComputedStyle(el),bi=cs.backgroundImage;const m=bi&&bi.match(/url\(["']?([^"')]+)["']?\)/);if(m&&vis(el))L.push({z:zOf(el),o:ord++,src:m[1],box,f:flip(el),bs:cs.backgroundSize,bp:cs.backgroundPosition,k:r.width/el.offsetWidth||1})}});
+ L.sort((a,b)=>zc(a.z,b.z)||a.o-b.o);
+ for(const it of L){const[x,y,w,h]=it.box;if(it.txt){g.font=`${Math.round(h*.8)}px serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(it.txt,x+w/2,y+h);continue}
+  const im=it.img||await snapLoad(it.src);if(!im)continue;
+  let dw=w,dh=h,dx=x,dy=y;g.save();
+  if(!it.img){const nw=im.naturalWidth,nh=im.naturalHeight,bs=(it.bs||'auto').split(' '),bp=(it.bp||'0% 0%').split(' '),u=sx*(it.k||1);
+   if(bs[0]==='cover'||bs[0]==='contain'){const s=(bs[0]==='cover'?Math.max:Math.min)(w/nw,h/nh);dw=nw*s;dh=nh*s}
+   else{const pv=(v,full)=>v.endsWith('%')?parseFloat(v)/100*full:v.endsWith('px')?parseFloat(v)*u:NaN;dw=pv(bs[0],w);dh=pv(bs[1]||'auto',h);if(isNaN(dw)&&isNaN(dh)){dw=nw*u;dh=nh*u}else if(isNaN(dw))dw=dh*nw/nh;else if(isNaN(dh))dh=dw*nh/nw}
+   const qv=(v,free)=>v.endsWith('%')?parseFloat(v)/100*free:parseFloat(v)*u||0;dx=x+qv(bp[0]||'0%',w-dw);dy=y+qv(bp[1]||'50%',h-dh);g.beginPath();g.rect(x,y,w,h);g.clip()}if(it.f<0){g.translate(x+w/2,0);g.scale(-1,1);g.translate(-(x+w/2),0)}try{g.drawImage(im,dx,dy,dw,dh)}catch(e){}g.restore()}
+ // khung & chữ
+ const nick=String(typeof fbNick==='function'?fbNick():'').slice(0,18)||'Người Giữ Đảo',I=ISL[cur()]||ISL.dao;
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,640,1280,80);g.fillStyle='#fff';g.font='bold 34px system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';
+ g.fillText(`${I.e} ${I.n} của ${nick}`,28,680);g.font='bold 24px system-ui,sans-serif';g.textAlign='right';g.fillText(`Cấp ${S.plv||1} · ${S.dragons.filter(d=>!d.egg).length} rồng · Kỳ Quan Đảo Mây`,1252,680);
+ g.strokeStyle='#fff';g.lineWidth=10;g.strokeRect(5,5,1270,710);
+ let url='';try{url=cv.toDataURL('image/jpeg',.9)}catch(e){toast('Không chụp được ảnh trên trình duyệt này.');return}
+ let blob=null;try{blob=await (await fetch(url)).blob()}catch(e){}
+ const fn='dao-may-'+dayKey()+'.jpg';
+ openSheet('📸 Ảnh Đảo Của Bạn',`<img src="${url}" alt="Ảnh đảo" class="snapimg"><div class="row" style="justify-content:center">${blob&&navigator.canShare&&navigator.canShare({files:[new File([blob],fn,{type:'image/jpeg'})]})?'<button type="button" class="btn g" data-snapsh>📤 Chia sẻ</button>':''}<a class="btn o" href="${url}" download="${fn}">💾 Tải ảnh</a></div><div class="small" style="text-align:center">Trên điện thoại có thể nhấn giữ vào ảnh để lưu.</div>`);
+ SNAP={blob,fn}}
+let SNAP=null;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-snap],[data-snapsh]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.snap!==undefined){closeSheet();setTimeout(snapIsland,350);return}
+ if(SNAP&&SNAP.blob)navigator.share({files:[new File([SNAP.blob],SNAP.fn,{type:'image/jpeg'})],title:'Đảo Mây của mình',text:'Ghé thăm đảo rồng của mình trong Kỳ Quan Đảo Mây nhé! ☁️🐉'}).catch(()=>{})},true);
+{const g=$('gear');if(g){const b=document.createElement('button');b.type='button';b.className='hud sq sm';b.dataset.snap='';b.style.cssText='right:330px;bottom:24px';b.setAttribute('aria-label','Chụp ảnh đảo');b.innerHTML='<span style="font-size:30px;line-height:1">📸</span>';g.parentNode.insertBefore(b,g)}}
+
+// ---------- Tiếng Anh (bản thử) ----------
+const LGK='vmbr-lang';const LANG=(()=>{try{return localStorage.getItem(LGK)||'vi'}catch(e){return'vi'}})();
+const EN={'Bóng':'Shadow','Bạn Bè':'Friends','Bếp':'Kitchen','Cho Ăn':'Feed','Chợ Trứng':'Egg Market','Các Đảo':'Islands','Hàng Xóm':'Neighbors','Hộp Thư':'Mailbox','Kho':'Storage','Lai Tạo':'Breeding','Nhiệm Vụ':'Quests','Quà':'Gifts','Quản Trị':'Admin','Sưu Tập':'Collection','Sự Kiện':'Events','Thám Hiểm':'Explore','Vườn Mây':'Cloud Garden','Xếp Hạng':'Ranking','Đơn Hàng':'Orders','Đảo Rồng':'Dragon Island','Đấu Rồng':'Dragon Battle','Đồ Ăn':'Food',
+ 'Bảng Xếp Hạng':'Leaderboard','Bếp Rồng':'Dragon Kitchen','Cho rồng ăn':'Feed dragons','Chọn hạt giống':'Choose seeds','Cài đặt':'Settings','Hang Lai Tạo':'Breeding Cave','Hang Rồng · Đấu Rồng':'Dragon Den · Battle','Hộp Thư Quà':'Gift Mailbox','Nhiệm Vụ & Thành Tựu':'Quests & Achievements','Rồng đã trở về!':'Dragons are back!','Sưu Tập Rồng':'Dragon Collection','Tiến hóa!':'Evolved!','Trang Trí Vườn':'Garden Decor','Đơn Hàng Khinh Khí Cầu':'Balloon Orders','Mã Khôi Phục':'Recovery Code','Báo cáo người chơi':'Report player','Ổ Ấp Trứng':'Egg Incubator','Ảnh Đảo Của Bạn':'Your Island Photo',
+ 'Tuyệt!':'Great!','Báo cáo & Gian lận':'Reports & Cheating','Về đảo mình':'Back to my island','Rút lui':'Retreat','Từ chối':'Decline','Nhận':'Claim','Khôi phục':'Recover','Xuất phát':'Set off','Vượt Ải':'Stages','Giữ để thổi lửa':'Hold to breathe fire','Tìm bạn':'Find friends','Xem lại các mẹo hướng dẫn':'Replay tutorial tips','Chợ Người Chơi':'Player Market','Gửi quà':'Send gift','Chép mã sao lưu':'Copy backup code','Chép mã':'Copy code','Tải tệp sao lưu':'Download backup file','Lưu cấu hình máy chủ':'Save server config','Bạn bè':'Friends','Đánh Boss':'Fight Boss','Bang hội':'Guild','Thăm Hàng Xóm':'Visit Neighbors','Nhận quà':'Claim gift','Đặt trang trí':'Place decor','Toàn Đảo Mây':'All Cloud Islands','Tấn công':'Attack','Sao lưu ngay':'Back up now','Quay lại đăng nhập':'Back to login','Quay lại':'Back',
+ 'Đồng ý':'Accept','Đến đảo':'Go to island','Đặt vào':'Place','Đăng xuất':'Log out','Đăng nhập':'Log in','Đăng ký / Đăng nhập':'Sign up / Log in','Đăng ký':'Sign up','Đã hiểu':'Got it','Xác nhận':'Confirm','Về đấu trường':'Back to arena','Về đảo':'Back to island','Tắt mẹo':'Hide tips','Tôi đã cất mã':'I saved the code','Thách đấu':'Challenge','Thu hồi':'Withdraw','Rời bang':'Leave guild','Rao bán':'Sell','Nấu thôi!':'Cook!','Nhận trứng':'Get egg','Mở rương':'Open chest','Mời ra':'Kick','Mua':'Buy','Lập bang':'Create guild','Lưu':'Save','Kết bạn':'Add friend','Hủy lời mời':'Cancel invite','Hủy':'Cancel','Gửi lời mời':'Send invite','Gửi':'Send','Gỡ xuống':'Take down','Giữ lại':'Keep','Giải tán bang':'Disband guild','Ghé thăm':'Visit','Duyệt':'Approve','Cất vào kho':'Store','Chơi tạm trên máy này':'Play on this device only','Chơi lại':'Play again','Bỏ qua':'Skip',
+ 'Nhiệm vụ':'Quests','Thành tựu':'Achievements','Sổ tay':'Handbook','Cốt truyện':'Story','Tự động':'Auto','Dừng tự động':'Stop auto','Đấu trực tiếp':'Live duel','Đấu':'Duel','Nhận lời':'Accept','Để sau':'Later','Chia sẻ':'Share','Tải ảnh':'Download','Chưa xong':'Not done','Bật thông báo':'Turn on notifications','Tắt thông báo':'Turn off notifications','Thông báo':'Notifications','Tạo mã khôi phục':'Create recovery code','Quên mật khẩu?':'Forgot password?','Tên đăng nhập':'Username','Mật khẩu':'Password','Nhập lại mật khẩu':'Repeat password','Ngôn ngữ':'Language',
+ 'Lúa Mây':'Cloud Rice','Dâu Bồng Bềnh':'Floaty Berry','Ớt Đuôi Rồng':'Dragontail Chili','Hướng Dương Lửa':'Fire Sunflower','Bạc Hà Sương Giá':'Frost Mint','Nấm Tuyết':'Snow Mushroom','Quả Tích Điện':'Charge Fruit','Cây Kẹo Bông':'Cotton Candy Tree','Quả Trường Sinh':'Everlife Fruit','Sen Lửa Rồng':'Dragonfire Lotus','Hoa Tuyết Ngàn Năm':'Millennium Snowflower','Quả Sấm Hoàng Kim':'Golden Thunder Fruit','Linh Chi Rồng':'Dragon Reishi','Hoa Cầu Vồng':'Rainbow Flower','Cây Hái Ra Vàng':'Money Tree','Cháo Mây':'Cloud Porridge','Bánh Mây Dâu Ngọt':'Sweet Berry Cloudcake','Thịt Xiên Ớt Rồng':'Dragon Chili Skewer','Súp Nấm Tuyết Lạnh':'Chilled Snow Mushroom Soup','Trà Sấm Sét Sủi Bọt':'Fizzy Thunder Tea','Bánh Tart Tinh Vân':'Nebula Tart',
+ 'Đảo Núi Lửa':'Volcano Island','Đảo Băng Giá':'Frost Island','Đảo Sấm Sét':'Thunder Island','Đảo Ánh Sáng':'Light Island','Kỳ Quan Đảo Mây':'Cloud Isle Wonders','Thiếu Niên':'Teen','Trưởng Thành':'Adult','Huyền Thoại':'Legendary','Ấu Thể':'Baby','Trứng':'Egg','Xu':'Coins','Sao':'Stars','Cấp':'Level','Mạnh':'Strong','Đội':'Team','Phần thưởng':'Reward','Đã nhận':'Claimed','Đóng':'Close','Mở khóa':'Unlock','Nâng cấp':'Upgrade','Bán':'Sell','Thu hoạch':'Harvest','Gieo hạt':'Plant','Tưới nước':'Water','Bắt sâu':'Catch bugs','Nấu':'Cook','Ấp':'Hatch','Nở':'Hatch','Chiến thắng!':'Victory!','Thua rồi':'Defeated','Trống':'Empty','Nắng đẹp':'Sunny','Nhiều mây':'Cloudy','Gió lộng':'Windy','Mưa':'Rain','Kho':'Storage','Trứng rồng':'Dragon egg','Tiếp':'Next','Xong':'Done','Bắt đầu':'Start','Đang nở':'Hatching','Chín rồi':'Ripe','Sẵn sàng':'Ready','Đội hình':'Lineup','Vai trò':'Role','Tiên Phong':'Vanguard','Hỗ Trợ':'Support','Sát Thương':'Damage','Nuôi một con lên cấp 41 để thành Cổ Đại.':'Raise one to level 41 to make it Ancient.'};
+const ENR=[[/^Cấp (\d+)$/,'Level $1'],[/Cấp (\d+)/g,'Lv $1'],[/(\d[\d.,]*) xu\b/g,'$1 coins'],[/(\d+) giờ/g,'$1 h'],[/(\d+) phút/g,'$1 min'],[/(\d+) giây/g,'$1 s'],[/(\d+) ngày/g,'$1 days'],[/Còn (\d)/g,'$1'],[/Lượt tới:/g,'Next turn:'],[/Trận đấu bắt đầu! Rồng nhanh hơn ra đòn trước\./g,'Battle start! Faster dragons strike first.'],[/Chạm rồng địch để chọn mục tiêu/g,'Tap an enemy dragon to target'],[/TRỰC TIẾP/g,'LIVE'],[/Phần (\d)\/4/g,'Part $1/4'],[/ của bạn\b/g,' (yours)'],[/Đang chờ/g,'Waiting'],[/Đã gửi/g,'Sent'],[/Hôm nay/g,'Today'],[/Ngày (\d+)/g,'Day $1'],[/Hệ Lửa/g,'Fire'],[/Hệ Băng/g,'Ice'],[/Hệ Điện/g,'Thunder'],[/Hệ Thảo Mộc/g,'Nature'],[/Hệ Ánh Sáng/g,'Light'],[/Đấu Hạng \((\d+) cúp\)/g,'Ranked ($1 cups)'],[/^Hạ boss trước$/,'Beat previous boss'],[/^Cần rồng Cổ Đại$/,'Needs an Ancient dragon']];
+function enTr(s){if(!s||!/\S/.test(s))return s;const m=s.match(/^(\s*[^\p{L}\d]*?)([\p{L}\d].*?)([^\p{L}\d]*\s*)$/u);if(m&&EN[m[2]])return m[1]+EN[m[2]]+m[3];if(EN[s.trim()])return s.replace(s.trim(),EN[s.trim()]);
+ let o=s;for(const[r,v]of ENR)o=o.replace(r,v);return o}
+function enWalk(n){if(n.nodeType===3){const v=n.nodeValue,t=enTr(v);if(t!==v)n.nodeValue=t;return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='TEXTAREA')return;
+ for(const a of['aria-label','placeholder','title']){const v=n.getAttribute(a);if(v){const t=enTr(v);if(t!==v)n.setAttribute(a,t)}}
+ if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value)n.value=enTr(n.value);for(const c of n.childNodes)enWalk(c)}
+if(LANG==='en'){document.documentElement.lang='en';const go=()=>{enWalk(document.body);document.title='Cloud Isle Wonders'};go();
+ new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')enWalk(m.target);else m.addedNodes.forEach(enWalk);if(m.type==='attributes')enWalk(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title']})}
+function langTile(){return `<div class="tile"><b>🌐 Ngôn ngữ / Language</b><div class="row"><button type="button" class="btn ${LANG==='vi'?'o':'w'}" data-lang="vi">🇻🇳 Tiếng Việt</button><button type="button" class="btn ${LANG==='en'?'o':'w'}" data-lang="en">🇬🇧 English (beta)</button></div><div class="small">English là bản thử: phần lớn nút và tên đã dịch, một số đoạn hướng dẫn còn tiếng Việt.</div></div>`}
+{const f=acctTile;acctTile=function(){return langTile()+f()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-lang]');if(!t)return;e.stopImmediatePropagation();const l=t.dataset.lang;if(l===LANG)return;try{localStorage.setItem(LGK,l)}catch(e){}save();location.reload()},true);
+
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});

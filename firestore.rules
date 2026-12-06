@@ -13,14 +13,25 @@ service cloud.firestore {
     match /market/{id} { allow read: if signed(); allow write: if me(id); }
     match /buy/{id}    { allow read: if signed(); allow write: if me(id); }
     match /guild/{id}  { allow read: if signed(); allow write: if me(id); }
+    match /duel/{id}   { allow read: if signed(); allow write: if me(id); }
+
+    // Báo cáo người chơi: ai cũng gửi được báo cáo của mình, chỉ admin đọc được hết.
+    match /report/{id} { allow read: if admin() || me(id); allow write: if me(id); }
 
     // Chỉ admin: thư quà, cấu hình sự kiện, danh sách cấm.
     match /mail/{id} { allow read: if signed(); allow write: if admin(); }
     match /cfg/{id}  { allow read: if signed(); allow write: if admin(); }
     match /ban/{id}  { allow read: if signed(); allow write: if admin(); }
 
-    // Danh sách admin: chỉ thêm bằng tay trong Firebase Console.
-    match /admins/{id} { allow read: if me(id); allow write: if false; }
+    // Danh sách admin. Thêm bằng tay trong Firebase Console, hoặc nhập "mã chủ game" trong Cài đặt của game.
+    // Để dùng mã chủ game: thay CHỈ chữ MA_CHU_GAME_CUA_BAN đầu tiên bên dưới bằng mã bí mật của riêng bạn (>= 8 ký tự).
+    // Nếu chưa đổi, điều kiện luôn sai nên không ai tự làm admin được.
+    match /admins/{id} {
+      allow read: if me(id);
+      allow create: if me(id) && request.resource.data.k == 'MA_CHU_GAME_CUA_BAN'
+                    && request.resource.data.k != 'MA_CHU_GAME_CUA_BAN' && request.resource.data.k.size() >= 8;
+      allow update, delete: if false;
+    }
 
     // Bản lưu riêng của từng người chơi.
     match /data/users/{uid}/{doc} { allow read, write: if me(uid); }
