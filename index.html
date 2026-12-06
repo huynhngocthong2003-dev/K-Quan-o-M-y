@@ -933,6 +933,14 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 .sty.lock{opacity:.6}.stq{display:flex;gap:10px;align-items:flex-start;margin:6px 0;text-align:left}.stav{font-size:40px;line-height:1;background:#fff8;border-radius:50%;padding:4px}
 .stbar{position:relative;height:22px;background:#0002;border-radius:11px;overflow:hidden;margin:6px 0}.stbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fd36a,#3fa24a)}.stbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:700;line-height:22px}
 .snapimg{display:block;width:100%;max-width:900px;margin:0 auto 10px;border-radius:12px;box-shadow:0 4px 16px #0003}
+
+.intro{position:absolute;inset:0;z-index:95;background:#0b2a44;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + var(--sb,0px));animation:infade .5s}
+.intro.out{opacity:0;transition:opacity .45s}@keyframes infade{from{opacity:0}}
+.inbg{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(1.1) brightness(.8);animation:inzoom 9s ease-out forwards}@keyframes inzoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+.incard{position:relative;display:flex;gap:22px;align-items:center;width:min(920px,86%);background:linear-gradient(#fffdf5,#fff3d6);border:5px solid #f2c94c;border-radius:28px;padding:22px 28px;box-shadow:0 12px 40px #0007;animation:inup .5s}
+@keyframes inup{from{transform:translateY(40px);opacity:0}}
+.inem{font-size:96px;line-height:1;flex:none;filter:drop-shadow(0 4px 6px #0003)}.incard small{font-weight:800;color:#8a5a00;font-size:20px}
+.incard p{margin:6px 0 12px;font-size:24px;line-height:1.45;color:#3b2a10}.indots{display:flex;gap:8px;margin-bottom:12px}.indots i{width:12px;height:12px;border-radius:50%;background:#e6d3a3}.indots i.on{background:#f2a20c}
 </style>
 </head>
 <body>
@@ -3306,6 +3314,44 @@ if(LANG==='en'){document.documentElement.lang='en';const go=()=>{enWalk(document
 function langTile(){return `<div class="tile"><b>🌐 Ngôn ngữ / Language</b><div class="row"><button type="button" class="btn ${LANG==='vi'?'o':'w'}" data-lang="vi">🇻🇳 Tiếng Việt</button><button type="button" class="btn ${LANG==='en'?'o':'w'}" data-lang="en">🇬🇧 English (beta)</button></div><div class="small">English là bản thử: phần lớn nút và tên đã dịch, một số đoạn hướng dẫn còn tiếng Việt.</div><div class="small" style="margin-top:6px"><a href="https://huynhngocthong2003-dev.github.io/K-Quan-o-M-y/privacy.html" target="_blank" rel="noopener">🔒 Chính sách quyền riêng tư</a></div></div>`}
 {const f=acctTile;acctTile=function(){return langTile()+f()}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-lang]');if(!t)return;e.stopImmediatePropagation();const l=t.dataset.lang;if(l===LANG)return;try{localStorage.setItem(LGK,l)}catch(e){}save();location.reload()},true);
+
+
+// ---------- Đoạn mở đầu: Ông Mây kể chuyện ----------
+const INTRO=[
+ {bg:'img/bg-dao.webp',e:'☁️',n:'Ngày xửa ngày xưa…',t:'Trên biển mây có năm hòn đảo bay. Loài rồng sống ở đó, cùng con người trồng vườn, nấu ăn và vui đùa mỗi ngày.'},
+ {bg:'img/bg-sam-set.webp',e:'🌩️',n:'Cơn Bão Đen',t:'Rồi một đêm, Cơn Bão Đen ập tới. Gió cuốn trôi hạt giống, trứng rồng rơi tản mát khắp nơi. Các hòn đảo chìm vào im lặng.'},
+ {bg:'img/bg-dao.webp',e:'👴',n:'Ông Mây',t:'Ta là Ông Mây, người giữ Đảo Rồng. Ta đã giữ lại được một quả trứng cuối cùng… và vẫn chờ một người như cháu.'},
+ {bg:'img/bg-anh-sang.webp',e:'🥚',n:'Ông Mây',t:'Hãy ấp trứng, trồng Vườn Mây, nấu ăn nuôi rồng lớn, rồi mở lại từng hòn đảo. Người giữ mỗi đảo đang chờ cháu ở Nhiệm Vụ → 📖 Cốt truyện.'}];
+function introShow(){if(document.querySelector('.intro'))return;const st=$('stage');if(!st)return;TIPCUR='intro';let i=0;
+ const o=document.createElement('div');o.className='intro';o.setAttribute('role','dialog');o.setAttribute('aria-label','Câu chuyện Đảo Mây');st.appendChild(o);
+ const end=()=>{o.classList.add('out');setTimeout(()=>o.remove(),450);S.intro=1;save();if(TIPCUR==='intro')TIPCUR=null};
+ const draw=()=>{const s=INTRO[i],last=i===INTRO.length-1;
+  o.innerHTML=`<div class="inbg" style="background-image:url(${s.bg})"></div><div class="incard"><div class="inem">${s.e}</div><div><small>${s.n}</small><p>${s.t}</p>
+   <div class="indots">${INTRO.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+   <div class="row"><button type="button" class="btn ${last?'g':'o'}" data-inn>${last?'🐉 Bắt đầu phiêu lưu!':'Tiếp ›'}</button>${last?'':'<button type="button" class="btn w" data-ins>Bỏ qua</button>'}</div></div></div>`;
+  const b=o.querySelector('[data-inn]');b.onclick=e=>{e.stopPropagation();if(last)end();else{i++;draw()}};b.focus();const sk=o.querySelector('[data-ins]');if(sk)sk.onclick=e=>{e.stopPropagation();end()}};
+ draw()}
+{const t=setInterval(()=>{if(S.intro){clearInterval(t);return}if($('acct')||$('svBlock')||$('sheet').classList.contains('on')||document.querySelector('.tipbub'))return;clearInterval(t);introShow()},1200)}
+{const f=storyHtml;storyHtml=function(){return f()+`<div class="row" style="justify-content:center"><button type="button" class="btn w" data-introagain>📜 Xem lại phần mở đầu</button></div>`}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-introagain]');if(!t)return;e.stopImmediatePropagation();closeSheet();setTimeout(introShow,300)},true);
+
+// ---------- Mẹo & Sổ tay cho tính năng mới ----------
+TIPS.push(
+ ['story','#qBtn','📖 Cốt Truyện','Mỗi hòn đảo có một người giữ đảo và câu chuyện riêng. Mở Nhiệm Vụ → tab "Cốt truyện" để làm và nhận quà lớn.',()=>styReady()>0],
+ ['snap','[data-snap]','📸 Chụp Ảnh Đảo','Chụp lại hòn đảo của bạn kèm tên, rồi chia sẻ cho bạn bè hoặc tải về máy.',()=>S.dragons.filter(d=>!d.egg).length>=2],
+ ['season','[data-open="event"]','🎉 Sự Kiện Mùa Lễ','Đang có lễ hội! Vào Sự Kiện nhận quà mỗi ngày và mua đồ trang trí giới hạn cho vườn.',()=>!!ssNow()],
+ ['duel','#fbBtn','🔴 Đấu Trực Tiếp','Khi bạn bè đang mở game, bấm "Đấu trực tiếp" trên thẻ bạn ấy: hai đội tự đấu, cả hai cùng xem và thả biểu cảm.',()=>FB.on&&fbMy().some(fbIsFr)],
+ ['gear2','#gear','⚙️ Cài Đặt','Trong Cài đặt: bật thông báo khi cây chín, trứng nở; đổi sang English; tạo mã khôi phục để không mất tài khoản.',()=>S.plv>=3]);
+{const m=BOOK.find(b=>b[0]==='🔁 Chợ Người Chơi');if(m)m[1]='Rao bán trứng, hạt quý lấy xu. Người mua trả xu; nếu người bán vắng mặt, khoảng 1 phút sau hàng tự giao cho người mua.';
+ const a=BOOK.find(b=>b[0]==='☁️ Tài khoản');if(a)a[1]='Đăng ký tên và mật khẩu để tiến trình tự sao lưu. Đăng nhập máy khác vẫn là cùng một người chơi, giữ bạn bè, bang, hàng ở chợ. Khi đăng ký, game cho một mã khôi phục: hãy cất kỹ để đặt lại mật khẩu khi quên (bấm "Quên mật khẩu?" ở màn đăng nhập).'}
+BOOK.push(
+ ['📖 Cốt truyện','Nhiệm Vụ → tab Cốt truyện. Năm hòn đảo, mỗi đảo một người giữ đảo (Ông Mây, Bà Than Hồng, Cụ Tuyết, Anh Sấm, Nữ thần Bình Minh) với 4 phần truyện. Làm đủ yêu cầu để nhận xu và ⭐, phần cuối mỗi đảo thưởng lớn nhất. Đảo chưa mở thì chương bị khóa.'],
+ ['🔴 Đấu trực tiếp','Mở Bạn Bè, bấm "Đấu trực tiếp" trên thẻ một người bạn đang mở game. Bạn ấy có 90 giây để nhận lời. Hai đội tự ra đòn, cả hai cùng xem trận và thả biểu cảm. Mỗi ngày 3 trận đầu có thưởng: thắng +120 xu +3 ⭐, thua +40 xu. Nút "⚔️ Đấu" là giao hữu với đội của bạn ấy, không cần bạn ấy online.'],
+ ['🎉 Sự kiện mùa lễ','Theo lịch thật: Tết Nguyên Đán, Valentine, Hè, Halloween, Trung Thu, Giáng Sinh. Trong dịp lễ: quà mỗi ngày ở Sự Kiện, thưởng thêm xu hoặc kinh nghiệm, và đồ trang trí giới hạn (mua ở Trang Trí Vườn, chạm chậu trống ở Vườn Mây).'],
+ ['📸 Chụp ảnh đảo','Nút 📸 cạnh bánh răng. Game chụp hòn đảo đang xem kèm tên bạn; bấm Chia sẻ để gửi qua Zalo, Messenger… hoặc Tải ảnh về máy.'],
+ ['🔔 Thông báo','Cài đặt → Bật thông báo. Game báo khi cây chín, trứng sắp nở, có người mua hàng hay bạn bè giúp đỡ. Chỉ báo khi game còn mở trong nền. Trên iPhone, thêm game vào màn hình chính rồi mở từ biểu tượng đó mới bật được.'],
+ ['🌐 Ngôn ngữ','Cài đặt → Ngôn ngữ / Language để đổi sang English (bản thử).'],
+ ['🚩 Báo cáo gian lận','Ở Xếp Hạng, bấm 🚩 cạnh người chơi có điểm bất thường hoặc tên xấu. Người có chỉ số vô lý tự bị ẩn khỏi bảng xếp hạng.']);
 
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
