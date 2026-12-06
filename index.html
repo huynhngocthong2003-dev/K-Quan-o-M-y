@@ -761,6 +761,7 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 #acct .acbox{width:min(520px,90%);background:#fffaf0;border:4px solid #f3c84a;border-radius:26px;padding:22px 26px;box-shadow:0 16px 0 #0003;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 #acct .acl{font-size:44px}#acct h2{margin:0;font-size:30px;color:#6b3fd0}
 #acct .acb{width:100%;display:flex;flex-direction:column;gap:8px;align-items:stretch}#acct .ach{font-size:20px}
+#acct .actab{display:flex;gap:6px;justify-content:center}#acct .acnote{background:#eef4ff;border-radius:12px;padding:6px 8px;text-align:left}#acct .acmsg{min-height:18px;font-weight:800}#acct label.small{text-align:left;margin-bottom:-4px}
 #acct .acok{background:#e6f9ec;border-radius:12px;padding:8px;font-size:14px}#acct .acwarn{background:#fff1d6;border-radius:12px;padding:8px;font-size:14px}
 #acct input,#acct textarea,.actile textarea{font:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:2px solid #d8c08a;width:100%;box-sizing:border-box}
 #acct .acgo{font-size:19px;padding:10px}#acct .acr{text-align:left;font-size:14px}#acct .acr summary{cursor:pointer;color:#6b3fd0;font-weight:800}
@@ -2129,7 +2130,7 @@ document.addEventListener('click',e=>{
  if(D.open){({shop:shopSheet,kitchen:kitchenSheet,store:storeSheet,book:bookSheet})[D.open]();return}
  if(t.id==='gear'){settingsSheet();return}
  if('speed' in D){S.speed=S.speed>1?1:10;change();return}
- if('reset' in D){S=fresh();closeSheet();change();return}
+ if('reset' in D){const ka=S.acct,kn=S.nick;S=fresh();S.acct=ka;S.nick=kn;closeSheet();change();return}
  if(D.plot!==undefined){const i=+D.plot,p=S.plots[i];if(!p.c){seedSheet(i);return}
   if(left(p)>0){toast(CROPS[p.c].n+' còn '+fmt(left(p))+' nữa mới chín.');return}
   const c=CROPS[p.c];S.inv[p.c]=(S.inv[p.c]||0)+c.y;floatAt(t,'+'+c.y+' '+c.e);gainP(c.y*2);S.plots[i]={};change();return}
@@ -2321,7 +2322,6 @@ let WXCUR='',WXFL=0;
 function wxRender(){const w=wxNow(),W=WX[w],L=$('wx'),st=$('stage');if(w===WXCUR)return;WXCUR=w;st.dataset.wx=w;st.style.setProperty('--ws',W.w);
  const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),rnd2=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
  let h='<div class="wxt"></div>';
- if(w==='sun')h+='<div class="wxsun"></div>';
  if(w==='cloud'||w==='storm'||w==='rain')h+=R(3,i=>`<div class="wxcs" style="top:${80+i*190}px;animation-duration:${50+i*17}s;animation-delay:-${i*19}s"></div>`);
  if(w==='rain'||w==='storm')h+=R(w==='storm'?110:70,i=>`<i class="wxr" style="left:${rnd2(-10,105)}%;animation-duration:${rnd2(.45,.75)}s;animation-delay:-${rnd2(0,1)}s;opacity:${rnd2(.35,.8)}"></i>`)+R(14,i=>`<b class="wxsp" style="left:${rnd2(5,95)}%;top:${rnd2(55,98)}%;animation-delay:-${rnd2(0,1.2)}s"></b>`);
  if(w==='storm')h+='<div class="wxfl"></div>';
@@ -2411,31 +2411,70 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-open="rank
 const bkEnc=()=>{S.ts=now();const b=new TextEncoder().encode(JSON.stringify(S));let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'KQDM1.'+btoa(t)};
 function bkDec(c){c=String(c||'').trim().replace(/\s+/g,'');if(!c.startsWith('KQDM1.'))return null;try{const t=atob(c.slice(6)),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);const j=new TextDecoder().decode(b),o=JSON.parse(j);return o&&o.v===2&&Array.isArray(o.dragons)?j:null}catch(e){return null}}
 function bkRestore(c){const j=bkDec(c);if(!j){toast('Mã sao lưu không đúng. Hãy dán lại toàn bộ mã.');return false}if(!load(j)){toast('Không đọc được bản sao lưu.');return false}S.ts=now();save();try{localStorage.setItem('vmbr-save2',JSON.stringify(S))}catch(e){}toast('✅ Đã khôi phục tiến trình!');setTimeout(()=>location.reload(),700);return true}
-function bkFile(){const c=bkEnc(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download='ky-quan-dao-may-saoluu.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function bkFile(){if(!DLS)return toast('Trình xem này không cho tải tệp, hãy dùng Chép mã sao lưu.');DLS.save({filename:'ky-quan-dao-may-saoluu.txt',data:bkEnc()}).then(()=>toast('💾 Đã lưu tệp sao lưu.'),()=>toast('Chưa lưu tệp. Bạn có thể dùng Chép mã sao lưu.'))}
 const cloudTxt=()=>CLOUD.ok?(CLOUD.err?'⚠️ Chưa sao lưu được, sẽ thử lại':CLOUD.last?'☁️ Đã sao lưu lúc '+new Date(CLOUD.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'☁️ Đang sao lưu…'):'💾 Chỉ lưu trên máy này';
-function acctGate(){if(S.acct)return;const ov=document.createElement('div');ov.id='acct';ov.innerHTML=`<div class="acbox"><div class="acl">☁️🐉</div><h2>Kỳ Quan Đảo Mây</h2><div class="acb"><div class="small">Đang kết nối máy chủ…</div></div></div>`;$('stage').appendChild(ov);
- const B=ov.querySelector('.acb'),cur0=S.nick||'';
- CLOUDP.then(ok=>{if(S.acct){ov.remove();renderAll();return}
-  B.innerHTML=ok?`<b class="ach">Tạo tài khoản đảo chủ</b><div class="acok">🔐 Đã đăng nhập bằng tài khoản Claude của bạn. Tiến trình sẽ <b>tự động sao lưu lên mây</b>, mở game trên máy khác bằng cùng tài khoản là chơi tiếp được.</div>
-   <label class="small" for="acName">Tên đảo chủ</label><input id="acName" maxlength="18" placeholder="Ví dụ: Rồng Con 99" autocomplete="nickname"><button type="button" class="btn o acgo" data-acct="new">Tạo tài khoản và vào đảo</button>`
-  :`<b class="ach">Đăng nhập để sao lưu</b><div class="acwarn">Chưa kết nối được tài khoản. Hãy mở game qua link Claude và đăng nhập để tiến trình được sao lưu tự động.</div>
-   <label class="small" for="acName">Tên đảo chủ</label><input id="acName" maxlength="18" placeholder="Ví dụ: Rồng Con 99" autocomplete="nickname"><button type="button" class="btn o acgo" data-acct="local">Tạo hồ sơ trên máy này</button>
-   <details class="acr"><summary>Đã có tiến trình? Khôi phục bằng mã sao lưu</summary><textarea id="acCode" rows="3" placeholder="Dán mã sao lưu bắt đầu bằng KQDM1."></textarea><div class="row"><button type="button" class="btn g" data-acct="code">Khôi phục</button><label class="btn w acfile">Chọn tệp sao lưu<input type="file" accept=".txt,text/plain" data-acct-file hidden></label></div></details>`;
-  const I=$('acName');I.value=cur0;setTimeout(()=>I.focus(),50)})}
+// tài khoản tên đăng nhập + mật khẩu (bản lưu mã hóa bằng mật khẩu, mật khẩu không lưu ở đâu)
+const AC={db:null,id:null,key:null,u:null,busy:false,last:0,err:0};
+const b64=u8=>{let t='';for(let i=0;i<u8.length;i+=8192)t+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(t)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const unorm=u=>String(u||'').trim().toLowerCase();
+async function acDerive(pw,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,256))}
+const acKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function acEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt)));return{iv:b64(iv),c:b64(c)}}
+async function acDec(key,iv,c){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv)},key,ub64(c)))}
+const ACP=(async()=>{try{if(!window.claude)return false;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return false;const id=await user.id();if(!id)return false;AC.db=db;AC.id=id;
+ try{const k=JSON.parse(localStorage.getItem('vmbr-acc')||'null');if(k&&k.u&&k.s&&k.k){AC.key=await acKey(ub64(k.k));AC.u=k.u;AC.salt=k.s}}catch(e){}return true}catch(e){return false}})();
+async function acFind(u){const q=await Promise.race([AC.db.collection('acct').where('u','==',u).limit(20).get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);const L=[];(q.docs||q||[]).forEach(d=>{const v=typeof d.data==='function'?d.data():d;if(v&&v.u===u&&typeof v.c==='string')L.push({id:d.id,v})});return L.sort((a,b)=>(+b.v.ts||0)-(+a.v.ts||0))}
+let acT=null;function acPushSoon(ms=4000){if(!AC.key||!AC.db)return;clearTimeout(acT);acT=setTimeout(acPush,ms)}
+async function acPush(){if(!AC.key||!AC.db||AC.busy)return;AC.busy=true;try{const e=await acEnc(AC.key,JSON.stringify(S));await AC.db.doc('acct/'+AC.id).set({u:AC.u,d:S.acct&&S.acct.d||AC.u,s:AC.salt,iv:e.iv,c:e.c,ts:Date.now()});AC.last=Date.now();AC.err=0}catch(e){AC.err=1}AC.busy=false}
+async function acRemember(u,salt,raw){AC.key=await acKey(raw);AC.u=u;AC.salt=b64(salt);try{localStorage.setItem('vmbr-acc',JSON.stringify({u,s:AC.salt,k:b64(raw)}))}catch(e){}}
+async function acRegister(name,pw){const u=unorm(name);const L=await acFind(u);if(L.some(x=>x.id!==AC.id))throw new Error('Tên đăng nhập này đã có người dùng, hãy chọn tên khác.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),raw=await acDerive(pw,salt);await acRemember(u,salt,raw);S.nick=String(name).trim().slice(0,18);S.acct={u,d:String(name).trim(),t:now()};S.ts=now();save();await acPush();if(AC.err)throw new Error('Không gửi được lên máy chủ, thử lại sau nhé.')}
+async function acLogin(name,pw){const u=unorm(name),L=await acFind(u);if(!L.length)throw new Error('Không tìm thấy tài khoản này.');
+ for(const x of L){try{const salt=ub64(x.v.s),raw=await acDerive(pw,salt),j=await acDec(await acKey(raw),x.v.iv,x.v.c),o=JSON.parse(j);if(o&&o.v===2){await acRemember(u,salt,raw);if(!load(j))throw 0;S.acct=Object.assign({},o.acct||{},{u,d:x.v.d||name});S.ts=now();try{localStorage.setItem('vmbr-save2',JSON.stringify(S))}catch(e){}save();await acPush();return}}catch(e){}}
+ throw new Error('Sai mật khẩu.')}
+const acHas=()=>{try{return !!localStorage.getItem('vmbr-acc')}catch(e){return false}};
+function acctGate(){if(S.acct&&((S.acct.u&&acHas())||S.acct.local))return;$('acct')?.remove();const ov=document.createElement('div');ov.id='acct';ov.innerHTML=`<div class="acbox"><div class="acl">☁️🐉</div><h2>Kỳ Quan Đảo Mây</h2><div class="acb"><div class="small">Đang kết nối máy chủ…</div></div></div>`;$('stage').appendChild(ov);
+ const B=ov.querySelector('.acb'),prevU=S.acct&&S.acct.u||'';let mode=prevU?'in':'reg';
+ const draw=()=>{B.innerHTML=`<div class="tabs actab"><button type="button" class="btn ${mode==='reg'?'o':'w'}" data-acm="reg">Đăng ký</button><button type="button" class="btn ${mode==='in'?'o':'w'}" data-acm="in">Đăng nhập</button></div>
+  <label class="small" for="acU">Tên đăng nhập</label><input id="acU" maxlength="20" autocomplete="username" placeholder="3 đến 20 ký tự: chữ, số, dấu _" spellcheck="false" autocapitalize="off">
+  <label class="small" for="acP">Mật khẩu</label><input id="acP" type="password" maxlength="64" autocomplete="${mode==='reg'?'new-password':'current-password'}" placeholder="Ít nhất 6 ký tự">
+  ${mode==='reg'?'<label class="small" for="acP2">Nhập lại mật khẩu</label><input id="acP2" type="password" maxlength="64" autocomplete="new-password">':''}
+  <div class="acmsg small" role="status" aria-live="polite"></div>
+  <button type="button" class="btn o acgo" data-acct="${mode}">${mode==='reg'?'Tạo tài khoản và vào đảo':'Đăng nhập'}</button>
+  ${mode==='reg'?'<div class="small acnote">🔒 Mật khẩu không được lưu ở đâu cả: tiến trình được mã hóa bằng chính mật khẩu của bạn rồi mới sao lưu lên mây. Quên mật khẩu thì không lấy lại được, và đừng dùng mật khẩu bạn đang dùng ở nơi khác.</div>':'<div class="small acnote">Đăng nhập trên máy mới để tải tiến trình đã sao lưu về.</div>'}`;const UI=$('acU');if(prevU&&mode==='in')UI.value=prevU;setTimeout(()=>(prevU&&mode==='in'?$('acP'):UI).focus(),50)};
+ ACP.then(ok=>{if(S.acct&&S.acct.u&&AC.key){ov.remove();return}if(ok){draw();return}
+  B.innerHTML=`<div class="acwarn">Không kết nối được máy chủ tài khoản. Hãy mở game qua link Claude (đã đăng nhập) để đăng ký hoặc đăng nhập.</div><button type="button" class="btn w" data-acct="local">Chơi tạm trên máy này</button>
+   <details class="acr"><summary>Khôi phục bằng mã sao lưu</summary><textarea id="acCode" rows="3" placeholder="Dán mã sao lưu bắt đầu bằng KQDM1."></textarea><div class="row"><button type="button" class="btn g" data-acct="code">Khôi phục</button><label class="btn w acfile">Chọn tệp sao lưu<input type="file" accept=".txt,text/plain" data-acct-file hidden></label></div></details>`});
+ ov.addEventListener('click',e=>{const t=e.target.closest('[data-acm]');if(t){mode=t.dataset.acm;draw()}});
+ ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();ov.querySelector('.acgo')?.click()}})}
+async function acSubmit(mode,btn){const M=document.querySelector('#acct .acmsg'),say=(t,ok)=>{if(M){M.textContent=t;M.style.color=ok?'#1d8a3a':'#d33'}};
+ const name=($('acU').value||'').trim(),pw=$('acP').value||'';
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return say('Tên đăng nhập gồm 3 đến 20 ký tự: chữ không dấu, số hoặc dấu _.');
+ if(pw.length<6)return say('Mật khẩu cần ít nhất 6 ký tự.');
+ if(mode==='reg'&&pw!==$('acP2').value)return say('Hai lần nhập mật khẩu không khớp.');
+ btn.disabled=true;say(mode==='reg'?'Đang tạo tài khoản…':'Đang đăng nhập…',true);
+ try{if(mode==='reg'){await acRegister(name,pw);$('acct')?.remove();toast(`🎉 Chào mừng ${name}! Tiến trình sẽ tự sao lưu.`);if(typeof fbSync==='function')fbSync(true);renderAll()}
+  else{await acLogin(name,pw);toast('✅ Đăng nhập thành công!');setTimeout(()=>location.reload(),600)}}
+ catch(e){say(e&&e.message&&!/^(timeout|0)$/.test(e.message)?e.message:'Không kết nối được máy chủ, thử lại nhé.');btn.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-acct],[data-bk]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
- if(D.acct==='new'||D.acct==='local'){const v=($('acName').value||'').replace(/\s+/g,' ').trim().slice(0,18);if(v.length<2){toast('Tên đảo chủ cần ít nhất 2 ký tự.');$('acName').focus();return}
-  S.nick=v;S.acct={t:now(),c:D.acct==='new'?1:0};S.ts=now();save();if(typeof fbSync==='function')fbSync(true);$('acct')?.remove();toast(D.acct==='new'?`🎉 Chào mừng ${v}! Tiến trình đã được sao lưu lên mây.`:`🎉 Chào mừng ${v}! Nhớ xuất mã sao lưu trong Cài đặt nhé.`);renderAll()}
+ if(D.acct==='reg'||D.acct==='in')acSubmit(D.acct,t);
+ else if(D.acct==='local'){S.acct={u:'',local:1,t:now()};$('acct')?.remove();save();toast('Đang chơi trên máy này. Nhớ chép mã sao lưu trong Cài đặt nhé.')}
  else if(D.acct==='code')bkRestore($('acCode').value);
- else if(D.bk==='now'){if(!CLOUD.ok)return toast('Chưa đăng nhập máy chủ, hãy dùng mã sao lưu.');S.ts=now();save();toast('☁️ Đang sao lưu…');setTimeout(()=>sheetFn&&sheetFn(),1500)}
- else if(D.bk==='copy'){const c=bkEnc();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('📋 Đã chép mã sao lưu.'),()=>{const x=$('bkOut');if(x){x.value=c;x.select()}toast('Hãy chép mã trong ô bên dưới.')});const x=$('bkOut');if(x)x.value=c}
+ else if(D.bk==='now'){if(!AC.key)return toast('Bạn chưa đăng nhập tài khoản.');acPush().then(()=>{toast(AC.err?'⚠️ Chưa sao lưu được, thử lại sau.':'☁️ Đã sao lưu!');sheetFn&&sheetFn()})}
+ else if(D.bk==='out'){if(!confirm('Đăng xuất khỏi máy này? Tiến trình vẫn được giữ trên mây, đăng nhập lại để chơi tiếp.'))return;acPush().then(()=>{if(AC.err)return toast('⚠️ Chưa sao lưu được nên chưa thể đăng xuất, thử lại sau.');try{localStorage.removeItem('vmbr-acc')}catch(e){}location.reload()})}
+ else if(D.bk==='login'){closeSheet();if(S.acct&&S.acct.local)S.acct=null;acctGate()}
+ else if(D.bk==='copy'){const c=bkEnc();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('📋 Đã chép mã sao lưu.'),()=>toast('Hãy chép mã trong ô bên dưới.'));const x=$('bkOut');if(x){x.value=c;x.select()}}
  else if(D.bk==='file')bkFile();
  else if(D.bk==='in'){if(confirm('Khôi phục sẽ thay toàn bộ tiến trình hiện tại bằng bản sao lưu. Tiếp tục?'))bkRestore($('bkIn').value)}},true);
 document.addEventListener('change',e=>{const t=e.target.closest('[data-acct-file],[data-bk-file]');if(!t||!t.files[0])return;t.files[0].text().then(c=>{if(t.matches('[data-bk-file]')&&!confirm('Khôi phục sẽ thay toàn bộ tiến trình hiện tại. Tiếp tục?'))return;bkRestore(c)})},true);
-function acctTile(){return `<div class="tile actile"><b>👤 Tài khoản & Sao lưu</b><div><b>${esc(S.nick||"Đảo chủ")}</b> <span class="small">${CLOUD.ok?'· 🔐 Tài khoản Claude':'· Hồ sơ trên máy này'}</span></div><div class="small">${cloudTxt()}</div>
- <div class="row">${CLOUD.ok?'<button type="button" class="btn g" data-bk="now">☁️ Sao lưu ngay</button>':''}<button type="button" class="btn w" data-bk="copy">📋 Chép mã sao lưu</button><button type="button" class="btn w" data-bk="file">💾 Tải tệp sao lưu</button></div>
+const acTxt=()=>AC.key?(AC.err?'⚠️ Chưa sao lưu được, sẽ thử lại':AC.last?'☁️ Đã sao lưu lúc '+new Date(AC.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'☁️ Tự động sao lưu'):'💾 Chưa đăng nhập: chỉ lưu trên máy này';
+function acctTile(){const u=S.acct&&S.acct.u&&AC.key;return `<div class="tile actile"><b>👤 Tài khoản & Sao lưu</b><div>${u?`Tài khoản: <b>${esc(S.acct.d||S.acct.u)}</b>`:'<b>Chưa đăng nhập</b>'}</div><div class="small">${acTxt()}</div>
+ <div class="row">${u?'<button type="button" class="btn g" data-bk="now">☁️ Sao lưu ngay</button><button type="button" class="btn w" data-bk="out">Đăng xuất</button>':(AC.db?'<button type="button" class="btn o" data-bk="login">Đăng ký / Đăng nhập</button>':'')}<button type="button" class="btn w" data-bk="copy">📋 Chép mã sao lưu</button>${DLS?'<button type="button" class="btn w" data-bk="file">💾 Tải tệp sao lưu</button>':''}</div>
  <textarea id="bkOut" rows="2" readonly placeholder="Mã sao lưu sẽ hiện ở đây" aria-label="Mã sao lưu"></textarea>
  <details><summary class="small">Khôi phục từ mã hoặc tệp sao lưu</summary><textarea id="bkIn" rows="2" placeholder="Dán mã KQDM1…" aria-label="Dán mã sao lưu"></textarea><div class="row"><button type="button" class="btn o" data-bk="in">Khôi phục</button><label class="btn w acfile">Chọn tệp<input type="file" accept=".txt,text/plain" data-bk-file hidden></label></div></details></div>`}
-setTimeout(acctGate,300);
+let DLS=null;(async()=>{try{if(window.claude)DLS=await claude.use('downloads')}catch(e){}})();
+setTimeout(acctGate,300);setInterval(()=>{if(AC.key&&S.ts>(AC.last||0))acPushSoon(1000)},30000);addEventListener('pagehide',()=>{if(AC.key)acPush()});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
