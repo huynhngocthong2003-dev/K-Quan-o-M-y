@@ -116,6 +116,12 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 .food{position:absolute;left:0;top:0;margin:-34px 0 0 -20px;font-size:34px;pointer-events:none;animation:drop .35s ease-out;filter:drop-shadow(0 3px 2px #0004)}
 .food::after{content:'';position:absolute;left:8%;right:8%;bottom:-2px;height:8px;border-radius:50%;background:#0003;z-index:-1}
 @keyframes drop{0%{transform:translateY(-60px)}70%{transform:translateY(4px)}100%{transform:none}}
+.fbme{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;background:#fff6;border-radius:14px;padding:8px 12px}
+.fbme input,.fbfind input{font:inherit;font-weight:800;font-size:18px;padding:6px 10px;border-radius:10px;border:2px solid #c9a86a;width:210px}
+.fbcode{text-align:center}.fbcode b{display:block;font-size:28px;letter-spacing:4px;color:#d0457f}
+.fbwarn{background:#fff1c2;border-radius:10px;padding:6px 10px;margin-top:6px}
+.fbfind{display:flex;gap:8px;align-items:center;justify-content:center}.fbfind input{text-transform:uppercase;letter-spacing:3px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #nbv{position:absolute;inset:0;z-index:78;overflow:hidden;animation:nbin .45s ease-out}
 @keyframes nbin{from{opacity:0;transform:scale(1.06)}}
 #nbv .nbbg{position:absolute;inset:0;background:center/cover}
@@ -469,6 +475,7 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
  <button type="button" class="hud rd" id="giftBtn" style="right:18px;top:126px" aria-label="Quà"><span><img class="ic" src="img/ui/ic-qua.webp" alt=""></span><span class="lb ol">Quà</span></button>
  <button type="button" class="hud rd" data-open="book" style="right:18px;top:14px" aria-label="Sưu tập rồng"><span><img class="ic" src="img/ui/ic-sach.webp" alt=""></span><span class="lb ol">Sưu Tập</span></button>
  <button type="button" class="hud rd" data-open="arena" style="right:18px;top:350px;background:radial-gradient(circle at 40% 35%,#ff9a7a,#c23a2a 75%)" aria-label="Đấu trường"><span>⚔️</span><span class="lb ol">Đấu Rồng</span></button>
+ <button type="button" class="hud rd" id="fbBtn" data-open="fb" style="right:130px;top:14px;background:radial-gradient(circle at 40% 35%,#ffc2e0,#d0457f 75%)" aria-label="Bạn bè"><span><img class="ic" src="img/ui/ic-rong.webp" alt=""></span><span class="lb ol">Bạn Bè</span></button>
  <button type="button" class="hud rd" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
  <button type="button" class="hud rd" id="qBtn" data-open="quest" style="right:130px;top:238px;background:radial-gradient(circle at 40% 35%,#c9ffb0,#3fa24a 75%)" aria-label="Nhiệm vụ hằng ngày"><span><img class="ic" src="img/it/q-scroll.webp" alt=""></span><span class="lb ol">Nhiệm Vụ</span></button>
  <button type="button" class="hud rd" id="ordBtn" data-open="ord" style="right:130px;top:350px;background:radial-gradient(circle at 40% 35%,#9fe6ff,#2f8fd0 75%)" aria-label="Đơn hàng"><span><img class="ic" src="img/it/q-balloon.webp" alt=""></span><span class="lb ol">Đơn Hàng</span></button>
@@ -1440,6 +1447,112 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 },true);
 function nbBadge(){const b=$('nbBtn');if(!b)return;const D=nbDay(),r=D.L.some(x=>!x.g);let z=b.querySelector('.badge');if(r&&!z){z=document.createElement('span');z.className='badge';z.textContent='!';b.appendChild(z)}else if(!r&&z)z.remove()}
 setInterval(nbBadge,3000);setTimeout(nbBadge,500);
+// ---------- bạn bè (người chơi thật, qua kho dữ liệu chung) ----------
+const FB={on:false,ro:false,id:null,db:null,P:{},H:{},busy:false,last:'',tab:'fr',err:''};
+const fbCode=id=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';h>>>=0;for(let i=0;i<6;i++){s+=A[h%32];h=Math.floor(h/32)^(i*7919)}return s};
+const fbNick=()=>S.nick||('Đảo chủ '+fbCode(FB.id||'x'));
+const fbMy=()=>{S.fr=S.fr||[];return S.fr};
+const fbP=id=>FB.P[id];
+const fbIsFr=id=>fbMy().includes(id)&&(fbP(id)?.fr||[]).includes(FB.id);
+const fbIn=id=>id!==FB.id&&(fbP(id)?.fr||[]).includes(FB.id)&&!fbMy().includes(id)&&!(S.fbNo||{})[id];
+const fbOut=id=>fbMy().includes(id)&&!(fbP(id)?.fr||[]).includes(FB.id);
+const fbStage=p=>!p||!p.c?null:[p.c,left(p)===0?3:prog(p)>.5?2:1,p.wet?1:0,p.bug?1:0];
+function fbDoc(){const ds=S.dragons.filter(d=>!d.egg).sort((a,b)=>b.lv-a.lv).slice(0,8),a=ds[0];
+ return{nick:String(fbNick()).slice(0,18),code:fbCode(FB.id),lv:S.plv,isl:cur(),av:a?[a.k,stageOf(a.lv)]:null,dr:ds.map(d=>[d.k,d.lv]),p:S.plots.slice(0,12).map(fbStage),fr:fbMy().slice(0,60)}}
+async function fbSync(force){if(!FB.on||FB.ro||FB.busy)return;const d=fbDoc(),j=JSON.stringify(d);if(!force&&j===FB.last)return;FB.busy=true;
+ try{await FB.db.doc('pub/'+FB.id).set({...d,ts:Date.now()});FB.last=j}catch(e){if(e&&e.code==='invalid_argument'){FB.ro=true;FB.err='ro'}}FB.busy=false}
+// áp dụng việc bạn bè giúp mình
+function fbApplyHelp(){if(!FB.on)return;const k=dayKey();S.fgot=S.fgot||{};let msg=[],ch=false;
+ for(const[h,d]of Object.entries(FB.H)){if(h===FB.id||!fbIsFr(h)||!d||d.day!==k)continue;const e=d.to&&d.to[FB.id];if(!e)continue;
+  const g=S.fgot[h]&&S.fgot[h].day===k?S.fgot[h]:(S.fgot[h]={day:k,w:[],b:[],lk:0});let nw=0,nb=0;
+  (Array.isArray(e.w)?e.w:[]).forEach(i=>{i=+i;if(g.w.includes(i))return;g.w.push(i);const p=S.plots[i];if(p&&p.c&&left(p)>0&&!p.wet){p.wet=1;p.t0-=durMs(p.dur)*.2*(1-prog(p));nw++}});
+  (Array.isArray(e.b)?e.b:[]).forEach(i=>{i=+i;if(g.b.includes(i))return;g.b.push(i);const p=S.plots[i];if(p&&p.bug){p.bug=0;nb++}});
+  const lk=Math.min(20,+e.lk||0),nl=Math.max(0,lk-g.lk);g.lk=Math.max(g.lk,lk);
+  if(nw||nb||nl){ch=true;const n=fbP(h)?.nick||'Một người bạn';msg.push(n+' đã '+[nw?`tưới ${nw} cây`:'',nb?`bắt ${nb} con sâu`:'',nl?`thả ${nl} tim cho rồng`:''].filter(Boolean).join(', '))}else ch=ch||false}
+ if(msg.length){toast('🤝 '+msg.join(' · ')+' giúp bạn!');change()}else if(ch)save()}
+(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+ FB.db=db;FB.id=id;FB.on=true;try{const c=await user.can('data.write');if(c===false){FB.ro=true;FB.err='ro'}}catch(e){}
+ db.collection('pub').limit(400).onSnapshot(s=>{const P={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v==='object')P[d.id]=v});FB.P=P;fbApplyHelp();fbBadge();if(sheetFn===fbF&&$('sheet').classList.contains('on'))fbF()},()=>{});
+ db.collection('help').limit(400).onSnapshot(s=>{const H={};s.docs.forEach(d=>{H[d.id]=d.data()});FB.H=H;fbApplyHelp()},()=>{});
+ fbSync(true);setInterval(()=>fbSync(),30000)}catch(e){}})();
+function fbBadge(){const b=$('fbBtn');if(!b)return;const r=FB.on&&Object.keys(FB.P).some(fbIn);let z=b.querySelector('.badge');if(r&&!z){z=document.createElement('span');z.className='badge';z.textContent='!';b.appendChild(z)}else if(!r&&z)z.remove()}
+const fbAgo=t=>{const m=Math.max(0,Math.round((Date.now()-(+t||0))/60000));return m<2?'vừa ghé':m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
+function fbCard(id,btns){const v=fbP(id)||{},I=ISL[v.isl]||ISL.dao,av=Array.isArray(v.av)&&SPK[v.av[0]]?`img/t/${v.av[0]}-${Math.min(4,Math.max(1,+v.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
+ return `<div class="tile nbt"><img class="nbav" src="${av}" alt=""><div class="nbi"><b>${esc(v.nick||'Người chơi')}</b> <span class="small">Cấp ${+v.lv||1} · ${I.e} ${I.n}</span><div class="small">Mã: <b>${esc(v.code||'')}</b> · ${(v.dr||[]).length} rồng · ${fbAgo(v.ts)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${btns}</div></div>`}
+let fbF=null;
+function fbSheet(){fbF=()=>{const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.closest('#shBody'))return;let h='';
+  if(!FB.on){h=`<div class="tile" style="text-align:center;padding:22px"><div style="font-size:46px">🤝</div><b>Bạn bè cần mở game trên Claude</b><div class="small" style="margin-top:6px">Kết bạn và thăm đảo người chơi thật chỉ chạy khi mở game bằng link Claude và đã đăng nhập. Trong lúc chờ, bạn vẫn có thể ghé thăm <b>Hàng Xóm</b>!</div><div style="margin-top:10px"><button type="button" class="btn o" data-open="nb">🏝️ Thăm Hàng Xóm</button></div></div>`;$('shBody').innerHTML=h;return}
+  const ids=Object.keys(FB.P).filter(i=>i!==FB.id),fr=ids.filter(fbIsFr),inc=ids.filter(fbIn),out=fbMy().filter(fbOut),tab=FB.tab;
+  h+=`<div class="fbme"><div><span class="small">Tên đảo chủ</span><div style="display:flex;gap:6px"><input id="fbNick" maxlength="18" value="${esc(fbNick())}" aria-label="Tên đảo chủ"><button type="button" class="btn w" data-fb-nick>Lưu</button></div></div><div class="fbcode"><span class="small">Mã kết bạn của bạn</span><b>${fbCode(FB.id)}</b></div></div>`;
+  if(FB.ro)h+=`<div class="small fbwarn">⚠️ Bạn đang chỉ có quyền xem game này nên chưa kết bạn được. Nhờ chủ game chia sẻ link với quyền <b>Contributor</b> nhé.</div>`;
+  h+=`<div class="tabs"><button type="button" class="btn ${tab==='fr'?'o':'w'}" data-fb-tab="fr">👥 Bạn bè (${fr.length})</button><button type="button" class="btn ${tab==='in'?'o':'w'}" data-fb-tab="in">📨 Lời mời (${inc.length})</button><button type="button" class="btn ${tab==='find'?'o':'w'}" data-fb-tab="find">🔍 Tìm bạn</button></div><div class="nbl">`;
+  if(tab==='fr'){if(!fr.length)h+=`<div class="tile" style="text-align:center">Chưa có bạn nào. Vào <b>Tìm bạn</b>, nhập mã kết bạn của bạn bè hoặc chọn người chơi gợi ý.</div>`;
+   fr.forEach(id=>{const k=dayKey(),x=(S.fh&&S.fh.day===k&&S.fh[id])||{};h+=fbCard(id,`<button type="button" class="btn o" data-fv="${esc(id)}">Ghé thăm${x.g?'':' 🎁'}</button><button type="button" class="btn w sm3" data-fb-del="${esc(id)}" aria-label="Hủy kết bạn">✖</button>`)})}
+  else if(tab==='in'){if(!inc.length&&!out.length)h+=`<div class="tile" style="text-align:center">Chưa có lời mời nào.</div>`;
+   inc.forEach(id=>{h+=fbCard(id,`<button type="button" class="btn g" data-fb-ok="${esc(id)}">Đồng ý</button><button type="button" class="btn w" data-fb-no="${esc(id)}">Từ chối</button>`)});
+   if(out.length){h+=`<div class="small" style="margin-top:6px"><b>Đã gửi, đang chờ đồng ý:</b></div>`;out.forEach(id=>{h+=fbP(id)?fbCard(id,`<button type="button" class="btn w" data-fb-del="${esc(id)}">Hủy lời mời</button>`):''})}}
+  else{h+=`<div class="tile fbfind"><input id="fbCodeIn" maxlength="6" placeholder="MÃ BẠN" aria-label="Mã kết bạn"><button type="button" class="btn o" data-fb-code ${FB.ro?'disabled':''}>Gửi lời mời</button></div>`;
+   const sug=ids.filter(i=>!fbMy().includes(i)&&!fbIsFr(i)).sort((a,b)=>(+fbP(b).ts||0)-(+fbP(a).ts||0)).slice(0,20);
+   h+=`<div class="small" style="margin-top:4px"><b>Người chơi khác trên Đảo Mây</b></div>`;if(!sug.length)h+=`<div class="tile" style="text-align:center">Chưa có người chơi nào khác. Hãy chia sẻ link game cho bạn bè!</div>`;
+   sug.forEach(id=>{h+=fbCard(id,`<button type="button" class="btn o" data-fb-add="${esc(id)}" ${FB.ro?'disabled':''}>Kết bạn</button>`)})}
+  $('shBody').innerHTML=h+'</div>'};openSheet('Bạn Bè','',fbF);fbF()}
+function fbAdd(id){if(!id||id===FB.id||FB.ro)return;const m=fbMy();if(!m.includes(id)){if(m.length>=60){toast('Danh sách bạn bè đã đầy (60).');return}m.push(id)}if(S.fbNo)delete S.fbNo[id];save();fbSync(true)}
+// thăm đảo bạn bè
+let FV=null;
+const fvDay=()=>{const k=dayKey();if(!S.fh||S.fh.day!==k)S.fh={day:k};return S.fh};
+const fvX=id=>{const D=fvDay();return D[id]||(D[id]={h:0,w:[],b:[],lk:[],g:0})};
+async function fvPush(){if(!FB.on||FB.ro)return;const D=fvDay(),to={};for(const[id,x]of Object.entries(D)){if(id==='day'||!x||typeof x!=='object')continue;to[id]={w:x.w,b:x.b,lk:x.lk.length}}
+ const j=JSON.stringify(to);if(j===FV?.pj)return;if(FV)FV.pj=j;try{await FB.db.doc('help/'+FB.id).set({day:D.day,to})}catch(e){}}
+let fvT=null;const fvPushSoon=()=>{clearTimeout(fvT);fvT=setTimeout(fvPush,1500)};
+function fvVisit(id){const v=fbP(id);if(!v||!fbIsFr(id)){toast('Chỉ ghé thăm được khi hai bạn đã kết bạn.');return}closeSheet();if(NBV){NBV.ov.remove();NBV=null}
+ const I=ISL[v.isl]||ISL.dao,w=I.walk||[640,330,235,95],bg=I.bg||'img/bg-dao.webp',av=Array.isArray(v.av)&&SPK[v.av[0]]?`img/t/${v.av[0]}-${Math.min(4,Math.max(1,+v.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
+ const ov=document.createElement('div');ov.id='nbv';ov.className='fv';
+ ov.innerHTML=`<div class="nbbg" style="background-image:url(${bg})"></div><div class="nbw"></div><div class="nbtop"><img src="${av}" alt=""><div><b class="ol"></b><div class="small ol">Cấp ${+v.lv||1} · ${I.e} ${I.n} · 🤝 Bạn bè</div></div><div class="nbh ol"></div><button type="button" class="btn w" data-fv-home>🏠 Về đảo mình</button></div><div class="nbtip ol">Chạm 💧 để tưới · 🐛 để bắt sâu · rồng để thả tim · 🎁 nhận quà — bạn của bạn sẽ thấy bạn đã giúp!</div>`;
+ ov.querySelector('.nbtop b').textContent='Đảo của '+(v.nick||'bạn');$('stage').appendChild(ov);const W=ov.querySelector('.nbw');
+ const P=(Array.isArray(v.p)?v.p:[]).slice(0,12),np=Math.max(1,P.length),gap=Math.min(110,(w[2]*2+140)/np),x0=w[0]-gap*(np-1)/2,py=w[1]+w[3]+20;
+ P.forEach((p,j)=>{const b=document.createElement('button');b.type='button';b.className='nbp';b.dataset.fvP=j;b.style.cssText=`left:${x0+j*gap-48}px;top:${py-120+(j%2)*14}px;z-index:${py+(j%2)*14}`;W.appendChild(b)});
+ const DR=(Array.isArray(v.dr)?v.dr:[]).filter(d=>Array.isArray(d)&&SPK[d[0]]).slice(0,8);
+ const A=DR.map(([k,lv],j)=>{const st=stageOf(Math.max(1,Math.min(50,+lv||1))),a=Math.random()*6.28,r=Math.sqrt(Math.random())*.8,e=document.createElement('button');e.type='button';e.className='nbd';e.dataset.fvD=j;e.setAttribute('aria-label','Thả tim cho rồng');
+  const H=Math.round(SIZE[st]*.9);e.innerHTML=`<span class="fw"><img src="img/t/${k}-${st}.webp" alt="" style="height:${H}px;max-width:${H*1.4}px"></span>`;W.appendChild(e);
+  return{k,st,e,img:e.querySelector('img'),x:w[0]+Math.cos(a)*w[2]*r,y:w[1]-20+Math.sin(a)*w[3]*r,tx:0,ty:0,wait:Math.random()*2000,dir:1}});
+ const gb=document.createElement('button');gb.type='button';gb.className='nbg';gb.dataset.fvGift=1;gb.setAttribute('aria-label','Hộp quà');gb.innerHTML=`<img src="img/it/q-chest.webp" alt="">`;gb.style.cssText=`left:${w[0]+w[2]-40}px;top:${w[1]-w[3]-40}px;z-index:${w[1]}`;W.appendChild(gb);
+ FV={id,ov,P,last:performance.now()};fvDraw();
+ const loop=t=>{if(!FV||FV.ov!==ov)return;const dt=Math.min(50,t-FV.last);FV.last=t;
+  for(const d of A){if(d.wait>0)d.wait-=dt;else{if(!d.tx){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.85;d.tx=w[0]+Math.cos(a)*w[2]*r;d.ty=w[1]-20+Math.sin(a)*w[3]*r}
+    const dx=d.tx-d.x,dy=d.ty-d.y,L=Math.hypot(dx,dy),vv=.045*dt;if(L<vv){d.x=d.tx;d.y=d.ty;d.tx=0;d.wait=1200+Math.random()*2600}else{d.x+=dx/L*vv;d.y+=dy/L*vv;if(Math.abs(dx)>2)d.dir=dx>0?1:-1}}
+   d.img.style.scale=faceTo(d.k,d.st,d.dir)+' 1';d.e.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-100%)`;d.e.style.zIndex=Math.round(d.y)}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const fvSt=(j)=>{const p=FV.P[j],x=fvX(FV.id);if(!Array.isArray(p)||!CROPS[p[0]])return null;return{c:p[0],s:Math.min(3,Math.max(1,+p[1]||1)),dry:!(+p[2])&&!x.w.includes(j),bug:!!(+p[3])&&!x.b.includes(j)}};
+function fvDraw(){if(!FV)return;const x=fvX(FV.id),ov=FV.ov;ov.querySelector('.nbh').textContent=`💪 Giúp ${x.h}/${NBMAX}`;
+ ov.querySelectorAll('.nbp').forEach(b=>{const j=+b.dataset.fvP,p=fvSt(j);
+  b.innerHTML=`<img class="p" src="img/pot-dat.webp" alt="">${p?`<img class="c${p.s}" src="${cropImg(p.c,p.s)}" alt="">${p.bug?'<span class="nbb">🐛</span>':p.dry&&p.s<3?'<span class="nbb">💧</span>':''}${p.dry&&p.s<3?'<i class="dry"></i>':''}`:''}`;
+  b.setAttribute('aria-label',p?CROPS[p.c].n+(p.bug?' — có sâu':p.dry&&p.s<3?' — cần tưới':''):'Chậu trống')});
+ ov.querySelectorAll('.nbd').forEach(b=>b.classList.toggle('lk',x.lk.includes(+b.dataset.fvD)));
+ const g=ov.querySelector('.nbg');g.classList.toggle('open',!!x.g);g.querySelector('img').src=x.g?'img/it/q-chest-open.webp':'img/it/q-chest.webp'}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+ if(D.open==='fb'){e.stopImmediatePropagation();fbSheet()}
+ else if(D.fbTab){e.stopImmediatePropagation();FB.tab=D.fbTab;fbF&&fbF()}
+ else if('fbNick' in D){e.stopImmediatePropagation();const v=($('fbNick').value||'').replace(/\s+/g,' ').trim().slice(0,18);if(!v){toast('Tên không được để trống.');return}S.nick=v;save();fbSync();toast('Đã đổi tên đảo chủ: '+v);fbF()}
+ else if('fbCode' in D){e.stopImmediatePropagation();const c=($('fbCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){toast('Mã kết bạn gồm 6 ký tự.');return}
+  if(c===fbCode(FB.id)){toast('Đây là mã của chính bạn đó!');return}const id=Object.keys(FB.P).find(i=>FB.P[i]&&FB.P[i].code===c);if(!id){toast('Không tìm thấy người chơi có mã '+c+'.');return}
+  fbAdd(id);toast(fbIsFr(id)?'Hai bạn đã là bạn bè!':'Đã gửi lời mời kết bạn tới '+(fbP(id).nick||'người chơi')+'!');fbF()}
+ else if(D.fbAdd){e.stopImmediatePropagation();fbAdd(D.fbAdd);floatAt(t,'Đã gửi lời mời!');fbF()}
+ else if(D.fbOk){e.stopImmediatePropagation();fbAdd(D.fbOk);toast('🤝 Đã kết bạn với '+(fbP(D.fbOk)?.nick||'người chơi')+'!');FB.tab='fr';fbF();fbBadge()}
+ else if(D.fbNo){e.stopImmediatePropagation();S.fbNo=S.fbNo||{};S.fbNo[D.fbNo]=1;save();fbF();fbBadge()}
+ else if(D.fbDel){e.stopImmediatePropagation();S.fr=fbMy().filter(i=>i!==D.fbDel);S.fbNo=S.fbNo||{};S.fbNo[D.fbDel]=1;save();fbSync(true);toast('Đã bỏ kết bạn.');fbF()}
+ else if(D.fv){e.stopImmediatePropagation();fvVisit(D.fv)}
+ else if('fvHome' in D){e.stopImmediatePropagation();if(FV){FV.ov.remove();FV=null}renderAll()}
+ else if(D.fvP!==undefined&&FV){e.stopImmediatePropagation();const j=+D.fvP,p=fvSt(j),x=fvX(FV.id);if(!p){toast('Chậu này đang trống.');return}
+  if(!p.bug&&!(p.dry&&p.s<3)){toast('Cây này đang khỏe, không cần giúp.');return}
+  if(x.h>=NBMAX){toast('Hôm nay bạn đã giúp đảo này đủ '+NBMAX+' lần rồi. Mai ghé lại nhé!');return}x.h++;qAdd('help');
+  if(p.bug){x.b.push(j);S.coins+=7;gainP(3,t);floatAt(t,'Bắt sâu! +7 xu')}else{x.w.push(j);S.coins+=5;gainP(3,t);floatAt(t,'💧 +5 xu');t.classList.add('wet');setTimeout(()=>t.classList.remove('wet'),700)}
+  save();renderHud();fvDraw();fvPushSoon()}
+ else if(D.fvD!==undefined&&FV){e.stopImmediatePropagation();const j=+D.fvD,x=fvX(FV.id);if(x.lk.includes(j)){floatAt(t,'💖');return}x.lk.push(j);gainP(2,t);floatAt(t,'💖 Thả tim!');t.classList.add('hrt');setTimeout(()=>t.classList.remove('hrt'),800);save();renderHud();fvDraw();fvPushSoon()}
+ else if(D.fvGift&&FV){e.stopImmediatePropagation();const x=fvX(FV.id);if(x.g){toast('Hôm nay đã nhận quà ở đảo này rồi.');return}
+  const xu=50+S.plv*3,ck=Object.keys(CROPS).filter(k=>!CROPS[k].lv||CROPS[k].lv<=S.plv+1),c=ck[Math.floor(Math.random()*ck.length)],n=3;
+  x.g=1;S.coins+=xu;S.inv[c]=(S.inv[c]||0)+n;S.sao=(S.sao||0)+2;floatAt(t,'+'+xu+' xu');toast(`🎁 Quà từ đảo bạn bè: +${xu} xu · +${n} ${CROPS[c].n} · +2 sao`);save();renderHud();fvDraw()}
+},true);
+setInterval(fbBadge,4000);
 // ---------- nhiệm vụ hằng ngày + quà đăng nhập ----------
 const QPOOL={harv:['img/it/c-lua.webp','Thu hoạch nông sản',[6,10]],sow:['img/it/q-sprout.webp','Gieo hạt giống',[5,8]],water:['img/it/q-water.webp','Tưới cây',[4,7]],cook:['img/it/q-pan.webp','Nấu món ăn',[2,4]],
  feed:['img/ui/ic-an.webp','Cho rồng ăn',[3,5]],play:['img/it/q-ball.webp','Thả bóng cho rồng chơi',[1,3]],gold:['img/it/q-coinbag.webp','Thu xu từ rồng',[2,4]],ord:['img/it/q-balloon.webp','Giao đơn khinh khí cầu',[1,3]],win:['img/it/q-swords.webp','Thắng trận Đấu Rồng',[1,3]],help:['img/ui/ic-dao.webp','Giúp đỡ hàng xóm',[4,8]]};
