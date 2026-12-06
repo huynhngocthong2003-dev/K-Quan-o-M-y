@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me(id) { return signed() && request.auth.uid == id; }
+    function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function small() { return request.resource.data.__j.size() < 900000; }
+
+    // Mỗi người chỉ ghi được bản ghi của chính mình; ai đã vào game cũng đọc được.
+    match /pub/{id}    { allow read: if signed(); allow write: if me(id) && (request.method == 'delete' || small()); }
+    match /help/{id}   { allow read: if signed(); allow write: if me(id); }
+    match /acct/{id}   { allow read: if signed(); allow write: if me(id); }
+    match /market/{id} { allow read: if signed(); allow write: if me(id); }
+    match /buy/{id}    { allow read: if signed(); allow write: if me(id); }
+    match /guild/{id}  { allow read: if signed(); allow write: if me(id); }
+
+    // Chỉ admin: thư quà, cấu hình sự kiện, danh sách cấm.
+    match /mail/{id} { allow read: if signed(); allow write: if admin(); }
+    match /cfg/{id}  { allow read: if signed(); allow write: if admin(); }
+    match /ban/{id}  { allow read: if signed(); allow write: if admin(); }
+
+    // Danh sách admin: chỉ thêm bằng tay trong Firebase Console.
+    match /admins/{id} { allow read: if me(id); allow write: if false; }
+
+    // Bản lưu riêng của từng người chơi.
+    match /data/users/{uid}/{doc} { allow read, write: if me(uid); }
+  }
+}
