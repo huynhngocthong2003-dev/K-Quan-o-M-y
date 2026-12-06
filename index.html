@@ -427,7 +427,7 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 #quest{left:420px;top:12px;width:460px;min-height:52px;display:flex;align-items:center;gap:10px;padding:6px 16px;background:linear-gradient(180deg,#fff8dc,#f3dca4);border:4px solid #a8742c;border-radius:16px;box-shadow:0 4px 0 #6b4400;font-weight:800;font-size:15px}
 #quest b{font-size:28px}
 #stage.vuon #quest{top:auto;bottom:24px;left:626px;width:318px}
-.bgimg{z-index:0}#daoSpots,#plots{position:relative;z-index:1}#actors{z-index:2}
+.bgimg{z-index:0}#plots{position:relative;z-index:1}#daoSpots{position:relative;z-index:auto}#actors{z-index:auto}/* rong va noi cung mot lop: sap theo chieu sau */
 .rd{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6cc6ff,var(--blue2) 75%);border:6px solid var(--gold);box-shadow:inset 0 0 0 3px #7a4d00,0 5px 0 #7a4d00,0 0 0 2px #7a4d00;display:grid;place-items:center;font-size:40px;line-height:1}
 .rd .lb,.sq .lb{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
 .rd:active,.sq:active{transform:translateY(3px)}
@@ -594,6 +594,24 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 #fireg .fgblow{font-size:22px;padding:12px 30px;touch-action:none;user-select:none;-webkit-user-select:none}
 #fireg .fgblow.on{transform:scale(.94);filter:brightness(1.15)}
 @media (prefers-reduced-motion:reduce){#fireg *{animation:none!important}}
+
+/* tham hiem */
+.expic{width:100%;aspect-ratio:3/2;border-radius:12px;position:relative;box-shadow:inset 0 0 0 3px #fff8}
+.expic.sm{width:96px;flex:none}
+.exlock{position:absolute;inset:0;display:grid;place-items:center;background:#0006;color:#fff;font-weight:900;border-radius:12px}
+.exzones{grid-template-columns:repeat(3,1fr);margin-top:8px}
+.exz:not([disabled]):hover{transform:translateY(-2px)}
+.exhead{display:flex;gap:14px;align-items:center}.exhead .expic{width:200px;flex:none}
+.exds{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.exds .tile.on{outline:4px solid #2a9a74;background:#e6fff2}
+.exgo{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;position:sticky;bottom:0;background:#fff8e8;padding:8px;border-radius:14px}
+.exch{flex:1}.exch div{height:14px;border-radius:7px;background:#0002;overflow:hidden}.exch i{display:block;height:100%;border-radius:7px}
+.exlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.exrun{display:flex;gap:12px;align-items:center}.exrun.done{background:#efffe6;border-color:#3fbf4a}
+.exds2{display:flex;gap:4px;margin:2px 0}.exds2 img{height:40px;max-width:60px;object-fit:contain}.exds2.big img{height:90px;max-width:120px}
+.exres{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.exres .expic{width:300px}
+.exrw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.exrw span{background:#fff;border:2px solid #c99a4a;border-radius:12px;padding:4px 10px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+#expBtn .cnt{position:absolute;right:-2px;top:-2px;width:30px;height:30px;border-radius:50%;background:#e2463f;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;border:3px solid #fff}
 </style>
 </head>
 <body>
@@ -620,6 +638,7 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
  <button type="button" class="hud rd" data-open="event" style="right:18px;top:238px;background:radial-gradient(circle at 40% 35%,#ffb3e0,#c2368a 75%)" aria-label="Sự kiện"><span><img class="ic" src="img/ui/ic-le-hoi.webp" alt=""></span><span class="lb ol">Sự Kiện</span></button>
  <button type="button" class="hud rd" id="giftBtn" style="right:18px;top:126px" aria-label="Quà"><span><img class="ic" src="img/ui/ic-qua.webp" alt=""></span><span class="lb ol">Quà</span></button>
  <button type="button" class="hud rd" data-open="book" style="right:18px;top:14px" aria-label="Sưu tập rồng"><span><img class="ic" src="img/ui/ic-sach.webp" alt=""></span><span class="lb ol">Sưu Tập</span></button>
+ <button type="button" class="hud rd" id="expBtn" data-open="exp" style="right:18px;top:462px;background:radial-gradient(circle at 40% 35%,#b8f0d0,#2a9a74 75%)" aria-label="Thám hiểm"><span>🧭</span><span class="lb ol">Thám Hiểm</span></button>
  <button type="button" class="hud rd" data-open="arena" style="right:18px;top:350px;background:radial-gradient(circle at 40% 35%,#ff9a7a,#c23a2a 75%)" aria-label="Đấu trường"><span>⚔️</span><span class="lb ol">Đấu Rồng</span></button>
  <button type="button" class="hud rd" id="fbBtn" data-open="fb" style="right:130px;top:14px;background:radial-gradient(circle at 40% 35%,#ffc2e0,#d0457f 75%)" aria-label="Bạn bè"><span><img class="ic" src="img/ui/ic-rong.webp" alt=""></span><span class="lb ol">Bạn Bè</span></button>
  <button type="button" class="hud rd" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
@@ -1110,7 +1129,7 @@ function avoidObs(a){const o=inObs(a.x,a.y);if(!o)return;const T=a.state==='gofo
  const sp=Math.max(30,Math.hypot(a.vx||0,a.vy||0));a.vx=(a.vx||0)+tx*sp*.6;a.vy=(a.vy||0)+ty*sp*.6}
 function rndPt(){for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),p=[WALK.cx+Math.cos(a)*WALK.rx*r,WALK.cy+Math.sin(a)*WALK.ry*r];if(!inObs(p[0],p[1],1.3))return p}return outObs(WALK.cx,WALK.cy)}
 function syncActors(){const box=$('actors'),ids=new Set();
- S.dragons.forEach(d=>{if(d.egg||isl(d)!==cur())return;ids.add(d.id);let a=ACT.get(d.id);const st=stageOf(d.lv),src=img(d,st),H=SIZE[st];
+ S.dragons.forEach(d=>{if(d.egg||d.away||isl(d)!==cur())return;ids.add(d.id);let a=ACT.get(d.id);const st=stageOf(d.lv),src=img(d,st),H=SIZE[st];
   if(!a){const el=document.createElement('button');el.type='button';el.className='drg'+(RARE[d.k]?' rare '+d.k:'');el.dataset.drag=d.id;el.innerHTML=`<div class="sh"></div><div class="ring"></div><div class="body"><div class="anim"><div class="lv"><img alt=""><img class="up" alt=""><img class="mz" alt=""></div></div><div class="aura"></div></div><div class="bowl"></div><div class="tub"><i></i></div><div class="fx"></div><span class="nm ol"></span><div class="ssw"><img alt=""></div>`;box.appendChild(el);
    const p=spawnAt[d.id]||rndPt();delete spawnAt[d.id];a={id:d.id,el,x:p[0],y:p[1],tx:p[0],ty:p[1],dir:Math.random()<.5?1:-1,alt:0,state:'',until:0,next:null};ACT.set(d.id,a);a.stg=st;setState(a,spawnAt.happy?'happy':'idle',rnd(600,2000))}
   const im=a.el.querySelector('img');const zz=a.state==='sleep'&&SLEEPZ.has(d.k+'-'+st)?`img/t/${d.k}-${st}-z.webp`:src;if(im.getAttribute('src')!==zz){im.src=zz}a.face=FACE[d.k+'-'+st]||1;if(a.stg!==st)a.el.classList.replace('s'+a.stg,'s'+st);a.k=d.k;a.stg=st;a.H=H;a.els=SPK[d.k].el;a.el.style.setProperty('--ec',ELC[a.els[0]]||'#ffd76a');
@@ -1215,7 +1234,7 @@ function eventSheet(){const f=()=>{let h=`<div class="tile" style="text-align:ce
  for(const[k,P]of Object.entries(POTS)){if(k==='dat')continue;const cost=P.xu?P.xu+' xu':P.sao+' ⭐',ok=P.xu?S.coins>=P.xu:(S.sao||0)>=P.sao;
   h+=`<div class="tile c"><img src="img/pot-${k}.webp" alt="" style="width:110px;height:96px;object-fit:contain"><b>${P.n}</b><span class="small">${P.fx}</span><span class="small">Đang có: ${pinv()[k]||0}</span><button type="button" class="btn ${P.xu?'o':'g'}" data-getpot="${k}" ${ok?'':'disabled'}>${P.xu?'Mua':'Đổi'} ${cost}</button></div>`}
  $('shBody').innerHTML=h+`</div>`};openSheet('Sự Kiện','',f);f()}
-function feedSheet(){const f=()=>{const ds=S.dragons.filter(d=>!d.egg);let h=`<div class="small" style="text-align:center">Chọn rồng để cho ăn. Món khoái khẩu ❤️ được gấp đôi kinh nghiệm.</div><div class="coll">`;
+function feedSheet(){const f=()=>{const ds=S.dragons.filter(d=>!d.egg&&!d.away);let h=`<div class="small" style="text-align:center">Chọn rồng để cho ăn. Món khoái khẩu ❤️ được gấp đôi kinh nghiệm.</div><div class="coll">`;
  if(!ds.length)h+=`<div class="small">Chưa có rồng nào nở.</div>`;
  ds.forEach(d=>{h+=`<button type="button" data-drag="${d.id}" style="position:relative;height:120px;border-radius:14px;border:3px solid #c99a4a;background:#fff;overflow:hidden"><img src="${img(d,stageOf(d.lv))}" alt="" style="width:100%;height:100%;object-fit:contain"><span style="position:absolute;bottom:0;left:0;right:0;font-size:11px;font-weight:900;background:#fffc">${esc(SPK[d.k].n)} · ${d.lv}</span></button>`});
  $('shBody').innerHTML=h+`</div>`};openSheet('Cho rồng ăn','',f);f()}
@@ -1282,11 +1301,11 @@ const ABG=['img/bg-dao.webp','img/bg-nui-lua.webp','img/bg-bang-gia.webp','img/b
 const ARENA=Array.from({length:16},(_,i)=>{const n=i+1,sp=SPE.map(s=>s[0]),boss=n%4===0;return{n,boss,lv:2+n*3+(boss?2:0),size:boss?1:n<3?1:n<7?2:3,seed:boss?[sp[(n*13+5)%sp.length]]:[sp[(n*5)%sp.length],sp[(n*7+3)%sp.length],sp[(n*11+1)%sp.length]],bg:ABG[Math.min(4,Math.floor(i/4)+ (i%4===3?0:0))]}});
 const RIVN=['Bé Mây','Gió Lộng','Kẹo Bông','Mít Ướt','Sấm Nhí','Hạt Tiêu','Bông Gòn','Tí Nị','Lửa Nhỏ','Sương Mai','Cầu Vồng','Nấm Lùn'];
 let BT=null;
-function myTeam(){const ad=S.dragons.filter(d=>!d.egg&&stageOf(d.lv)>=2);return (S.team||[]).map(id=>ad.find(d=>d.id===id)).filter(Boolean)}
+function myTeam(){const ad=S.dragons.filter(d=>!d.egg&&!d.away&&stageOf(d.lv)>=2);return (S.team||[]).map(id=>ad.find(d=>d.id===id)).filter(Boolean)}
 function rivals(){const T=myTeam();if(!T.length)return[];const avg=T.reduce((t,d)=>t+d.lv,0)/T.length;if(!S.riv||S.riv.t<now()-3600e3||S.riv.L.length<3){const sp=SPE.filter(s=>!RARE[s[0]]).map(s=>s[0]);S.riv={t:now(),L:[0,1,2].map(i=>{const lv=Math.max(11,Math.round(avg+(i-1)*4+rnd(-2,2)));return{n:RIVN[Math.floor(Math.random()*RIVN.length)],cup:Math.max(0,(S.cup||0)+(i-1)*25+Math.round(rnd(-10,10))),team:Array.from({length:T.length},()=>[sp[Math.floor(Math.random()*sp.length)],lv])}})};save()}return S.riv.L}
 function arenaSheet(){const f=()=>{let h='';
  if(BT){h=battleHtml()}
- else{const best=S.arena||0,ad=S.dragons.filter(d=>!d.egg&&stageOf(d.lv)>=2),sel=S.team=(S.team||[]).filter(id=>ad.some(d=>d.id===id)),tab=S.atab||'boss';
+ else{const best=S.arena||0,ad=S.dragons.filter(d=>!d.egg&&!d.away&&stageOf(d.lv)>=2),sel=S.team=(S.team||[]).filter(id=>ad.some(d=>d.id===id)),tab=S.atab||'boss';
   h+=`<div style="display:flex;gap:8px;justify-content:center;margin-bottom:6px"><button type="button" class="btn ${tab==='boss'?'o':'w'}" data-atab="boss">👑 Đánh Boss</button><button type="button" class="btn ${tab==='pve'?'o':'w'}" data-atab="pve">🗺️ Vượt Ải</button><button type="button" class="btn ${tab==='pvp'?'o':'w'}" data-atab="pvp">🏆 Đấu Hạng (${S.cup||0} cúp)</button></div>`;
   if(tab==='boss'){$('shBody').innerHTML=h+bossTab();return}
   h+=`<div class="small" style="text-align:center"><b>Đội của bạn</b> (tối đa 3 rồng Thiếu Niên trở lên). Khắc hệ: Lửa › Thảo Mộc › Điện › Băng › Lửa, thêm 50% sát thương. Ánh Sáng mạnh với mọi hệ.</div><div class="coll">`;
@@ -1357,10 +1376,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 const BOSSES=[{n:'Nhật Thực Hắc Ám',k:'nhat-thuc',lv:10,hp:3000,atk:55},{n:'Sấm Vương',k:'sam-may',lv:20,hp:14000,atk:90},{n:'Hỏa Long Ống Khói',k:'ong-khoi',lv:30,hp:27000,atk:130},{n:'Băng Đế Khúc Bạch',k:'che-khuc-bach',lv:40,hp:47000,atk:175},{n:'Rùa Thần Cổ Đại',k:'mai-rua',lv:50,hp:75000,atk:230},{n:'Sương Mù Vĩnh Hằng',k:'suong-mu',lv:60,hp:120000,atk:300}];
 let BB=null;
 const EC={'Lửa':['#ff7a1a','#ffe27a','#ff3010'],'Băng':['#8fe0ff','#ffffff','#3aa8ff'],'Điện':['#ffe94a','#ffffff','#a98cff'],'Thảo Mộc':['#7fe35a','#e2ffae','#2a9a44'],'Ánh Sáng':['#ffe08a','#ffffff','#ffb820']};
-function bossTab(){const best=S.boss||0,ds=S.dragons.filter(d=>!d.egg);let h=`<div class="small" style="text-align:center">Thả <b>tất cả ${ds.length} rồng</b> bay từ Trại Rồng sang Hang Boss. Boss cũng tiến về phía bạn — hai bên gặp nhau giữa Đảo Đấu Trường là giao chiến! Khi rồng sáng lên, <b>chạm vào rồng</b> để tung tuyệt chiêu.</div><div class="tiles" style="margin-top:6px">`;
+function bossTab(){const best=S.boss||0,ds=S.dragons.filter(d=>!d.egg&&!d.away);let h=`<div class="small" style="text-align:center">Thả <b>tất cả ${ds.length} rồng</b> bay từ Trại Rồng sang Hang Boss. Boss cũng tiến về phía bạn — hai bên gặp nhau giữa Đảo Đấu Trường là giao chiến! Khi rồng sáng lên, <b>chạm vào rồng</b> để tung tuyệt chiêu.</div><div class="tiles" style="margin-top:6px">`;
  BOSSES.forEach((B,i)=>{const lock=i>best;h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${lock?'opacity:.5':''};background:linear-gradient(#fff3d6,#ffd9a0)"><b>👑 ${B.n}${i<best?' ✅':''}</b><img src="img/t/${B.k}-4.webp" alt="" style="height:70px"><span class="small">${ELE_FX[SPK[B.k].el[0]]} Hệ ${SPK[B.k].el[0]} · ❤ ${B.hp.toLocaleString('vi-VN')}</span><button type="button" class="btn o" data-boss="${i}" ${lock||!ds.length?'disabled':''}>${lock?'🔒 Hạ boss trước':'Thả rồng đánh!'}</button></div>`});
  return h+`</div>`}
-function bossStart(i){const B=BOSSES[i],ds=S.dragons.filter(d=>!d.egg);closeSheet();
+function bossStart(i){const B=BOSSES[i],ds=S.dragons.filter(d=>!d.egg&&!d.away);closeSheet();
  const ov=document.createElement('div');ov.id='arena';
  ov.innerHTML=`<div class="world"><div class="abg"></div><div class="zone zl"><b class="ol">🏕️ Trại Rồng</b></div><div class="zone zr"><b class="ol">💀 Hang Boss</b></div><div class="aunits"></div><canvas class="afx" width="1280" height="720"></canvas></div><div class="aflash"></div>
  <div class="atop"><div class="bname ol">👑 ${B.n} <small>${ELE_FX[SPK[B.k].el[0]]} ${SPK[B.k].el[0]}</small></div><div class="bhp"><i></i><b></b><span class="ol"></span></div><div class="btime ol">90</div><button type="button" class="btn w" data-boss-quit>🏃 Rút lui</button></div><div class="amsg ol"></div>`;
@@ -1782,7 +1801,7 @@ setTimeout(()=>{const D=dailyInit();qBadge();if(!D.lg&&S.tut&&!$('sheet').classL
 let REL=null;
 const sellPrice=d=>Math.round((RARE[d.k]?RARE[d.k].v:SPK[d.k].price||150)*.4+d.lv*6*stageOf(d.lv));
 const freeSao=d=>2+stageOf(d.lv)*2+(SPK[d.k].price?0:3);
-function relBlock(d){const n=S.dragons.filter(x=>!x.egg).length;if(n<=1)return'Đây là con rồng duy nhất của bạn, không thể bán hay thả.';if(S.breed&&(S.breed.a===d.id||S.breed.b===d.id))return'Rồng đang ở Tổ Lai Tạo, chờ lai xong đã nhé.';return''}
+function relBlock(d){if(d.away)return'Rồng đang đi thám hiểm, chờ bé về đã nhé.';const n=S.dragons.filter(x=>!x.egg).length;if(n<=1)return'Đây là con rồng duy nhất của bạn, không thể bán hay thả.';if(S.breed&&(S.breed.a===d.id||S.breed.b===d.id))return'Rồng đang ở Tổ Lai Tạo, chờ lai xong đã nhé.';return''}
 function relHtml(d){const why=relBlock(d),g=gAmt(d),gx=g>0?` (+${g} xu đang tích)`:'';
  if(REL&&REL.id===d.id&&!why){const sell=REL.k==='sell';return`<div class="relc"><b>${sell?`Bán ${esc(SPK[d.k].n)} cấp ${d.lv} lấy ${sellPrice(d)} xu${gx}?`:`Thả ${esc(SPK[d.k].n)} bay về trời, nhận ${freeSao(d)} sao${gx}?`}</b><div class="small">Rồng sẽ rời đảo mãi mãi, không lấy lại được.</div><div class="row" style="justify-content:center"><button type="button" class="btn ${sell?'o':'g'}" data-rel-ok="${d.id}">${sell?'Bán':'Thả rồng'}</button><button type="button" class="btn w" data-rel-no>Giữ lại</button></div></div>`}
  return`<div class="row relr"><button type="button" class="btn w sm2" data-rel="sell:${d.id}" ${why?'disabled':''}><img class="mi2" src="img/ui/ic-xu.webp" alt=""> Bán ${sellPrice(d)} xu</button><button type="button" class="btn w sm2" data-rel="free:${d.id}" ${why?'disabled':''}>🕊️ Thả về trời +${freeSao(d)} <img class="mi2" src="img/ui/ic-sao.webp" alt=""></button></div>${why?`<div class="small" style="text-align:center">${why}</div>`:''}`}
@@ -1811,7 +1830,7 @@ function breedResult(a,b){const ea=SPK[a.k].el,eb=SPK[b.k].el,els=[...new Set([.
 function breedSheet(){const f=()=>{const B=S.breed;let h='';
  if(B){const r=left(B)===0,A=S.dragons.find(d=>d.id===B.a),C=S.dragons.find(d=>d.id===B.b);
   h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;gap:18px;align-items:center;font-size:34px">${A?`<img src="${img(A,stageOf(A.lv))}" alt="" style="height:90px">`:''}💞${C?`<img src="${img(C,stageOf(C.lv))}" alt="" style="height:90px">`:''}</div><b>${r?'Đã có trứng mới!':'Đang lai tạo…'}</b>${r?`<button type="button" class="btn g" data-breedtake>Nhận trứng</button>`:`<span class="small" data-left2>Còn ${fmt(left(B))}</span>`}</div>`}
- else{const sel=breedPick(),ad=S.dragons.filter(d=>!d.egg&&stageOf(d.lv)>=3);
+ else{const sel=breedPick(),ad=S.dragons.filter(d=>!d.egg&&!d.away&&stageOf(d.lv)>=3);
   h+=`<div class="small" style="text-align:center">Chọn 2 rồng từ <b>Trưởng Thành</b> trở lên để lai tạo (${BREED_COST} xu, ${fmt(durMs(BREED_DUR))}). Rồng con mang hệ của bố hoặc mẹ. Lai hai hệ khác nhau có <b>30%</b> ra <b>🧬 Rồng Lai 2 hệ</b> (ví dụ Lửa + Băng → Băng Hỏa). <b style="color:#c98a00">✦ May mắn có thể nở Rồng Vàng / Rồng Bạc</b> — lai bằng chính Rồng Vàng, Bạc thì cơ hội cao hơn nhiều!</div>`;
   if(ad.length<2)h+=`<div class="tile" style="text-align:center">Cần ít nhất 2 rồng Trưởng Thành (cấp 21 trở lên). Hiện có ${ad.length}.</div>`;
   else{h+=`<div class="coll">`;ad.forEach(d=>{const on=sel.includes(d.id);h+=`<button type="button" class="tile c" data-bsel="${d.id}" style="${on?'outline:4px solid #ff6fae':''}"><div class="em"><img src="${img(d,stageOf(d.lv))}" alt="" style="height:60px"></div><b>${on?'✔ ':''}${esc(SPK[d.k].n)} · ${d.lv}</b></button>`});
@@ -1952,6 +1971,54 @@ function fireGame(r,done){
   if(started&&t>=DUR){end(inz/DUR);return}raf=requestAnimationFrame(tick)};
  raf=requestAnimationFrame(tick);setTimeout(()=>blow.focus(),50);
 }
+
+// ---------- Thám hiểm ----------
+const EXPD=[
+ {n:'Rừng Nấm Phát Sáng',el:'Thảo Mộc',m:20,lv:1,req:14,xu:[50,90],c:['lua','dau','nam'],kn:40,egg:0,sao:0,d:'Lá phát sáng, nấm biết hát. Hợp cho rồng mới tập đi xa.'},
+ {n:'Núi Lửa Ngủ Say',el:'Lửa',m:45,lv:4,req:32,xu:[110,170],c:['ot','huong'],kn:80,egg:.08,sao:2,d:'Hơi nóng phả ra từ miệng núi. Rồng hệ Lửa thấy như ở nhà.'},
+ {n:'Hồ Băng Pha Lê',el:'Băng',m:60,lv:6,req:52,xu:[150,230],c:['bacha','nam'],kn:120,egg:.1,sao:3,d:'Mặt hồ đóng băng trong vắt, dưới đáy lấp lánh ngọc.'},
+ {n:'Đỉnh Sấm Sét',el:'Điện',m:90,lv:8,req:78,xu:[210,310],c:['dien'],kn:170,egg:.12,sao:4,d:'Mây đen vần vũ, tia chớp đánh xuống liên hồi.'},
+ {n:'Đền Mây Ánh Sáng',el:'Ánh Sáng',m:120,lv:10,req:105,xu:[290,410],c:['keobong','truongsinh'],kn:230,egg:.15,sao:6,d:'Ngôi đền cổ nổi trên mây, chỉ hiện ra lúc bình minh.'},
+ {n:'Hang Kho Báu Rồng',el:null,m:240,lv:12,req:140,xu:[600,900],c:['truongsinh','dien','keobong'],kn:400,egg:.3,sao:12,d:'Kho báu của rồng cổ đại. Nguy hiểm, nhưng vàng chất thành núi.'}];
+const expSlots=()=>1+(S.plv>=8)+(S.plv>=15);
+const expPow=(z,ids)=>ids.map(dragonById).filter(Boolean).reduce((a,d)=>a+d.lv*(z.el&&SPK[d.k].el.includes(z.el)?1.3:1)*(RARE[d.k]?RARE[d.k].s:1),0);
+const expChance=(z,ids)=>ids.length?Math.min(1,Math.max(.3,expPow(z,ids)/z.req)):0;
+const expBg=i=>`background:url(img/w/ex.webp) ${(i%3)*50}% ${Math.floor(i/3)*100}%/300% 200% no-repeat`;
+function expBadge(){const b=$('expBtn');if(!b)return;const n=(S.exped||[]).filter(x=>left(x)===0).length;let c=b.querySelector('.cnt');if(n){if(!c){c=document.createElement('i');c.className='cnt';b.appendChild(c)}c.textContent='!'}else if(c)c.remove()}
+function expSheet(){const f=()=>{S.exped=S.exped||[];const E=S.exped,sel=S.expSel;let h='';
+ if(sel){const z=EXPD[sel.z],pick=sel.ids,ds=S.dragons.filter(d=>!d.egg&&!d.away).sort((a,b)=>(z.el&&SPK[b.k].el.includes(z.el))-(z.el&&SPK[a.k].el.includes(z.el))||b.lv-a.lv),ch=expChance(z,pick);
+  h+=`<div class="exhead"><div class="expic" style="${expBg(sel.z)}"></div><div><b style="font-size:22px">${z.n}</b><div class="small">${z.d}</div><div class="small">⏱ ${fmt(z.m*60000)} · ${z.el?'Hợp hệ <b>'+z.el+'</b> (×1,3 sức mạnh)':'Mọi hệ'} · Cần sức mạnh ${z.req}</div></div></div>`;
+  h+=`<div class="small" style="text-align:center;margin:6px 0">Chọn tối đa <b>3 rồng</b> (${pick.length}/3). Sức mạnh = tổng cấp rồng.</div><div class="tiles exds">`;
+  ds.forEach(d=>{const on=pick.includes(d.id),m=z.el&&SPK[d.k].el.includes(z.el);h+=`<button type="button" class="tile c ${on?'on':''}" data-expick="${d.id}"><img src="${img(d,stageOf(d.lv))}" alt="" style="height:70px;max-width:110px;object-fit:contain"><b>${esc(RN(d.k))}</b><span class="small">Cấp ${d.lv} · ${SPK[d.k].el.join('/')}${m?' <b style="color:#2a9a44">✓ hợp</b>':''}</span></button>`});
+  if(!ds.length)h+=`<div class="tile">Tất cả rồng đang bận thám hiểm.</div>`;
+  h+=`</div><div class="exgo"><div class="exch"><div><i style="width:${ch*100}%;background:${ch>=1?'#3fbf4a':ch>=.7?'#ffb83a':'#ff6a4a'}"></i></div><b>Tỉ lệ thành công: ${Math.round(ch*100)}%</b></div><button type="button" class="btn w" data-exback>‹ Quay lại</button><button type="button" class="btn o" data-exgo ${pick.length?'':'disabled'}>🚀 Xuất phát</button></div>`;
+  $('shBody').innerHTML=h;return}
+ h+=`<div class="small" style="text-align:center">Gửi rồng đi khám phá vùng đất xa. Rồng vắng nhà trong lúc đi, về sẽ mang theo xu, nông sản, sao và có khi cả trứng! Ô thám hiểm: <b>${E.length}/${expSlots()}</b>${expSlots()<3?` (thêm ô ở cấp ${S.plv<8?8:15})`:''}</div>`;
+ if(E.length){h+=`<div class="exlist">`;E.forEach((x,i)=>{const z=EXPD[x.z],l=left(x),ds=x.ids.map(dragonById).filter(Boolean);h+=`<div class="tile exrun ${l?'':'done'}"><div class="expic sm" style="${expBg(x.z)}"></div><div style="flex:1"><b>${z.n}</b><div class="exds2">${ds.map(d=>`<img src="${img(d,stageOf(d.lv))}" alt="${esc(RN(d.k))}">`).join('')}</div>${l?`<div class="qbar"><span style="width:${prog(x)*100}%"></span><em>còn ${fmt(l)}</em></div>`:'<b style="color:#2a9a44">Đã trở về!</b>'}</div>${l?'':`<button type="button" class="btn o" data-exclaim="${i}">🎁 Nhận</button>`}</div>`});h+=`</div>`}
+ h+=`<div class="tiles exzones">`;EXPD.forEach((z,i)=>{const lock=z.lv>S.plv,full=E.length>=expSlots();h+=`<button type="button" class="tile c exz" data-exz="${i}" ${lock||full?'disabled':''} style="${lock?'opacity:.5':''}"><div class="expic" style="${expBg(i)}">${lock?'<span class="exlock">🔒 Cấp '+z.lv+'</span>':''}</div><b>${z.n}</b><span class="small">⏱ ${fmt(z.m*60000)} · ${z.el?z.el:'Mọi hệ'} · 💪 ${z.req}</span><span class="small">${XU} ${z.xu[0]}–${z.xu[1]}${z.sao?' · '+SAO+' '+z.sao:''}${z.egg?' · 🥚 '+Math.round(z.egg*100)+'%':''}</span></button>`});
+ h+=`</div>`;$('shBody').innerHTML=h};S.expSel=null;openSheet('🧭 Thám Hiểm','',f);f()}
+function expClaim(i,t){const x=S.exped[i];if(!x||left(x)>0)return;const z=EXPD[x.z],ok=x.ok,R=[];S.exped.splice(i,1);
+ const xu=Math.round((z.xu[0]+Math.random()*(z.xu[1]-z.xu[0]))*(ok?1:.35));S.coins+=xu;R.push(`${XU} +${xu}`);
+ const nc=ok?2+Math.floor(Math.random()*3):Math.floor(Math.random()*2);const got={};for(let k=0;k<nc;k++){const c=z.c[Math.floor(Math.random()*z.c.length)];got[c]=(got[c]||0)+1}
+ for(const[c,n]of Object.entries(got)){S.inv[c]=(S.inv[c]||0)+n;R.push(`${GI('img/it/c-'+c+'.webp','mi2')} ${CROPS[c].n} ×${n}`)}
+ if(ok&&z.sao){S.sao=(S.sao||0)+z.sao;R.push(`${SAO} +${z.sao}`)}
+ let egg=false;if(ok&&Math.random()<z.egg){giveEgg();egg=true;R.push('🥚 Một quả trứng bí ẩn!')}
+ let evo=null;const ds=x.ids.map(dragonById).filter(Boolean);ds.forEach(d=>{delete d.away;const r=addExp(d,Math.round(z.kn*(ok?1:.5)));if(r.evo&&!evo)evo=[d,r.evo]});
+ gainP(ok?12:5);
+ const html=`<div class="exres"><div class="expic" style="${expBg(x.z)}"></div><b style="font-size:24px">${ok?'🎉 Thám hiểm thành công!':'😵 Chuyến đi gian nan…'}</b><div class="small">${ok?'Các bé rồng trở về với túi đầy chiến lợi phẩm.':'Gặp bão giữa đường, các bé chỉ nhặt được ít đồ. Rồng mạnh hơn sẽ dễ thành công hơn.'}</div><div class="exds2 big">${ds.map(d=>`<img src="${img(d,stageOf(d.lv))}" alt="">`).join('')}</div><div class="small">Mỗi rồng +${Math.round(z.kn*(ok?1:.5))} KN</div><div class="exrw">${R.map(r=>`<span>${r}</span>`).join('')}</div><button type="button" class="btn o" data-exdone>Tuyệt!</button></div>`;
+ S.exDone=evo;change();openSheet('Rồng đã trở về!',html,null)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+ if(D.open==='exp'){e.stopImmediatePropagation();expSheet();return}
+ if(D.exz!==undefined){S.expSel={z:+D.exz,ids:[]};sheetFn();return}
+ if('exback' in D){S.expSel=null;sheetFn();return}
+ if(D.expick){const id=+D.expick,P=S.expSel.ids,j=P.indexOf(id);if(j>=0)P.splice(j,1);else if(P.length<3)P.push(id);sheetFn();return}
+ if('exgo' in D){const sel=S.expSel;if(!sel||!sel.ids.length||(S.exped||[]).length>=expSlots())return;const z=EXPD[sel.z],ch=expChance(z,sel.ids);
+  S.exped=S.exped||[];S.exped.push({z:sel.z,ids:sel.ids.slice(),t0:now(),dur:z.m*60,ok:Math.random()<ch});sel.ids.forEach(id=>{const d=dragonById(id);if(d){d.away=1;if(S.helper===id)S.helper=null}});
+  S.team=(S.team||[]).filter(id=>!sel.ids.includes(id));S.expSel=null;toast('🧭 Các bé rồng đã lên đường tới '+z.n+'!');change();sheetFn();return}
+ if(D.exclaim!==undefined){expClaim(+D.exclaim,t);return}
+ if('exdone' in D){const ev=S.exDone;S.exDone=null;closeSheet();if(ev)setTimeout(()=>evolve(ev[0],ev[1][0],ev[1][1]),300);return}
+},true);
+setInterval(expBadge,2000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
