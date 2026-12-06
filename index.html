@@ -540,6 +540,13 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 .gpot.pt-thien{animation:potFloat 3.4s ease-in-out infinite}@keyframes potFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
 .gpot.pt-trang img.p,.gpot.pt-may img.p{animation:potFloat 4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gpot *,.gpot{animation:none!important}}
+
+/* hang rong: tan lua bay + anh duoc lap loe */
+.bt::before,#arena .abg::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 22% 30% at 13% 30%,#ffb54a55,#0000 70%),radial-gradient(ellipse 18% 26% at 82% 24%,#ffb54a4d,#0000 70%),radial-gradient(ellipse 30% 22% at 50% 52%,#ff6a2a40,#0000 70%);mix-blend-mode:screen;animation:lairFlick 2.6s ease-in-out infinite}
+.bt::after,#arena .abg::after{content:"";position:absolute;inset:-10% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 80%,#ffcf6a,#0000),radial-gradient(2.5px 2.5px at 45% 90%,#ff9a3a,#0000),radial-gradient(2px 2px at 62% 70%,#ffd27a,#0000),radial-gradient(3px 3px at 78% 95%,#ff8a2a,#0000),radial-gradient(2px 2px at 33% 60%,#ffe08a,#0000),radial-gradient(2px 2px at 88% 66%,#ffb04a,#0000),radial-gradient(2.5px 2.5px at 8% 92%,#ffa040,#0000);background-size:100% 100%;animation:lairEmb 7s linear infinite;opacity:.9}
+@keyframes lairFlick{0%,100%{opacity:.75}30%{opacity:1}55%{opacity:.6}80%{opacity:.95}}
+@keyframes lairEmb{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.7}100%{transform:translateY(-55%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bt::before,.bt::after,#arena .abg::before,#arena .abg::after{animation:none}}
 </style>
 </head>
 <body>
@@ -571,8 +578,6 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
  <button type="button" class="hud rd" id="nbBtn" data-open="nb" style="right:130px;top:126px;background:radial-gradient(circle at 40% 35%,#ffe28a,#e08a1e 75%)" aria-label="Hàng xóm"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Hàng Xóm</span></button>
  <button type="button" class="hud rd" id="qBtn" data-open="quest" style="right:130px;top:238px;background:radial-gradient(circle at 40% 35%,#c9ffb0,#3fa24a 75%)" aria-label="Nhiệm vụ hằng ngày"><span><img class="ic" src="img/it/q-scroll.webp" alt=""></span><span class="lb ol">Nhiệm Vụ</span></button>
  <button type="button" class="hud rd" id="ordBtn" data-open="ord" style="right:130px;top:350px;background:radial-gradient(circle at 40% 35%,#9fe6ff,#2f8fd0 75%)" aria-label="Đơn hàng"><span><img class="ic" src="img/it/q-balloon.webp" alt=""></span><span class="lb ol">Đơn Hàng</span></button>
- <button type="button" class="hud sq arrow" data-next="1" style="right:24px;top:460px" aria-label="Cảnh sau">▶</button>
- <button type="button" class="hud sq arrow" data-next="-1" style="right:24px;top:526px" aria-label="Cảnh trước">◀</button>
 
  <nav class="hud" style="left:16px;bottom:20px;display:flex;gap:14px" aria-label="Khu vực">
   <button type="button" class="sq" data-scene="dao" aria-label="Đảo Rồng" style="position:relative"><span><img class="ic" src="img/ui/ic-dao.webp" alt=""></span><span class="lb ol">Đảo Rồng</span></button>
@@ -1243,7 +1248,7 @@ function arenaSheet(){const f=()=>{let h='';
   else{const R=rivals();if(!R.length)h+=`<div class="tile">Chọn đội trước đã.</div>`;R.forEach((r,i)=>{h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><b>👤 ${r.n}</b><span class="small">🏆 ${r.cup} cúp</span><div style="display:flex;gap:2px">${r.team.map(([k,lv])=>`<img src="img/t/${k}-${stageOf(lv)}.webp" alt="" style="height:38px">`).join('')}</div><span class="small">Cấp ~${r.team[0][1]} · lực chiến ${power(r.team.map(([k,lv])=>unit(k,lv)))}</span><button type="button" class="btn o" data-pvp="${i}" ${sel.length?'':'disabled'}>Thách đấu</button></div>`});
    h+=`</div><div class="small" style="text-align:center;margin-top:6px">Lực chiến đội bạn: <b>${power(myTeam().map(d=>unit(d.k,d.lv)))}</b>. Thắng +20 cúp và xu, thua −10 cúp. Đối thủ đổi mỗi giờ.</div><div>`}
   h+=`</div>`}
- $('shBody').innerHTML=h};openSheet('Đấu Trường Rồng','',f);f()}
+ $('shBody').innerHTML=h};openSheet('Hang Rồng · Đấu Rồng','',f);f()}
 function battleHtml(){const u=(x,i)=>`<button type="button" class="bu ${x.mine?'L':'R'} ${x.hp<=0?'dead':''} ${BT.turn===i&&x.mine&&!BT.end?'act':''} ${!x.mine&&BT.tgt===i&&!BT.end?'tgt':''} ${x.boss?'boss':''}" data-bu="${x.mine?'m':'e'}${i}" ${x.mine||x.hp<=0?'tabindex="-1"':''} aria-label="${esc(SPK[x.k].n)} ${x.mine?'của bạn':'địch'}, máu ${x.hp}/${x.max}"><span class="fw"><img src="img/t/${x.k}-${x.st}.webp" alt="" style="scale:${faceTo(x.k,x.st,x.mine?1:-1)} 1"></span><div class="hp"><i style="width:${Math.max(0,x.hp/x.max*100)}%"></i></div><span class="nm2">${ELE_FX[x.el]} ${esc(SPK[x.k].n)}${x.burn?' 🔥':''}${x.frz?' 🧊':''}</span><span class="nm2" style="opacity:.85">${Math.max(0,x.hp)}/${x.max}</span></button>`;
  const me=BT.me[BT.turn];let h=`<div class="bt" style="background-image:linear-gradient(#0000,#0003),url(${BT.bg})"><div class="blog">${BT.msg}</div><div class="side L">${BT.me.map(u).join('')}</div><div class="side R">${BT.en.map(u).join('')}</div><div class="vs">VS</div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap">`;
  if(BT.end)h+=`<b style="font-size:20px">${BT.end==='win'?'🏆 Chiến thắng! '+BT.rw:'💤 Thua rồi'+(BT.rw?' '+BT.rw:'')+'. Nuôi rồng mạnh hơn rồi thử lại nhé.'}</b><button type="button" class="btn g" data-bt-out>Về đấu trường</button>`;
