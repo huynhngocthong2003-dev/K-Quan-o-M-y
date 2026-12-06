@@ -746,6 +746,15 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 .rkr .rknm{flex:1;display:flex;flex-direction:column;line-height:1.15}.rkr .rkv{font-size:18px;color:#7a3d00}
 .rkr.t1{background:linear-gradient(90deg,#fff1b0,#fff)}.rkr.t2{background:linear-gradient(90deg,#eef1f6,#fff)}.rkr.t3{background:linear-gradient(90deg,#ffe0c8,#fff)}
 .rkr.me{border-color:#ff6f4a;background:#fff4ee}
+
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px 0 8px;padding-top:6px}
+.pd{display:flex;flex-direction:column;align-items:center;width:170px;text-align:center}
+.pd img{height:64px;width:80px;object-fit:contain;filter:drop-shadow(0 4px 3px #0003)}.pd.p1 img{height:86px;width:100px}
+.pd .pdn{font-size:15px;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd .pdv{font-weight:900;color:#7a3d00;margin-bottom:4px}
+.pdb{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 0 #0004;border:3px solid #0002;box-shadow:inset 0 6px 0 #fff5}
+.pdb i{font-style:normal;font-size:26px}.pdb b{font-size:28px;line-height:1}
+.pd.p1 .pdb{height:120px;background:linear-gradient(#ffd84a,#e0a000)}.pd.p2 .pdb{height:88px;background:linear-gradient(#e4e9f2,#9aa6b8)}.pd.p3 .pdb{height:66px;background:linear-gradient(#f3b98a,#b86a2e)}
+.pd.me .pdn{color:#e2463f}
 </style>
 </head>
 <body>
@@ -2349,12 +2358,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fduel]');i
 // ---------- Bảng xếp hạng ----------
 function stInc(t,n=1){const T=S.stt||(S.stt={});T[t]=(T[t]||0)+n}
 {const _q=qAdd;qAdd=function(t,n=1){stInc(t,n);return _q(t,n)}}
-const RANKS=[
- ['plv','🏅','Cấp đảo chủ','cấp'],['cup','🏆','Cúp Đấu Hạng','cúp'],['pow','💪','Lực chiến đội','lực'],['top','🐉','Rồng mạnh nhất','cấp'],
- ['col','📖','Sưu tập loài rồng','loài'],['drg','🥚','Số rồng','rồng'],['are','🗺️','Ải cao nhất','ải'],['bos','👑','Boss đã hạ','boss'],
- ['bls','✨','Tổng sao chúc phúc','sao'],['isl','🏝️','Đảo đã mở','đảo'],['xu','💰','Tài sản xu','xu'],['sao','⭐','Kho sao','sao'],
- ['harv','🌾','Thu hoạch','lần'],['sow','🌱','Gieo hạt','lần'],['cook','🍳','Nấu ăn','món'],['feed','🍖','Cho rồng ăn','lần'],
- ['gold','🪙','Thu xu từ rồng','lần'],['ord','🎈','Giao đơn hàng','đơn'],['win','⚔️','Trận thắng','trận'],['help','🤝','Giúp hàng xóm','lần'],['exp','🧭','Chuyến thám hiểm','chuyến']];
+const RANKS=[['plv','🏅','Cấp đảo chủ','cấp'],['pow','💪','Lực chiến','lực'],['cup','🏆','Cúp Đấu Hạng','cúp'],['col','📖','Sưu tập rồng','loài'],['bos','👑','Hạ Boss','boss'],['xu','💰','Giàu nhất','xu']];
 function rkMine(){const ds=S.dragons.filter(d=>!d.egg),T=S.stt||{},o={plv:S.plv||1,cup:S.cup||0,pow:power(myTeam().map(d=>unit(d.k,d.lv,true,d.id,false,myRole(d.id)))),top:ds.reduce((m,d)=>Math.max(m,d.lv),0),
  col:new Set(ds.map(d=>d.k)).size,drg:ds.length,are:S.arena||0,bos:S.boss||0,bls:ds.reduce((t,d)=>t+(d.bl||0),0),isl:1+Object.keys(S.isl||{}).filter(k=>k!=='dao'&&S.isl[k]).length,xu:Math.floor(S.coins||0),sao:Math.floor(S.sao||0)};
  ['harv','sow','cook','feed','gold','ord','win','help','exp'].forEach(k=>o[k]=T[k]||0);return o}
@@ -2368,10 +2372,12 @@ function rankSheet(){const f=()=>{const C=RANKS.find(r=>r[0]===RK.c)||RANKS[0],L
  <div class="rkh"><div class="tabs"><button type="button" class="btn ${RK.sc==='all'?'o':'w'}" data-rksc="all">🌍 Toàn Đảo Mây</button><button type="button" class="btn ${RK.sc==='fr'?'o':'w'}" data-rksc="fr">👥 Bạn bè</button></div>
  <div class="rkme">Hạng của bạn: <b>#${mi+1}</b> / ${L.length} · ${C[1]} <b>${L[mi].v.toLocaleString('vi-VN')}</b> ${C[3]}</div></div>`;
  if(!FB.on)h+=`<div class="small fbwarn">Đang ngoại tuyến nên chỉ thấy thành tích của bạn. Khi có mạng, bảng sẽ hiện mọi người chơi trên Đảo Mây.</div>`;
- h+='<div class="rkl">';L.slice(0,50).forEach((x,i)=>{const av=Array.isArray(x.av)&&SPK[x.av[0]]?`img/t/${x.av[0]}-${Math.min(4,Math.max(1,+x.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
-  h+=`<div class="rkr ${x.me?'me':''} ${i<3?'t'+(i+1):''}"><b class="rkn">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</b><img src="${av}" alt=""><span class="rknm"><b></b><span class="small">Cấp ${x.lv}${x.me?' · Bạn':x.fr?' · 🤝 Bạn bè':''}</span></span><b class="rkv">${x.v.toLocaleString('vi-VN')} <span class="small">${C[3]}</span></b></div>`});
+ const avOf=x=>Array.isArray(x.av)&&SPK[x.av[0]]?`img/t/${x.av[0]}-${Math.min(4,Math.max(1,+x.av[1]||1))}.webp`:'img/ui/ic-trung.webp',NM=[];
+ h+='<div class="podium">';[1,0,2].forEach(i=>{const x=L[i];h+=`<div class="pd p${i+1} ${x&&x.me?'me':''}">${x?`<img src="${avOf(x)}" alt=""><b class="pdn" data-nm="${NM.push(x.n)-1}"></b><span class="pdv">${x.v.toLocaleString('vi-VN')} <small>${C[3]}</small></span>`:'<span class="pdv" style="opacity:.5">Còn trống</span>'}<div class="pdb"><i>${['🥇','🥈','🥉'][i]}</i><b>${i+1}</b></div></div>`});h+='</div><div class="rkl">';
+ L.slice(3,50).forEach((x,j)=>{const i=j+3;h+=`<div class="rkr ${x.me?'me':''}"><b class="rkn">#${i+1}</b><img src="${avOf(x)}" alt=""><span class="rknm"><b data-nm="${NM.push(x.n)-1}"></b><span class="small">Cấp ${x.lv}${x.me?' · Bạn':x.fr?' · 🤝 Bạn bè':''}</span></span><b class="rkv">${x.v.toLocaleString('vi-VN')} <span class="small">${C[3]}</span></b></div>`});
+ if(L.length<=3)h+=`<div class="small" style="text-align:center;padding:8px">Chưa có ai từ hạng 4 trở xuống.</div>`;
  if(mi>=50)h+=`<div class="rkr me"><b class="rkn">#${mi+1}</b><span class="rknm"><b>Bạn</b></span><b class="rkv">${L[mi].v.toLocaleString('vi-VN')}</b></div>`;
- $('shBody').innerHTML=h+'</div>';$('shBody').querySelectorAll('.rkr .rknm b').forEach((b,i)=>{const x=L[i];if(x&&!b.textContent)b.textContent=x.n})};
+ $('shBody').innerHTML=h+'</div>';$('shBody').querySelectorAll('[data-nm]').forEach(b=>b.textContent=NM[+b.dataset.nm])};
  openSheet('Bảng Xếp Hạng','',f);f()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open="rank"],[data-rkc],[data-rksc]');if(!t)return;e.stopImmediatePropagation();const D=t.dataset;
  if(D.rkc){RK.c=D.rkc;sheetFn()}else if(D.rksc){RK.sc=D.rksc;sheetFn()}else{if(typeof fbSync==='function')fbSync(true);rankSheet()}},true);
