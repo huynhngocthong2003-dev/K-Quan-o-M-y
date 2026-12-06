@@ -992,6 +992,10 @@ body.zoomed #scDao{cursor:grab}
 .ptcell small{font-size:12px;color:#456}
 .ptcell.on{border-color:#ff9a1c;background:#fff3dc;box-shadow:0 0 0 3px #ffd27a}
 .ptcell:disabled{opacity:.45}
+/* tiết kiệm pin: bớt bộ lọc nặng, đứng yên lâu thì dừng cảnh trang trí */
+body.pfsave .drg .ssw img{filter:brightness(0)}
+body.pfsave .drg.rare .anim .lv>img:first-child,body.pfsave .anim .lv>img:first-child,body.pfsave .drg.rare.hl .lf,body.pfsave .drg.rare.hw .wf{filter:drop-shadow(0 0 5px var(--rc))}
+body.pfidle .swayL *,body.pfidle #scDao svg *,body.pfidle #wx *,body.pfidle .badge,body.pfidle #scVuon .gpot *,body.pfidle #vfSky *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -1536,7 +1540,7 @@ function stuckChk(a,n){if(n-(a.skT||0)<1200)return;if(a.skX!==undefined&&Math.hy
 function avoidObs(a){const o=inObs(a.x,a.y);if(!o)return;const T=a.state==='gofood'?a.food:a.state==='play'?a.toy:null;if(T&&inObs(T.x,T.y,1.6))return;const rx=o[2]+OM[0],ry=o[3]+OM[1];let dx=(a.x-o[0])/rx,dy=(a.y-o[1])/ry,d=Math.hypot(dx,dy);if(d<1e-3){dx=0;dy=1;d=1}dx/=d;dy/=d;a.x=o[0]+dx*rx;a.y=o[1]+dy*ry;
  let gx=dx/rx,gy=dy/ry;const gl=Math.hypot(gx,gy);gx/=gl;gy/=gl;const vn=(a.vx||0)*gx+(a.vy||0)*gy;if(vn<0){a.vx-=vn*gx;a.vy-=vn*gy}
  let tx=-gy,ty=gx;const qx=(a.state==='gofood'&&a.food?a.food.x:a.state==='play'&&a.toy?a.toy.x:a.tx)-a.x,qy=(a.state==='gofood'&&a.food?a.food.y:a.state==='play'&&a.toy?a.toy.y:a.ty)-a.y;if(tx*qx+ty*qy<0){tx=-tx;ty=-ty}
- const sp=Math.max(30,Math.hypot(a.vx||0,a.vy||0));a.vx=(a.vx||0)+tx*sp*.6;a.vy=(a.vy||0)+ty*sp*.6}
+ const sp=Math.min(70,Math.max(30,Math.hypot(a.vx||0,a.vy||0)));a.vx=(a.vx||0)*.5+tx*sp*.5;a.vy=(a.vy||0)*.5+ty*sp*.5}
 function rndPt(){for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),p=[WALK.cx+Math.cos(a)*WALK.rx*r,WALK.cy+Math.sin(a)*WALK.ry*r];if(!inObs(p[0],p[1],1.3))return p}return outObs(WALK.cx,WALK.cy)}
 function syncActors(){const box=$('actors'),ids=new Set();
  S.dragons.forEach(d=>{if(d.egg||d.away||isl(d)!==cur())return;ids.add(d.id);let a=ACT.get(d.id);const st=stageOf(d.lv),src=img(d,st),H=SIZE[st];
@@ -1587,7 +1591,7 @@ const LAND={dao:[625,330,505,225],lua:[655,335,480,200],bang:[645,300,505,210],s
 function onLand(x,y,k){const L=LAND[cur()]||LAND.dao;return ((x-L[0])/(L[2]*k))**2+((y-L[1])/(L[3]*k))**2<=1}
 function startSwim(a){const p=clampWalk(a.x,a.y),dx=p[0]-WALK.cx,dy=p[1]-WALK.cy;a.tx=WALK.cx+dx*.85;a.ty=WALK.cy+dy*.85;a.next=null;setState(a,'swim',1e9);for(let i=0;i<3;i++)fx(a,'💦',rnd(-40,40))}
 function steer(a,tx,ty,max,dt,arrive=40,acc=3.2){a.vx=a.vx||0;a.vy=a.vy||0;const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<.5){a.vx*=.8;a.vy*=.8;return 0}
- const want=max*Math.min(1,d/arrive),k=Math.min(1,dt*acc);a.vx+=(dx/d*want-a.vx)*k;a.vy+=(dy/d*want-a.vy)*k;a.x+=a.vx*dt;a.y+=a.vy*dt;if(Math.abs(a.vx)>18&&Math.abs(a.vx)>Math.abs(a.vy)*.4){const nd=a.vx>0?1:-1;if(nd!==a.dir&&performance.now()-(a.dirT||0)>450){a.dir=nd;a.dirT=performance.now()}}return d}
+ const want=max*Math.min(1,d/arrive),k=Math.min(1,dt*acc);a.vx+=(dx/d*want-a.vx)*k;a.vy+=(dy/d*want-a.vy)*k;{const v=Math.hypot(a.vx,a.vy),cap=max*1.25+15;if(v>cap){a.vx*=cap/v;a.vy*=cap/v}}a.x+=a.vx*dt;a.y+=a.vy*dt;if(Math.abs(a.vx)>18&&Math.abs(a.vx)>Math.abs(a.vy)*.4){const nd=a.vx>0?1:-1;if(nd!==a.dir&&performance.now()-(a.dirT||0)>450){a.dir=nd;a.dirT=performance.now()}}return d}
 function startPlay(a){qAdd('play');const el=document.createElement('div');el.className='toy';el.innerHTML='<b></b>';$('actors').appendChild(el);
  const ang=Math.random()*6.28,p=clampWalk(a.x+Math.cos(ang)*90,a.y+Math.sin(ang)*40);a.toy={el,x:p[0],y:p[1],n:3+Math.floor(Math.random()*3)};
  el.style.transform=`translate(${f1(p[0])}px,${f1(p[1])}px)`;el.style.zIndex=Math.round(p[1]);a.tx=p[0]-a.dir*0;a.ty=p[1];fx(a,'⚽',0);return setState(a,'play',30000)}
@@ -3450,8 +3454,10 @@ if(SND.ac)musicTick();
 // Chế độ pin: 'auto' (điện thoại thì tiết kiệm), 'save' (luôn tiết kiệm), 'smooth' (mượt nhất)
 const PF={mode:()=>(S.pf||'auto'),save(){const m=PF.mode();return m==='save'||(m==='auto'&&(matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4))},
  cover:()=>$('sheet').classList.contains('on')||!!$('acct')||!!document.querySelector('.intro'),
- iv(){return PF.cover()?125:PF.save()?33:0}};
-function pfApply(){const b=document.body;b.classList.toggle('pfsave',PF.save());b.classList.toggle('pfcover',PF.cover())}
+ idle:()=>performance.now()-(PF.lastIn||0)>30000,
+ iv(){return PF.cover()?125:PF.save()?(PF.idle()?66:33):0}};
+['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{PF.lastIn=performance.now();if(document.body.classList.contains('pfidle'))pfApply()},{capture:true,passive:true}));PF.lastIn=performance.now();setInterval(()=>pfApply(),5000);
+function pfApply(){const b=document.body;b.classList.toggle('pfsave',PF.save());b.classList.toggle('pfcover',PF.cover());b.classList.toggle('pfidle',PF.save()&&PF.idle())}
 new MutationObserver(pfApply).observe($('sheet'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>pfApply()).observe($('stage'),{childList:true});pfApply();
 // vòng vẽ đảo: 30 hình/giây khi tiết kiệm, 8 hình/giây khi bảng che đảo
@@ -3596,6 +3602,15 @@ TIPS.push(['vfloor','#vfNav','🌈 Vườn Trên Cao','Bấm ⬆️ để leo c�
  ['potsh','[data-potsh]','🪴 Đổi Chậu','Bấm "Đổi chậu" để thay chậu xịn hơn: chậu nhanh lớn, chậu thêm nông sản… Mua chậu ngay trong bảng này.',()=>scene==='vuon'&&S.plv>=3]);
 BOOK.push(['🌈 Vườn nhiều tầng','Trong Vườn Mây, bấm ⬆️ / ⬇️ cạnh cây đậu thần để lên xuống. Mua đủ 16 chậu ở Tầng 1–2 rồi mở tiếp bằng xu: Vườn Cầu Vồng (Tầng 3–4, chậu Mây Trắng, nhanh thêm 10%), Vườn Pha Lê (Tầng 5–6, chậu Mây Vàng, nhanh thêm 20%), Vườn Hoàng Kim (Tầng 7–8, chậu Thiên Thần, nhanh thêm 30%). Mỗi tầng có 8 chậu và cần đạt cấp nhất định.'],
  ['🪴 Đổi chậu','Trong Vườn Mây bấm nút "🪴 Đổi chậu" (hoặc chạm chậu trống → "Đổi chậu này"). Chọn chậu rồi chọn loại muốn đặt; chậu cũ cất vào kho. Mua chậu ngay trong bảng đó bằng xu hoặc ⭐.']);
+
+// ---------- Sửa: rồng chỉ nhảy lên chỗ cao khi đã đứng sát gốc ----------
+{const f=perchJump;perchJump=function(a,P){const g=outObs(P.g[0],P.g[1]),d=Math.hypot(a.x-g[0],a.y-g[1]);
+ if(d>45){// còn xa: đi bộ tới gốc trước (thử lại tối đa 2 lần), không thì thôi
+  a.pTry=(a.pTry||0)+1;if(a.pTry<=2){a.goPerch=P;a.tx=g[0];a.ty=g[1];return setState(a,'walk',20000)}a.pTry=0;return setState(a,'idle',rnd(800,1500))}
+ a.pTry=0;const r=f(a,P);// nhảy với tốc độ hợp lý theo quãng đường
+ const dx=Math.abs(a.jx1-a.jx0);a.jd=Math.max(a.jd,dx*5+500);return r}}
+setInterval(()=>{for(const a of ACT.values()){if(!isFinite(a.x)||!isFinite(a.y)||Math.abs(a.x-WALK.cx)>WALK.rx*2.2||Math.abs(a.y-WALK.cy)>WALK.ry*3){const p=rndPt();a.x=p[0];a.y=p[1];a.vx=a.vy=0;a.alt=0;a.perch=null;if(!/held|drop/.test(a.state))setState(a,'idle',800)}}},2000);
+{const f=particle;particle=function(a){if(PF.cover()||(PF.save()&&Math.random()<(PF.idle()?.85:.6)))return;return f(a)}}
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
