@@ -547,6 +547,53 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 @keyframes lairFlick{0%,100%{opacity:.75}30%{opacity:1}55%{opacity:.6}80%{opacity:.95}}
 @keyframes lairEmb{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.7}100%{transform:translateY(-55%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bt::before,.bt::after,#arena .abg::before,#arena .abg::after{animation:none}}
+
+/* mini-game canh lua */
+#fireg{position:absolute;inset:0;z-index:95;background:#0009;display:grid;place-items:center;touch-action:none}
+#fireg .fgbox{width:600px;background:linear-gradient(#fff8e8,#f6e2bb);border:6px solid var(--gold);border-radius:26px;padding:16px 26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 16px 40px #0008}
+#fireg .fgt{font-size:26px;font-weight:900;color:#fff;background:linear-gradient(#ff9a4a,#e2461a);padding:4px 22px;border-radius:16px;margin-top:-36px}
+#fireg .fgtime{width:100%;height:12px;border-radius:6px;background:#0002;overflow:hidden}#fireg .fgtime i{display:block;height:100%;background:linear-gradient(90deg,#ffb84a,#ff6a2a);border-radius:6px}
+#fireg .fgmain{display:flex;align-items:center;gap:40px}
+#fireg .fgpot{--h:.3;position:relative;width:250px;height:250px}
+#fireg .fgpot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+#fireg .fgglow{position:absolute;left:50%;bottom:6%;width:240px;height:150px;margin-left:-120px;border-radius:50%;background:radial-gradient(#ff9a2a,#ff5a1a55 45%,#0000 70%);opacity:calc(var(--h)*1.1);transform:scale(calc(.5 + var(--h)*.8));z-index:1}
+#fireg .fgfl{position:absolute;left:50%;bottom:9%;width:70px;height:60px;margin-left:-35px;z-index:3;transform-origin:50% 100%;transform:scale(calc(.25 + var(--h)*1.25));filter:drop-shadow(0 0 6px #ffb02a)}
+#fireg .fgfl b{position:absolute;bottom:0;width:26px;height:44px;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff6b0,#ffd23a 35%,#ff7a1a 65%,#e2301a00 80%);animation:fgf .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+#fireg .fgfl b:nth-child(1){left:22px;height:56px;animation-duration:.42s}#fireg .fgfl b:nth-child(2){left:4px;height:38px;animation-delay:-.2s}#fireg .fgfl b:nth-child(3){left:40px;height:40px;animation-delay:-.1s}
+#fireg .fgfl b:nth-child(4){left:14px;height:30px;width:18px;animation-duration:.33s}#fireg .fgfl b:nth-child(5){left:38px;height:26px;width:18px;animation-duration:.37s;animation-delay:-.3s}
+#fireg .fgfl b:nth-child(6){left:-8px;height:24px;width:18px;animation-delay:-.15s}#fireg .fgfl b:nth-child(7){left:58px;height:24px;width:18px;animation-delay:-.25s}
+@keyframes fgf{0%{transform:scaleY(.82) skewX(-6deg)}100%{transform:scaleY(1.12) skewX(6deg)}}
+#fireg .fgbub{position:absolute;left:24%;right:24%;top:12%;height:30px;z-index:4;opacity:0;transition:opacity .3s}
+#fireg .fgpot.ok .fgbub,#fireg .fgpot.hot .fgbub{opacity:1}
+#fireg .fgbub i{position:absolute;bottom:0;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e6f2ff 50%,#a9c6e8);animation:fgb 1s ease-in infinite}
+#fireg .fgbub i:nth-child(1){left:5%}#fireg .fgbub i:nth-child(2){left:22%;animation-delay:-.4s}#fireg .fgbub i:nth-child(3){left:40%;animation-delay:-.7s;width:10px;height:10px}#fireg .fgbub i:nth-child(4){left:58%;animation-delay:-.2s}#fireg .fgbub i:nth-child(5){left:75%;animation-delay:-.55s;width:10px;height:10px}#fireg .fgbub i:nth-child(6){left:90%;animation-delay:-.85s}
+#fireg .fgpot.hot .fgbub i{animation-duration:.45s}
+@keyframes fgb{0%{transform:translateY(8px) scale(.4);opacity:0}30%{opacity:1}100%{transform:translateY(-26px) scale(1.1);opacity:0}}
+#fireg .fgsm{position:absolute;left:30%;right:30%;top:0;height:20px;z-index:5;opacity:0;transition:opacity .4s}
+#fireg .fgpot.hot .fgsm,#fireg .fgpot.cold .fgsm{opacity:1}
+#fireg .fgsm i{position:absolute;bottom:0;width:40px;height:40px;border-radius:50%;background:radial-gradient(#9a9aa6cc,#9a9aa600 70%);animation:fgs 1.6s ease-out infinite}
+#fireg .fgpot.hot .fgsm i{background:radial-gradient(#2a2228dd,#2a222800 70%)}
+#fireg .fgsm i:nth-child(1){left:0}#fireg .fgsm i:nth-child(2){left:30%;animation-delay:-.4s}#fireg .fgsm i:nth-child(3){left:60%;animation-delay:-.8s}#fireg .fgsm i:nth-child(4){left:20%;animation-delay:-1.2s}
+@keyframes fgs{0%{transform:translateY(0) scale(.5);opacity:.9}100%{transform:translateY(-70px) scale(1.6);opacity:0}}
+#fireg .fgdish{position:absolute;left:50%;top:-6%;font-size:40px;transform:translateX(-50%);z-index:6;opacity:0;transition:opacity .3s}
+#fireg .fgpot.win .fgdish{opacity:1;animation:fgw 1s ease-in-out infinite alternate}
+@keyframes fgw{to{transform:translate(-50%,-10px) scale(1.15)}}
+#fireg .fgg{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:15px}
+#fireg .fgg span:first-child{color:#ff5a3a}#fireg .fgg span:last-child{color:#7a8aa6}
+#fireg .fgbar{position:relative;width:46px;height:230px;border-radius:23px;background:linear-gradient(#ff3a1a,#ffb84a 35%,#ffe9a0 55%,#9ab8d8);border:4px solid #7a4d00;overflow:hidden}
+#fireg .fgz{position:absolute;left:0;right:0;background:#3fdc4a88;border-top:3px solid #1f9a2a;border-bottom:3px solid #1f9a2a}
+#fireg .fgbar.ok .fgz{background:#3fdc4acc;box-shadow:0 0 14px #3fdc4a}
+#fireg .fgn{position:absolute;left:-4px;right:-4px;height:8px;margin-bottom:-4px;background:#2a1a10;border-radius:4px;box-shadow:0 0 0 2px #fff}
+#fireg .fgq{position:relative;width:100%;height:16px;border-radius:8px;background:#0002;margin-top:10px}
+#fireg .fgq i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd23a,#ff9a2a)}
+#fireg .fgq b{position:absolute;top:-20px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+#fireg .fgq b::after{content:'';position:absolute;left:50%;top:18px;width:2px;height:18px;background:#7a4d0088}
+#fireg .fgtip{text-align:center;font-weight:700;font-size:16px;min-height:44px}
+#fireg .fgres{font-size:36px}
+#fireg .fgbtns{display:flex;gap:12px}
+#fireg .fgblow{font-size:22px;padding:12px 30px;touch-action:none;user-select:none;-webkit-user-select:none}
+#fireg .fgblow.on{transform:scale(.94);filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){#fireg *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1850,9 +1897,11 @@ document.addEventListener('click',e=>{
   if(left(p)>0){toast(RECS[p.r].n+' còn '+fmt(left(p))+'.');return}
   S.dish[p.r]=(S.dish[p.r]||0)+p.y;floatAt(t,'+'+p.y+' '+RECS[p.r].e);gainP(6);S.pots[+D.pot]={};change();return}
  if(D.cook){const r=RECS[D.cook],i=S.pots.findIndex(p=>!p.r);if(i<0)return;for(const[k,n]of Object.entries(r.need))if((S.inv[k]||0)<n)return;
+  fireGame(r,q=>{if(S.pots[i].r)return;for(const[k,n]of Object.entries(r.need))if((S.inv[k]||0)<n)return;
   for(const[k,n]of Object.entries(r.need))S.inv[k]-=n;let y=2,msg='';const hd=S.helper&&dragonById(S.helper);
   if(hd&&!hd.egg){const st=stageOf(hd.lv),nm=SPK[hd.k].n;if(Math.random()<GOOF[st]){const g=Math.random();if(g<.4){y=1;msg=`Khoảnh khắc ngố: ${nm} ăn vụng mất một phần!`}else if(g<.8){y=3;msg=`Khoảnh khắc ngố: ${nm} hắt xì vào nồi, ra 3 phần!`}else msg=`Khoảnh khắc ngố: ${nm} ngủ gật trên nắp nồi.`}}
-  qAdd('cook');S.pots[i]={r:D.cook,t0:now(),dur:cookTime(r)*sp()/1000,y};if(D.cook==='banhmay')S.tut=1;toast(msg||'Bắt đầu nấu '+r.n+'.');change();return}
+  const FQ=FIREQ[q];y=Math.max(1,y+FQ.y);
+  qAdd('cook');S.pots[i]={r:D.cook,t0:now(),dur:cookTime(r)*sp()/1000*FQ.t,y};if(D.cook==='banhmay')S.tut=1;toast(msg||FQ.m+' '+r.n+(FQ.y>0?' (+1 phần)':FQ.y<0?' (−1 phần)':'')+'.');change()});return}
  if(D.sell){const[kind,k]=D.sell.split(':'),src=kind==='inv'?CROPS:RECS;if(!(S[kind][k]>0))return;S[kind][k]--;S.coins+=src[k].sell;floatAt(t,'+'+src[k].sell+' xu');change();return}
  if(D.buy){const k=D.buy;let key=k,price;if(k==='?'){price=MYST;const ngo=SPE.filter(ngoOk).map(s=>s[0]),have=new Set(S.dragons.map(d=>d.k)),pool=ngo.filter(x=>!have.has(x)),arr=pool.length?pool:ngo;key=arr[Math.floor(Math.random()*arr.length)]}else price=SPK[k].price;
   if(S.coins<price)return;S.coins-=price;S.dragons.push({id:S.nid++,k:key,lv:1,exp:0,egg:{t0:now(),dur:SPK[key].inc},myst:k==='?'});toast('Trứng đã được đặt vào ổ trên Đảo Rồng.');change();return}
@@ -1866,6 +1915,43 @@ document.addEventListener('click',e=>{
   floatAt(t,'+'+x+' KN'+(res.ups?' · Cấp '+d.lv:''));if(k===s.fav)toast(`${s.n} mê ${r.n} lắm! ❤️`);change();
   if(res.evo)setTimeout(()=>evolve(d,res.evo[0],res.evo[1]),450);return}
 });
+
+// ---------- mini-game canh lửa khi nấu ----------
+const FIREQ=[{y:-1,t:1,m:'Lửa thất thường, hơi khét:'},{y:0,t:1,m:'Bắt đầu nấu'},{y:0,t:.75,m:'Lửa đều tay! Nấu nhanh hơn:'},{y:1,t:.5,m:'🔥 Canh lửa hoàn hảo! Nấu nhanh gấp đôi:'}];
+function fireGame(r,done){
+ const hd=S.helper&&dragonById(S.helper),help=hd&&!hd.egg?.025:0,diff=Math.min(1,Math.max(0,(r.time-10)/80)),W=.135-.05*diff+help,DUR=12;
+ const ov=document.createElement('div');ov.id='fireg';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Canh lửa nấu '+r.n);
+ ov.innerHTML=`<div class="fgbox"><div class="fgt ol">🔥 Canh lửa · ${r.e} ${r.n}</div>
+ <div class="fgtime"><i></i></div>
+ <div class="fgmain"><div class="fgpot"><div class="fgglow"></div><img src="img/ui/noi.webp" alt=""><div class="fgfl">${'<b></b>'.repeat(7)}</div><div class="fgbub">${'<i></i>'.repeat(6)}</div><div class="fgsm">${'<i></i>'.repeat(4)}</div><div class="fgdish">${r.e}</div></div>
+ <div class="fgg"><span class="ol">Cháy!</span><div class="fgbar"><div class="fgz"></div><div class="fgn"></div></div><span class="ol">Tắt lửa</span></div></div>
+ <div class="fgq"><i></i><b style="left:30%">⭐</b><b style="left:55%">⭐⭐</b><b style="left:80%">⭐⭐⭐</b></div>
+ <div class="fgtip">Giữ nút (hoặc phím Cách) để thổi lửa. Giữ kim trong <b style="color:#3fbf4a">vùng xanh</b>!${help?` <br>🐲 ${SPK[hd.k].n} phụ bếp: vùng xanh rộng hơn.`:''}</div>
+ <div class="fgbtns"><button type="button" class="btn o fgblow">🔥 Giữ để thổi lửa</button><button type="button" class="btn w fgskip">Bỏ qua</button></div></div>`;
+ $('stage').appendChild(ov);
+ const q=c=>ov.querySelector(c),bar=q('.fgbar'),zone=q('.fgz'),needle=q('.fgn'),tb=q('.fgtime i'),qb=q('.fgq i'),pot=q('.fgpot'),blow=q('.fgblow');
+ let h=.3,t=0,inz=0,hold=false,started=false,fin=false,last=0,ph=Math.random()*6,raf;
+ const cen=t=>.55+.17*Math.sin(t*.55+ph)+.07*Math.sin(t*1.7+ph*2);
+ const on=e=>{if(fin)return;e&&e.preventDefault();hold=true;started=true;blow.classList.add('on')},off=()=>{hold=false;blow.classList.remove('on')};
+ blow.addEventListener('pointerdown',on);addEventListener('pointerup',off);addEventListener('pointercancel',off);
+ const kd=e=>{if(e.code==='Space'||e.key==='Enter'){if(!e.repeat)on(e);else e.preventDefault()}},ku=e=>{if(e.code==='Space'||e.key==='Enter')off()};
+ addEventListener('keydown',kd);addEventListener('keyup',ku);
+ const end=sc=>{fin=true;cancelAnimationFrame(raf);removeEventListener('pointerup',off);removeEventListener('pointercancel',off);removeEventListener('keydown',kd);removeEventListener('keyup',ku);
+  const st=sc<0?1:sc>=.8?3:sc>=.55?2:sc>=.3?1:0,FQ=FIREQ[st];
+  if(sc<0){ov.remove();done(1);return}
+  q('.fgbtns').innerHTML=`<button type="button" class="btn o fgok">Nấu thôi!</button>`;
+  q('.fgtip').innerHTML=`<div class="fgres">${st?'⭐'.repeat(st)+'<span style="opacity:.3">'+'⭐'.repeat(3-st)+'</span>':'💨'}</div><b>${Math.round(sc*100)}% thời gian lửa chuẩn</b><br>${st===3?'Hoàn hảo! +1 phần ăn, nấu nhanh gấp đôi.':st===2?'Lửa đều! Nấu nhanh hơn 25%.':st===1?'Tạm được, nấu bình thường.':'Lửa thất thường, món bị khét: mất 1 phần.'}`;
+  pot.classList.toggle('win',st===3);const ok=q('.fgok');ok.focus();ok.onclick=()=>{ov.remove();done(st)}};
+ q('.fgskip').onclick=()=>end(-1);
+ const tick=ts=>{const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
+  if(started){t+=dt;h+=hold?.6*dt:-.3*dt;h+=(Math.random()-.5)*.08*dt;h=Math.max(0,Math.min(1,h))}
+  const c=cen(t),ok=Math.abs(h-c)<W;if(started&&ok)inz+=dt;
+  zone.style.bottom=((c-W)*100)+'%';zone.style.height=(W*200)+'%';needle.style.bottom=(h*100)+'%';
+  bar.classList.toggle('ok',ok);tb.style.width=(100-t/DUR*100)+'%';qb.style.width=Math.min(100,inz/DUR*100)+'%';
+  pot.style.setProperty('--h',h.toFixed(3));pot.classList.toggle('hot',h-c>W);pot.classList.toggle('cold',c-h>W);pot.classList.toggle('ok',ok);
+  if(started&&t>=DUR){end(inz/DUR);return}raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);setTimeout(()=>blow.focus(),50);
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
