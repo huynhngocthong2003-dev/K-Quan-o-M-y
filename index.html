@@ -1584,7 +1584,7 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
 function setScene(s){scene=s;$('stage').classList.toggle('vuon',s==='vuon');$('scDao').classList.toggle('on',s==='dao');$('scVuon').classList.toggle('on',s==='vuon');document.querySelectorAll('[data-scene]').forEach(b=>{b.classList.toggle('on',b.dataset.scene===s);b.setAttribute('aria-pressed',b.dataset.scene===s)})}
 // khung hình: màn hình điện thoại dài (iPhone, Galaxy ~19.5:9) thì nới rộng sân khấu cho khớp, chừa tai thỏ / thanh điều hướng
 function fit(){const vv=window.visualViewport,iw=vv?vv.width:innerWidth,ih=vv?vv.height:innerHeight,W=Math.round(Math.min(1720,Math.max(1280,720*iw/ih))),k=Math.min(iw/W,ih/720),st=$('stage');
- st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
+ st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;if(scrollX||scrollY)scrollTo(0,0);st.style.left=((vv?vv.pageLeft:scrollX)+iw/2)+'px';st.style.top=((vv?vv.pageTop:scrollY)+ih/2)+'px';st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
  const cs=getComputedStyle($('safeProbe')),px=v=>(parseFloat(v)||0)/k;st.style.setProperty('--sl',px(cs.paddingLeft)+'px');st.style.setProperty('--sr',px(cs.paddingRight)+'px');st.style.setProperty('--sb',px(cs.paddingBottom)+'px');
  FITK=k;syncFill()}
 let FITK=1;
@@ -2287,7 +2287,7 @@ addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<400&&e.target.clos
 let lastRK='';
 const readyKey=()=>[S.breed&&left(S.breed)===0?1:0,S.plots.map(p=>p.c?(left(p)===0?2:1)+(p.bug?'b':'')+(p.wet?'w':''):0).join(''),S.pots.map(p=>p.r&&left(p)===0?1:0).join(''),S.dragons.map(d=>d.egg&&left(d.egg)===0?1:0).join(''),giftReady()].join('|');
 function start(){
- buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));setInterval(syncFill,700);setScene('dao');renderAll();
+ buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('pageshow',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{setTimeout(fit,300);setTimeout(fit,900)});setInterval(syncFill,700);setScene('dao');renderAll();
  tryBg('bgDao','img/bg-dao.webp',useBgDao);tryBg('bgVuon','img/bg-vuon.webp',()=>{BGV=true;$('svVuon').style.display='none';renderPlots()});
  requestAnimationFrame(tick);
  setInterval(()=>{
