@@ -720,6 +720,9 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 @keyframes gbsw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes gbpop{from{transform:scale(0)}}
 @keyframes gbpick{to{transform:translateY(-60px) scale(1.4);opacity:0}}
+
+.st-perch .anim{animation:breathe 2.6s ease-in-out infinite}
+.st-pjump .anim,.st-pdown .anim{animation:none}
 </style>
 </head>
 <body>
@@ -1296,7 +1299,9 @@ function brain(a){
  if(s==='yawn')return setState(a,'sleep',rnd(6000,12000));
  if(s==='sleep')return setState(a,'wake',600);
  if(a.helper&&cooking()&&cur()==='dao'){const K=outObs(KSPOT[0],KSPOT[1]),d=Math.hypot(a.x-K[0],a.y-K[1]);if(d>8){a.tx=K[0];a.ty=K[1];return setState(a,'walk',20000)}a.dir=1;return setState(a,'cook',rnd(3000,5000))}
+ if(a.goPerch){const P=a.goPerch;a.goPerch=null;if(Math.hypot(a.x-a.tx,a.y-a.ty)<40&&!perchBusy(P,a))return perchJump(a,P)}
  const r=Math.random();
+ if(r<.06&&!a.helper){const P=pickPerch(a);if(P){a.goPerch=P;const g=outObs(P.g[0],P.g[1]);a.tx=g[0];a.ty=g[1];return setState(a,'walk',20000)}}
  if(r<.34){const p=rndPt();a.tx=p[0];a.ty=p[1];return setState(a,canFly(a)&&Math.random()<.4?'fly':'walk',20000)}
  if(r<.47)return setState(a,'idle',rnd(1500,3500));
  if(r<.56)return setState(a,'look',1600);
@@ -1325,7 +1330,10 @@ let lastT=performance.now();
 function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  if(scene==='dao'&&!document.hidden){const n=now();
   for(const a of ACT.values()){
-   if(a.state==='walk'||a.state==='fly'){const fly=a.state==='fly';if(fly)a.alt+=(70-a.alt)*Math.min(1,dt*2.2);const fr=!fly&&a.k==='ech-com';if(fr)a.hq=(a.hq||0)+dt/(.62+.04*a.stg);const d=fr?steer(a,a.tx,a.ty,(a.hq%1)<.55?150+a.stg*10:0,dt,14,10):steer(a,a.tx,a.ty,fly?100:44+a.stg*6,dt);if(d<4&&Math.hypot(a.vx,a.vy)<20){a.vx=a.vy=0;if(fly){a.state='land'}else brain(a)}}
+   if(a.state==='pjump'||a.state==='pdown'){const u=Math.min(1,(n-a.j0)/a.jd),e=u<.5?2*u*u:1-2*(1-u)*(1-u);a.x=a.jx0+(a.jx1-a.jx0)*e;a.alt=a.ja0+(a.ja1-a.ja0)*e+Math.sin(u*Math.PI)*a.jh;
+    if(u>=1){a.alt=a.ja1;if(a.state==='pjump'){setState(a,'perch',rnd(9000,20000));fx(a,Math.random()<.5?'✨':'🎵')}else{a.alt=0;a.perch=null;setState(a,'plop',450);a.next='happy'}}}
+   else if(a.state==='perch'){if(n>a.until){const d=Math.random()<.5?1:-1;a.jx0=a.x;a.jx1=a.x+d*rnd(40,70);a.ja0=a.alt;a.ja1=0;a.jh=30;a.j0=n;a.jd=650+a.alt*2;a.dir=d;setState(a,'pdown',1e9)}else if(n-a.fxT>2600){a.fxT=n;fx(a,['❤️','🎵','✨','😊'][Math.floor(Math.random()*4)])}}
+   else if(a.state==='walk'||a.state==='fly'){const fly=a.state==='fly';if(fly)a.alt+=(70-a.alt)*Math.min(1,dt*2.2);const fr=!fly&&a.k==='ech-com';if(fr)a.hq=(a.hq||0)+dt/(.62+.04*a.stg);const d=fr?steer(a,a.tx,a.ty,(a.hq%1)<.55?150+a.stg*10:0,dt,14,10):steer(a,a.tx,a.ty,fly?100:44+a.stg*6,dt);if(d<4&&Math.hypot(a.vx,a.vy)<20){a.vx=a.vy=0;if(fly){a.state='land'}else brain(a)}}
    else if(a.state==='play'&&a.toy){const d=steer(a,a.toy.x,a.toy.y,72+a.stg*8,dt,14);if(d<=(a.H||80)*.35)kickToy(a)}
    else if(a.state==='play'){setState(a,'happy',1700)}
    else if(a.state==='gofood'&&a.food){const d=steer(a,a.food.x-(a.food.x>=a.x?1:-1)*(a.H||80)*.32,a.food.y,60+a.stg*6,dt,25);if(d<6)eatFood(a)}
@@ -2264,6 +2272,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gbean]');i
  const xu=40+S.plv*6;S.coins+=xu;let rw=['+'+xu+' xu'];if(Math.random()<.35){const n=2+Math.floor(Math.random()*3);S.sao=(S.sao||0)+n;rw.push('+'+n+' ⭐')}
  if(Math.random()<.1){const k=RARECROP[Math.floor(Math.random()*RARECROP.length)];seeds()[k]=(seeds()[k]||0)+1;rw.push('🌟 hạt '+CROPS[k].n)}
  B.at=null;B.t=now()+(15+Math.random()*15)*60000;gainP(4);floatAt(t,rw[0]);toast('🫘 Hái được đậu vàng: '+rw.join(' · ')+'!');t.classList.add('pick');setTimeout(()=>{$('beanL').dataset.at='x';beanTick()},500);change()},true);
+
+// ---------- rồng trèo lên mái nhà, ngọn cây (Đảo Rồng gốc) ----------
+// t = chỗ đặt chân trên cao, g = điểm đứng dưới đất để nhảy lên (tọa độ ảnh 1280x720)
+const PERCH=[{n:'mái nhà',t:[966,198],g:[960,318]},{n:'ngọn cây anh đào',t:[282,172],g:[300,262]},{n:'nấm xanh',t:[306,268],g:[330,322]},{n:'tán cây',t:[890,160],g:[880,248]},{n:'mỏm đá',t:[470,104],g:[480,200]},{n:'cây cạnh nhà',t:[1036,252],g:[1010,330]}];
+const perchBusy=(P,me)=>[...ACT.values()].some(b=>b!==me&&b.perch===P&&/^(pjump|perch|pdown)$/.test(b.state));
+function pickPerch(a){if(cur()!=='dao'||getComputedStyle($('bgDao')).display==='none'||a.stg<1)return null;const ok=PERCH.filter(P=>!perchBusy(P,a)&&!a.goPerch);return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
+function perchJump(a,P){a.perch=P;a.jx0=a.x;a.jx1=P.t[0];a.ja0=0;a.ja1=Math.max(20,a.y-P.t[1]);a.jh=40;a.j0=now();a.jd=700+a.ja1*2.5;a.dir=P.t[0]>=a.x?1:-1;fx(a,'❗',0);return setState(a,'pjump',1e9)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();
 }
