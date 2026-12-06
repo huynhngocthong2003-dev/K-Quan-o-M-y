@@ -737,6 +737,7 @@ const CROPS={
  dien:{n:'Quả Tích Điện',e:'⚡',cost:15,time:75,y:2,sell:10,lv:5,el:'Điện'},
  keobong:{n:'Cây Kẹo Bông',e:'🍭',cost:16,time:80,y:2,sell:11,lv:6,el:'Ánh Sáng'},
  truongsinh:{n:'Quả Trường Sinh',e:'🍑',cost:22,time:110,y:2,sell:16,lv:7,el:'Ánh Sáng'}};
+for(const c of Object.values(CROPS))c.time*=6;// cây lớn lâu hơn: 2p → 11p
 const RECS={
  chao:{n:'Cháo Mây',e:'🥣',need:{lua:1},time:10,el:null,exp:10,sell:7},
  banhmay:{n:'Bánh Mây Dâu Ngọt',e:'🍰',need:{lua:2,dau:2},time:30,el:'Thảo Mộc',exp:30,sell:34},
@@ -762,6 +763,7 @@ const SPEC={'thanh-long':{sao:90,t:'🐉 Rồng Phương Đông'},'giao-long':{s
 const RN=k=>/Long$/.test(SPK[k].n)?SPK[k].n:'Rồng '+SPK[k].n;
 const HYB=s=>s[2].length>1&&!RARE[s[0]];
 const ngoOk=s=>!s[3]&&!RARE[s[0]]&&!SPEC[s[0]]&&!HYB(s);
+SPE.forEach(s=>s[4]*=10);// trứng ấp lâu hơn: 3p20 → 30p
 const SPK=Object.fromEntries(SPE.map(s=>[s[0],{k:s[0],n:s[1],el:s[2],price:s[3],inc:s[4],fav:s[5]}]));
 const MYST=180;
 const STG=['Trứng','Sơ Sinh','Thiếu Niên','Trưởng Thành','Cổ Đại'];
@@ -772,7 +774,7 @@ const PLOT_PRICE=[0,0,0,0,60,120,220,360];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- state ----------
 const fresh=()=>({v:2,coins:120,speed:1,plv:1,pxp:0,inv:{lua:2,dau:2},dish:{},plots:[{},{},{},{}],pots:[{},{}],
- dragons:[{id:1,k:'mam-may',lv:1,exp:0,egg:{t0:Date.now(),dur:SPK['mam-may'].inc}}],nid:2,helper:null,tut:0});
+ dragons:[{id:1,k:'mam-may',lv:1,exp:0,egg:{t0:Date.now(),dur:30}}],nid:2,helper:null,tut:0});
 let S=fresh(),saveT=null,store=null;
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const j=JSON.stringify(S);try{localStorage.setItem('vmbr-save2',j)}catch(e){}if(store)store.set({j}).catch(()=>{})},600)};
 function load(j){try{const o=JSON.parse(j);if(o&&o.v===2){S=Object.assign(fresh(),o);for(const[o2,n2]of Object.entries(MIG)){if(S.inv[o2]){S.inv[n2]=(S.inv[n2]||0)+S.inv[o2];delete S.inv[o2]}S.plots.forEach(p=>{if(p.c===o2)p.c=n2})}S.plots.forEach(p=>{if(p.c&&!CROPS[p.c])delete p.c});if(S.ppot)S.ppot=S.ppot.map(x=>POTS[x]?x:'dat');if(S.potInv)for(const k in S.potInv)if(!POTS[k])delete S.potInv[k];return true}}catch(e){}return false}
