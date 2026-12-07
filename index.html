@@ -1660,7 +1660,7 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
    else if(a.state==='shake'&&n-a.fxT>160&&n<a.until){a.fxT=n;fx(a,'💦',rnd(-50,50))}
    else if(a.state==='held'){if(n-a.fxT>700){a.fxT=n;fx(a,['💦','❗','💕','💦'][Math.floor(Math.random()*4)],rnd(-34,34))}}
    else if(/^(fall|fwait|flyup|bup|bdown)$/.test(a.state))fallTick(a,n,dt);
-   else if(a.state==='drop'){a.alt=Math.max(0,a.alt-420*dt);if(!a.alt){if(!onLand(a.x,a.y,1))startFall(a);else{setState(a,'plop',450);a.next='happy'}}}
+   else if(a.state==='drop'){a.alt=Math.max(0,a.alt-420*dt);if(!a.alt){if(!onLand(a.x,a.y,1)){if(cur()==='dao')startSwim(a);else startFall(a)}else{setState(a,'plop',450);a.next='happy'}}}
    else if(a.state==='land'){a.alt=Math.max(0,a.alt-(25+a.alt*2.4)*dt);if(a.alt<.5)a.alt=0;if(!a.alt)setState(a,'idle',rnd(800,1600))}
    else if(n>a.until){if(a.next){const x=a.next;a.next=null;setState(a,x,1700)}else brain(a)}
    if(a.state==='sleep'&&n-a.fxT>1100){a.fxT=n;fx(a,Math.random()<.5?'z':'Z',rnd(10,40))}
