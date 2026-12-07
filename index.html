@@ -1015,6 +1015,17 @@ body.pfidle .swayL *,body.pfidle #scDao svg *,body.pfidle #wx *,body.pfidle .bad
 .drg.st-swim .tub{background:linear-gradient(180deg,#e6fbff00 50%,#bfefff88 50%);clip-path:inset(50% -20px -20px -20px)}
 #stage:not([data-isl="dao"]) .drg.st-swim .ring{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
 #stage:not([data-isl="dao"]) .drg.st-swim .tub{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
+/* canh lửa nhẹ máy: kim/vùng/thanh dùng transform, bỏ bóng lọc trên lửa */
+#fireg .fgz,#fireg .fgn{will-change:transform}
+#fireg .fgtime i,#fireg .fgq i{width:100%!important;transform-origin:0 50%;will-change:transform}
+#fireg .fgfl{filter:none}
+#fireg .fgfl b{box-shadow:0 0 10px #ffb02a66}
+#fireg .fgbar.ok .fgz{box-shadow:none}
+/* nút phóng to/thu nhỏ đảo ẩn khi có bảng hoặc minigame che đảo */
+body.pfcover #zmBox,#stage:has(#fireg) #zmBox{visibility:hidden}
+/* tiết kiệm pin (iPhone…): bỏ hào quang lọc trên rồng hiếm vì cánh vỗ làm phải tính lại bóng mỗi khung hình */
+body.pfsave .drg.rare .anim .lv>img:first-child,body.pfsave .drg.rare.hl .lf,body.pfsave .drg.rare.hw .wf{filter:none!important}
+body.pfsave .drg.rare .ring{opacity:.9!important}
 </style>
 </head>
 <body>
@@ -2448,11 +2459,11 @@ function fireGame(r,done){
  const tick=ts=>{const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
   if(started){t+=dt;h+=hold?.6*dt:-.3*dt;h+=(Math.random()-.5)*.08*dt;h=Math.max(0,Math.min(1,h))}
   const c=cen(t),ok=Math.abs(h-c)<W;if(started&&ok)inz+=dt;
-  zone.style.bottom=((c-W)*100)+'%';zone.style.height=(W*200)+'%';needle.style.bottom=(h*100)+'%';
-  bar.classList.toggle('ok',ok);tb.style.width=(100-t/DUR*100)+'%';qb.style.width=Math.min(100,inz/DUR*100)+'%';
-  pot.style.setProperty('--h',h.toFixed(3));pot.classList.toggle('hot',h-c>W);pot.classList.toggle('cold',c-h>W);pot.classList.toggle('ok',ok);
+  const zb=Math.round((c-W)*1000)/1000,hb=Math.round(h*1000)/1000;if(zb!==tick.zb){tick.zb=zb;zone.style.transform=`translateY(${(-zb*230).toFixed(1)}px)`}if(hb!==tick.hb){tick.hb=hb;needle.style.transform=`translateY(${(-hb*230).toFixed(1)}px)`}
+  bar.classList.toggle('ok',ok);tb.style.transform=`scaleX(${Math.max(0,1-t/DUR).toFixed(3)})`;qb.style.transform=`scaleX(${Math.min(1,inz/DUR).toFixed(3)})`;
+  const hq=h.toFixed(2);if(hq!==tick.hq){tick.hq=hq;pot.style.setProperty('--h',hq)}pot.classList.toggle('hot',h-c>W);pot.classList.toggle('cold',c-h>W);pot.classList.toggle('ok',ok);
   if(started&&t>=DUR){end(inz/DUR);return}raf=requestAnimationFrame(tick)};
- raf=requestAnimationFrame(tick);setTimeout(()=>blow.focus(),50);
+ zone.style.bottom='0';zone.style.height=(W*200)+'%';needle.style.bottom='0';raf=requestAnimationFrame(tick);setTimeout(()=>blow.focus(),50);
 }
 
 // ---------- Thám hiểm ----------
@@ -3673,6 +3684,9 @@ const st=document.createElement('style');st.id='pfCool';st.textContent=(out.leng
 /* ổ ấp trứng trên các đảo phụ: khớp với ổ vẽ sẵn trong nền từng đảo */
 const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
 (()=>{const ap=applyIsl;let nd=null;applyIsl=function(){ap();const k=cur();if(k!=='dao'&&NESTPOS[k]){if(!nd)nd=NEST.slice();NEST=NESTPOS[k].slice()}else if(k==='dao'&&nd){NEST=nd;nd=null}}})();
+/* canh lửa che đảo: coi như đang có bảng để đảo nghỉ */
+(()=>{const c0=PF.cover;PF.cover=()=>c0()||!!document.getElementById('fireg')})();
+PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
