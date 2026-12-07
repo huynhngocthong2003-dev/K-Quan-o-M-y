@@ -4150,7 +4150,7 @@ Object.assign(STATE_VI,{bath:'đang ngâm suối nước nóng',pclimb:'đang tr
 const STMAX=3;
 function vCtx(){if(NBV&&NBV.ov.isConnected){const x=nbDay().L[NBV.i];x.st=x.st||[];x.fd=x.fd||[];x.pl=x.pl||[];return{t:'nb',v:NBV,x,nm:NBR[NBV.i].n}}
  if(FV&&FV.ov.isConnected){const x=fvX(FV.id);x.st=x.st||[];x.fd=x.fd||[];x.pl=x.pl||[];x.fdk=x.fdk||[];x.plk=x.plk||[];return{t:'fv',v:FV,x,nm:fbP(FV.id)?.nick||'bạn'}}return null}
-function vPlot(c,j){if(c.t==='nb'){const p=c.x.p[j];return p?{c:p.c,s:p.s,bug:!!p.b,stl:0}:null}
+function vPlot(c,j){if(c.t==='nb'){const p=c.x.p[j];return p?{c:p.c,s:p.s,bug:!!p.b,dry:!p.w,stl:0}:null}
  const p=fvSt(j),r=FV.P[j];return p?{c:p.c,s:p.s,bug:p.bug,stl:+(r&&r[4])||0}:null}
 function vSave(c){save();renderHud();if(c.t==='nb')nbDraw();else{fvDraw();fvPushSoon()}}
 // dáng di chuyển của rồng khi thăm đảo
@@ -4178,7 +4178,7 @@ function vUi(){const c=vCtx();if(!c)return;const ov=c.v.ov;if(ov.classList.conta
 function vUpd(){const c=vCtx();if(!c)return;const ov=c.v.ov,H=ov.querySelector('.vhud');if(!H)return;
  H.querySelector('.vxu').textContent=(S.coins|0).toLocaleString('vi-VN');H.querySelector('.vds').textContent=Object.values(S.dish||{}).reduce((a,b)=>a+(+b||0),0);
  const sl=STMAX-c.x.st.length;H.querySelector('.vtip').innerHTML=ov.classList.contains('sv')?`✋ Hái trộm cây chín: còn <b>${sl}</b> lượt · 💧 Tưới cây · 🐛 Bắt sâu`:`Chạm rồng để 🍖 cho ăn hoặc 🎾 chơi cùng · 🎁 Mở rương quà`;
- ov.querySelectorAll('.nbp').forEach(b=>{const j=+(b.dataset.nbP??b.dataset.fvP),p=vPlot(c,j);b.querySelector('.nbst')?.remove();if(!p||p.s<3||p.bug||b.querySelector('.nbb'))return;
+ ov.querySelectorAll('.nbp').forEach(b=>{const j=+(b.dataset.nbP??b.dataset.fvP),p=vPlot(c,j);b.querySelector('.nbst')?.remove();if(!p||p.s<3||p.bug||p.dry||b.querySelector('.nbb'))return;
   const mine=c.x.st.includes(j),can=!mine&&sl>0&&p.stl<2;b.insertAdjacentHTML('beforeend',mine?'<span class="nbb nbst done">🤫</span>':can?'<span class="nbb nbst">✋</span>':'')})}
 {const a=nbVisit;nbVisit=function(i){a(i);vUi()};const b=fvVisit;fvVisit=function(id){b(id);vUi()};
  const c=nbDraw;nbDraw=function(){c();vUpd()};const d=fvDraw;fvDraw=function(){d();vUpd()};const e=nbTab;nbTab=function(k){e(k);vUpd()}}
@@ -4225,7 +4225,7 @@ window.addEventListener('click',e=>{const ov=$('nbv');if(!ov||!ov.contains(e.tar
  if(e.target.closest('.nbmenu')){e.stopImmediatePropagation();return}
  const om=ov.querySelector('.nbmenu');if(om){const d=om._d;vMenuClose();if(d&&d.hold&&!d.e.classList.contains('eat'))d.hold=0}
  const dr=e.target.closest('.nbd:not(.mine)');if(dr){e.stopImmediatePropagation();e.preventDefault();const j=+(dr.dataset.nbD??dr.dataset.fvD);vMenu(c,j,dr);return}
- const pb=e.target.closest('.nbp');if(pb){const j=+(pb.dataset.nbP??pb.dataset.fvP),p=vPlot(c,j);if(p&&p.s>=3&&!p.bug){e.stopImmediatePropagation();e.preventDefault();vSteal(c,j,pb)}}},true);
+ const pb=e.target.closest('.nbp');if(pb){const j=+(pb.dataset.nbP??pb.dataset.fvP),p=vPlot(c,j);if(p&&p.s>=3&&!p.bug&&!p.dry){e.stopImmediatePropagation();e.preventDefault();vSteal(c,j,pb)}}},true);
 // chủ đảo nhận tin: bạn bè hái trộm, cho rồng ăn, chơi cùng rồng
 {const a=fbApplyHelp;fbApplyHelp=function(){a();if(!FB.on)return;const k=dayKey();S.fgot2=S.fgot2||{};const msg=[];let ch=false;
  for(const[h,d]of Object.entries(FB.H||{})){if(h===FB.id||!fbIsFr(h)||!d||d.day!==k)continue;const e=d.to&&d.to[FB.id];if(!e)continue;
