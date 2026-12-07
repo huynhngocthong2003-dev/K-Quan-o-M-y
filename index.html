@@ -3688,7 +3688,7 @@ const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cs
 const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
 for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
 const st=document.createElement('style');st.id='pfCool';st.textContent=(out.length?out.join(',')+'{animation:none!important}':'')+'body.pfsave #scDao,body.pfsave .drg .body,body.pfsave .drg .anim{will-change:auto!important}';document.head.appendChild(st);window.__pfCool=out.length})();
-window.CAVEPOS={dao:[668,192,130,104,'hang'],lua:[805,236,220,165,0],bang:[252,246,176,140,0],sam:[1040,440,150,120,'hang-sam'],sang:[637,196,160,162,0]};
+window.CAVEPOS={dao:[650,178,140,112,'hang'],lua:[805,236,220,165,0],bang:[252,246,176,140,0],sam:[672,196,160,128,'hang-sam'],sang:[637,196,160,162,0]};
 /* ổ ấp trứng trên các đảo phụ: khớp với ổ vẽ sẵn trong nền từng đảo */
 const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
 (()=>{const ap=applyIsl;let nd=null;applyIsl=function(){ap();const k=cur();if(k!=='dao'&&NESTPOS[k]){if(!nd)nd=NEST.slice();NEST=NESTPOS[k].slice()}else if(k==='dao'&&nd){NEST=nd;nd=null}}})();

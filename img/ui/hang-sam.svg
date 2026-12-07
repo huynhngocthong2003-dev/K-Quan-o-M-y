@@ -1,30 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">
 <defs>
-<linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5a86"/><stop offset=".55" stop-color="#3c3963"/><stop offset="1" stop-color="#26244a"/></linearGradient>
-<linearGradient id="rk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#77739f"/><stop offset="1" stop-color="#47436f"/></linearGradient>
-<radialGradient id="in" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#b8f0ff"/><stop offset=".3" stop-color="#8a6cff"/><stop offset=".75" stop-color="#2a1a5c"/><stop offset="1" stop-color="#140c30"/></radialGradient>
-<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a9e6ff" stop-opacity=".85"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient>
-<linearGradient id="cp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b48cff"/><stop offset=".5" stop-color="#7a3cf0"/><stop offset="1" stop-color="#4a1fb0"/></linearGradient>
-<linearGradient id="cy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#d99a10"/></linearGradient>
-<linearGradient id="ht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ad8"/><stop offset="1" stop-color="#c43aa8"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4378"/><stop offset="1" stop-color="#1c1f4c"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7884b4"/><stop offset="1" stop-color="#55608f"/></linearGradient>
+<radialGradient id="m" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#5b7dff"/><stop offset=".3" stop-color="#3a2f9c"/><stop offset=".7" stop-color="#170f4a"/><stop offset="1" stop-color="#0a0726"/></radialGradient>
+<radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fb4ff" stop-opacity=".55"/><stop offset="1" stop-color="#5b4dff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a98bff"/><stop offset=".45" stop-color="#6a2cf0"/><stop offset="1" stop-color="#3f17a8"/></linearGradient>
+<linearGradient id="cy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#f2d24a"/><stop offset="1" stop-color="#d9960f"/></linearGradient>
+<linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9a74"/><stop offset="1" stop-color="#245c58"/></linearGradient>
 </defs>
-<ellipse cx="100" cy="146" rx="88" ry="12" fill="#0005"/>
-<path d="M14 146 Q10 112 24 90 Q26 60 52 46 Q70 24 100 26 Q132 20 150 40 Q180 54 182 88 Q194 118 186 146Z" fill="url(#rk)" stroke="#15122e" stroke-width="3" stroke-linejoin="round"/>
-<path d="M28 94 Q38 72 56 64 M150 56 Q170 70 172 94 M66 40 Q86 30 106 34" stroke="#8d89c0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
-<path d="M40 122 L46 110 L42 100 M164 120 L156 108 L162 98" stroke="#1c1940" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-<ellipse cx="100" cy="112" rx="54" ry="42" fill="url(#gl)"/>
-<path d="M58 146 Q56 94 100 76 Q144 94 142 146Z" fill="url(#in)" stroke="#120e2a" stroke-width="3" stroke-linejoin="round"/>
-<path d="M58 146 Q56 94 100 76 Q144 94 142 146" fill="none" stroke="#a8c8ff" stroke-width="2" opacity=".55"/>
-<g fill="url(#rk2)" stroke="#15122e" stroke-width="2.5" stroke-linejoin="round">
-<path d="M50 146 L48 128 Q56 118 64 126 L66 146Z"/><path d="M134 146 L136 124 Q144 118 152 128 L150 146Z"/>
+<ellipse cx="100" cy="150" rx="92" ry="9" fill="#05051c" opacity=".45"/>
+<g stroke="#0b0b25" stroke-width="3" stroke-linejoin="round">
+<!-- khoi da nen -->
+<path d="M10 150 L12 112 L40 104 L44 150Z" fill="url(#f)"/>
+<path d="M12 112 L22 102 L48 98 L40 104Z" fill="url(#t)"/>
+<path d="M156 150 L160 106 L188 112 L190 150Z" fill="url(#f)"/>
+<path d="M160 106 L168 98 L192 104 L188 112Z" fill="url(#t)"/>
+<!-- vom da chinh -->
+<path d="M30 150 L28 84 L44 52 L76 34 L124 32 L156 50 L172 82 L170 150Z" fill="url(#f)"/>
+<path d="M44 52 L58 38 L90 26 L126 24 L146 34 L156 50 L124 32 L76 34Z" fill="url(#t)"/>
+<path d="M28 84 L30 70 L44 52 L40 70Z M172 82 L170 66 L156 50 L160 68Z" fill="#4a5488"/>
 </g>
-<g stroke="#2a1470" stroke-width="2" stroke-linejoin="round">
-<path d="M20 120 L26 84 L34 78 L38 118Z" fill="url(#cp)"/><path d="M34 122 L40 96 L46 92 L48 122Z" fill="url(#cy)"/>
-<path d="M166 120 L170 72 L178 66 L184 116Z" fill="url(#cp)"/><path d="M154 124 L158 98 L164 94 L166 124Z" fill="url(#cy)"/>
-<path d="M62 48 L66 26 L72 22 L76 46Z" fill="url(#cp)"/><path d="M124 44 L130 18 L137 14 L140 42Z" fill="url(#cp)"/><path d="M138 48 L142 32 L147 30 L148 50Z" fill="url(#cy)"/>
+<!-- duong nut da -->
+<g stroke="#0b0b25" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75">
+<path d="M30 112 L52 110 L54 132 M28 92 L46 88 M150 88 L170 92 M146 110 L170 112 M148 110 L146 132 M70 44 L74 58 M128 42 L124 56 M98 36 L100 50"/>
 </g>
-<g fill="#fff" opacity=".7"><path d="M27 86 L29 80 L30 100Z"/><path d="M171 74 L173 70 L174 92Z"/><path d="M130 22 L132 18 L132 36Z"/></g>
-<path d="M98 4 L88 24 L97 24 L90 42 L108 18 L99 18 L106 4Z" fill="#ffe45a" stroke="#b07a00" stroke-width="2" stroke-linejoin="round"/>
-<g fill="#cfe9ff"><circle cx="86" cy="126" r="2.5"/><circle cx="116" cy="118" r="2"/><circle cx="100" cy="134" r="2.2"/><circle cx="108" cy="104" r="1.6"/></g>
-<g transform="translate(100 60)"><path d="M0 14 C-22 0 -18 -18 -6 -18 C-2 -18 0 -14 0 -12 C0 -14 2 -18 6 -18 C18 -18 22 0 0 14Z" fill="url(#ht)" stroke="#5a1460" stroke-width="2.5" stroke-linejoin="round"/><path d="M-10 -12 Q-14 -6 -10 -2" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></g>
+<g stroke="#8a96c8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".45">
+<path d="M34 96 L44 94 M156 96 L166 98 M80 40 L96 38 M108 38 L120 40"/>
+</g>
+<!-- anh sang cua hang -->
+<ellipse cx="100" cy="118" rx="58" ry="40" fill="url(#g)"/>
+<path d="M60 150 L58 110 Q62 80 100 72 Q138 80 142 110 L140 150Z" fill="url(#m)" stroke="#0b0b25" stroke-width="3" stroke-linejoin="round"/>
+<path d="M60 150 L58 110 Q62 80 100 72 Q138 80 142 110 L140 150" fill="none" stroke="#7d8cff" stroke-width="2" opacity=".45"/>
+<!-- tim pha le trong hang -->
+<g transform="translate(100 112)"><path d="M0 12 C-18 0 -15 -15 -5 -15 C-2 -15 0 -12 0 -10 C0 -12 2 -15 5 -15 C15 -15 18 0 0 12Z" fill="#c58bff" stroke="#3a1690" stroke-width="2" stroke-linejoin="round" opacity=".9"/><path d="M-8 -10 Q-11 -5 -8 -2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></g>
+<g fill="#cfe0ff"><circle cx="82" cy="134" r="1.8"/><circle cx="118" cy="128" r="1.6"/><circle cx="104" cy="140" r="1.4"/></g>
+<!-- da canh cua -->
+<g stroke="#0b0b25" stroke-width="2.5" stroke-linejoin="round">
+<path d="M48 150 L50 130 L64 126 L68 150Z" fill="url(#f)"/><path d="M50 130 L56 124 L68 122 L64 126Z" fill="url(#t)"/>
+<path d="M132 150 L134 128 L150 130 L152 150Z" fill="url(#f)"/><path d="M134 128 L140 122 L154 124 L150 130Z" fill="url(#t)"/>
+</g>
+<!-- pha le -->
+<g stroke="#1a0b4a" stroke-width="2" stroke-linejoin="round">
+<path d="M16 104 L20 66 L28 58 L34 66 L32 104Z" fill="url(#cp)"/>
+<path d="M30 106 L34 80 L40 74 L46 80 L44 106Z" fill="url(#cy)"/>
+<path d="M8 108 L10 88 L15 84 L20 90 L18 108Z" fill="url(#cy)"/>
+<path d="M166 102 L170 56 L178 48 L186 58 L182 102Z" fill="url(#cp)"/>
+<path d="M156 104 L158 80 L164 74 L170 80 L168 104Z" fill="url(#cy)"/>
+<path d="M114 30 L118 8 L124 2 L130 10 L128 32Z" fill="url(#cp)"/>
+<path d="M128 34 L130 18 L135 14 L140 20 L138 36Z" fill="url(#cy)"/>
+<path d="M70 38 L72 22 L77 18 L82 24 L80 40Z" fill="url(#cy)"/>
+</g>
+<g fill="#fff" opacity=".75"><path d="M22 68 L26 62 L25 94Z"/><path d="M172 58 L176 52 L175 90Z"/><path d="M119 12 L122 6 L122 26Z"/></g>
+<!-- reu -->
+<g fill="url(#ms)" stroke="#0e2a2a" stroke-width="2" stroke-linejoin="round">
+<path d="M50 44 Q56 34 66 38 Q72 32 80 38 Q74 44 64 44 Q58 48 50 44Z"/>
+<path d="M140 38 Q148 32 156 40 Q162 38 166 46 Q156 48 148 44 Q142 44 140 38Z"/>
+<path d="M14 104 Q20 96 30 100 Q36 96 44 102 Q34 108 24 106 Q18 108 14 104Z"/>
+<path d="M156 104 Q164 96 174 100 Q182 98 188 104 Q178 108 168 106 Q160 108 156 104Z"/>
+</g>
+<!-- tia set nho -->
+<path d="M150 18 L146 26 L151 26 L147 34" stroke="#bfe6ff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 22 L56 28 L60 28 L57 34" stroke="#bfe6ff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#fff"><path d="M98 14 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z"/><path d="M190 76 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1z"/></g>
 </svg>
