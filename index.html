@@ -1444,7 +1444,7 @@ Object.assign(CROPS,{
  ngo:F2({n:'Ngô Sấm Sét',e:'🌽',cost:14,time:70,y:2,sell:10,el:'Điện',ni:3,f2:1}),
  taosao:F2({n:'Táo Ánh Sao',e:'🍎',cost:18,time:90,y:2,sell:13,el:'Ánh Sáng',ni:4,f2:1})})}
 const RARECROP=Object.keys(CROPS).filter(k=>CROPS[k].ri!==undefined),isRC=k=>CROPS[k]&&CROPS[k].ri!==undefined,seeds=()=>S.seeds||(S.seeds={});
-for(const c of Object.values(CROPS))c.time*=6;// cây lớn lâu hơn: 2p → 11p
+for(const c of Object.values(CROPS))c.time*=18;// cây lớn lâu hơn: Lúa 6p → Trường Sinh 33p, cây quý 1.5–3 giờ
 const RECS={
  chao:{n:'Cháo Mây',e:'🥣',need:{lua:1},time:10,el:null,exp:10,sell:7},
  banhmay:{n:'Bánh Mây Dâu Ngọt',e:'🍰',need:{lua:2,dau:2},time:30,el:'Thảo Mộc',exp:30,sell:34},
