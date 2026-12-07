@@ -2568,7 +2568,7 @@ const SWAY={lua:[[300,165,48,36,305,215,1.8,3.2],[242,290,50,36,250,330,1.8,3.0]
  dao:[[280,195,62,42,282,262,1.6,3.4],[218,265,56,42,215,330,1.8,3.0],[330,243,30,26,330,272,2.2,2.6],[890,182,42,36,890,236,1.5,3.2],[1092,150,70,44,1052,250,2.4,2.8],[1128,232,60,38,1088,320,2.6,2.5],[1037,270,42,32,1037,326,1.8,3.1],[258,340,30,22,258,362,2.4,2.4],[428,418,28,20,428,440,2.4,2.7],[175,305,26,22,175,330,2.6,2.3]],
  vuon:[[205,118,66,62,160,170,2.2,3.6],[36,130,38,44,10,170,2.6,3.0],[208,305,48,48,170,300,2.6,3.2],[82,432,64,58,140,400,2.0,3.8],[205,525,48,58,175,480,2.4,3.0],[68,652,62,52,125,610,2.2,3.4],[228,690,40,30,200,660,2.6,2.8],[1222,140,36,30,1195,170,3,2.6],[1130,425,30,28,1110,450,3,2.8]]};
 function swayBuild(){[['swDao','bgDao','dao'],['swVuon','bgVuon','vuon']].forEach(([id,bg,key])=>{const L=$(id),B=$(bg);if(!L||!B)return;
- if(key==='dao')key=SWAY[cur()]?cur():'dao';const show=getComputedStyle(B).display!=='none'&&(key==='vuon'||cur()===key),bi=show?B.style.backgroundImage:'';L.style.filter=B.style.filter||'';if(L.dataset.bi===bi+key)return;L.dataset.bi=bi+key;
+ if(key==='dao')key=SWAY[cur()]?cur():'dao';const show=getComputedStyle(B).display!=='none'&&(key==='vuon'||cur()===key),bi=show?B.style.backgroundImage.replace(/"/g,"'"):'';L.style.filter=B.style.filter||'';if(L.dataset.bi===bi+key)return;L.dataset.bi=bi+key;
  L.innerHTML=bi?SWAY[key].map(([cx,cy,rx,ry,px,py,a,d],i)=>`<i style="left:${cx-rx}px;top:${cy-ry}px;width:${2*rx}px;height:${2*ry}px;background-image:${bi};background-position:${rx-cx}px ${ry-cy}px;-webkit-mask-image:radial-gradient(ellipse ${rx}px ${ry}px at 50% 50%,#000 55%,#0000 100%);mask-image:radial-gradient(ellipse ${rx}px ${ry}px at 50% 50%,#000 55%,#0000 100%);transform-origin:${px-cx+rx}px ${py-cy+ry}px;--a:${a}deg;animation-duration:calc(${d}s / var(--ws,1));animation-delay:-${(i*.73%d).toFixed(2)}s"></i>`).join(''):''})}
 setInterval(swayBuild,1000);
 
@@ -3649,7 +3649,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fdopen],[d
 BOOK.push(['🔎 Không thấy rồng?','Rồng sống ở đảo của nó (xem Các Đảo), rồng đi Thám Hiểm thì tạm vắng nhà. Vào Cài đặt → 🔎 Tìm rồng để xem từng bé đang ở đâu. Nếu game phát hiện thiếu rồng so với lần chơi trước (không phải do bán hay thả), sẽ hiện nút đưa các bé về. Chơi trên nhiều máy thì hãy đăng ký tài khoản để tiến trình đi theo bạn.']);
 {const f=voxPlay;voxPlay=function(k,force){if(!VOX[k]&&!Object.keys(VOX).length){voxLoad();VOXP&&VOXP.then(()=>{if(VOX[k])f(k,force)});return}return f(k,force)}}
 /* mát máy: khi tiết kiệm pin, dừng các hiệu ứng trang trí lặp vô hạn (giữ rồng, minigame, trận đấu) */
-(function(){const KEEP=/\.wxr|\.wxsp|\.drg|#fireg|#arena|\.bu\b|\.au\b|\.fu\b|\.bz\b|\.boss|#annBar|\.tipring|\.dlon|\.kpot|\.st-|\.toy|\.nb[dpg]\b/;const out=[];
+(function(){const KEEP=/\.swayL|\.wxr|\.wxsp|\.drg|#fireg|#arena|\.bu\b|\.au\b|\.fu\b|\.bz\b|\.boss|#annBar|\.tipring|\.dlon|\.kpot|\.st-|\.toy|\.nb[dpg]\b/;const out=[];
 const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cssRules)}catch(e){}continue}const a=r.style&&(r.style.animation||r.style.animationIterationCount||'');if(!r.selectorText||!/infinite/.test(a))continue;
 const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
 for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
