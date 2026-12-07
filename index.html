@@ -3861,6 +3861,8 @@ function duoGift(x,y){const L=$('actors');if(!L||L.querySelector('.dgift'))retur
  e.style.transform=`translate(${p[0].toFixed(0)}px,${p[1].toFixed(0)}px)`;e.style.zIndex=Math.round(p[1]);L.appendChild(e);setTimeout(()=>e.isConnected&&e.remove(),60000)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dgift]');if(!t)return;e.stopImmediatePropagation();const xu=8+(S.plv||1)*2;S.coins+=xu;let m='+'+xu+' xu';if(Math.random()<.15){S.sao=(S.sao||0)+1;m+=' · +1 ⭐'}
  floatAt(t,m);toast('🎁 Quà hai bạn rồng để lại: '+m+'!');t.classList.add('open');setTimeout(()=>t.remove(),450);change()},true);
+// ---------- Rồng đi: bỏ cắt mảnh chân/đuôi (dễ lệch, nhìn vỡ hình), đi bằng cả thân nhún nhảy ----------
+legSet=function(a){const f=a.el.querySelector('.lf');if(f)f.remove();a.legs=null;return false};
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
