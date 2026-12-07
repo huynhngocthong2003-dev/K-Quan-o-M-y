@@ -1009,6 +1009,12 @@ body.pfidle .swayL *,body.pfidle #scDao svg *,body.pfidle #wx *,body.pfidle .bad
 .ptcell i .pci{width:22px;height:22px;object-fit:contain}
 .lci{width:26px;height:26px;object-fit:contain;vertical-align:-7px}
 .float .fli{width:28px;height:28px;object-fit:contain;vertical-align:-7px}
+/* vòng nước bao quanh rồng: nửa sau nằm sau thân, nửa trước nằm trước thân */
+.drg.st-swim .ring,.drg.st-swim .tub{left:-22%;right:-22%;bottom:-10%;height:24%;min-height:14px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 4px #ffffff55,0 0 14px #bff4ff;animation:ripple 1.4s ease-out infinite!important;pointer-events:none}
+.drg.st-swim .ring{display:block;opacity:1!important;background:#e6fbff55;clip-path:inset(-20px -20px 50% -20px);filter:none}
+.drg.st-swim .tub{background:linear-gradient(180deg,#e6fbff00 50%,#bfefff88 50%);clip-path:inset(50% -20px -20px -20px)}
+#stage:not([data-isl="dao"]) .drg.st-swim .ring{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
+#stage:not([data-isl="dao"]) .drg.st-swim .tub{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
 </style>
 </head>
 <body>
