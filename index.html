@@ -1467,7 +1467,11 @@ const RECS={
  nuocduahau:{n:'Nước Dưa Hấu Lửa',e:'🍹',need:{duahau:2,ot:1},time:45,el:'Lửa',exp:45,sell:60,di:1},
  goicarot:{n:'Gỏi Cà Rốt Băng',e:'🥗',need:{carot:2,bacha:1},time:50,el:'Băng',exp:45,sell:62,di:2},
  bapnuong:{n:'Bắp Nướng Sấm Sét',e:'🌽',need:{ngo:2,huong:1},time:55,el:'Điện',exp:50,sell:70,di:3},
- banhtao:{n:'Bánh Táo Ánh Sao',e:'🍮',need:{taosao:2,lua:1,dau:1},time:80,el:'Ánh Sáng',exp:70,sell:110,di:4}};
+ banhtao:{n:'Bánh Táo Ánh Sao',e:'🍮',need:{taosao:2,lua:1,dau:1},time:80,el:'Ánh Sáng',exp:70,sell:110,di:4},
+ // món khó từ cây quý: mỗi hệ một món
+ gasen:{n:'Gà Nướng Sen Lửa',e:'🍗',need:{senlua:1,ot:2,huong:1},time:90,el:'Lửa',exp:80,sell:170,di:8},
+ chetuyet:{n:'Chè Tuyết Ngàn Năm',e:'🍧',need:{tuyet:1,bacha:2,nam:1},time:90,el:'Băng',exp:80,sell:180,di:9},
+ comlinhchi:{n:'Cơm Linh Chi Rồng',e:'🍚',need:{linhchi:1,lua:2,dau:1},time:90,el:'Thảo Mộc',exp:80,sell:170,di:10}};
 // độ khó món: dùng nguyên liệu cao cấp (cây dài hạn / cây quý) thì nấu lâu hơn và canh lửa khó hơn
 const TIER=[null,{n:'Dễ',c:'#3fae4a',t:1,x:1},{n:'Vừa',c:'#e8961e',t:1.5,x:3},{n:'Khó',c:'#e2412e',t:2,x:5}];
 for(const r of Object.values(RECS)){const ks=Object.keys(r.need),L=ks.filter(k=>CROPS[k]&&CROPS[k].dh&&!isRC(k)).length;r.tier=ks.some(isRC)||L>=2?3:L?2:1;r.time*=TIER[r.tier].t;r.exp=Math.round(r.exp*TIER[r.tier].x)}
@@ -2248,10 +2252,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 
 // ---------- icon vẽ tay ----------
 const GI=(src,c='gi')=>`<img class="${c}" src="${src}" alt="">`;
-const itIc=(t,k)=>t==='r'&&RECS[k]&&RECS[k].di!==undefined?dTag(k,'gi'):t!=='r'&&CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'gi'):GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
+const itIc=(t,k)=>t!=='r'&&isRC(k)?cropTag(k,3,'gi'):t==='r'&&RECS[k]&&RECS[k].di!==undefined?dTag(k,'gi'):t!=='r'&&CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'gi'):GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
 const CIC=new Set(['bacha','dau','dien','huong','keobong','lua','nam','ot','truongsinh']);
 const dIc=(k,c='dii')=>RECS[k]?(RECS[k].di!==undefined?dTag(k,c):GI(`img/it/r-${k}.webp`,c)):'🍲';
-const dTag=(k,c)=>`<img class="${c}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:url(img/w/nd.webp) ${(RECS[k].di/7*100).toFixed(3)}% 0/800% 100% no-repeat">`;
+const dTag=(k,c)=>`<img class="${c}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:url(img/w/nd.webp?v=2) ${(RECS[k].di/10*100).toFixed(3)}% 0/1100% 100% no-repeat">`;
 const cpIc=(k,c='cii')=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,c):CIC.has(k)?GI(`img/it/c-${k}.webp`,c):isRC(k)?cropTag(k,3,c):(CROPS[k]?CROPS[k].e:'');
 const cIc=k=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'cii'):CIC.has(k)?GI(`img/it/c-${k}.webp`,'cii'):(CROPS[k]?CROPS[k].e:'');
 const XU=GI('img/ui/ic-xu.webp','mi2'),SAO=GI('img/ui/ic-sao.webp','mi2');
