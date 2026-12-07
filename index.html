@@ -1440,7 +1440,16 @@ const RECS={
  xien:{n:'Thịt Xiên Ớt Rồng',e:'🍢',need:{ot:2,huong:1},time:30,el:'Lửa',exp:30,sell:40},
  sup:{n:'Súp Nấm Tuyết Lạnh',e:'🍲',need:{nam:2,bacha:1},time:45,el:'Băng',exp:40,sell:52},
  tra:{n:'Trà Sấm Sét Sủi Bọt',e:'🧋',need:{bacha:1,dien:2},time:45,el:'Điện',exp:40,sell:58},
- tart:{n:'Bánh Tart Tinh Vân',e:'🥧',need:{truongsinh:1,keobong:1,dau:1},time:70,el:'Ánh Sáng',exp:60,sell:95}};
+ tart:{n:'Bánh Tart Tinh Vân',e:'🥧',need:{truongsinh:1,keobong:1,dau:1},time:70,el:'Ánh Sáng',exp:60,sell:95},
+ // món mới: ảnh trong img/w/nd.webp (di = vị trí)
+ comchien:{n:'Cơm Chiên Ớt Rồng',e:'🍛',need:{lua:2,ot:1},time:25,el:'Lửa',exp:25,sell:28,di:5},
+ kemdau:{n:'Kem Dâu Bạc Hà',e:'🍨',need:{dau:2,bacha:1},time:30,el:'Băng',exp:30,sell:36,di:6},
+ launam:{n:'Lẩu Nấm Sấm Sét',e:'🫕',need:{nam:2,dien:1},time:60,el:'Điện',exp:50,sell:72,di:7},
+ supbingo:{n:'Súp Bí Ngô Mây',e:'🎃',need:{bingo:2,lua:1},time:50,el:'Thảo Mộc',exp:45,sell:60,di:0},
+ nuocduahau:{n:'Nước Dưa Hấu Lửa',e:'🍹',need:{duahau:2,ot:1},time:45,el:'Lửa',exp:45,sell:60,di:1},
+ goicarot:{n:'Gỏi Cà Rốt Băng',e:'🥗',need:{carot:2,bacha:1},time:50,el:'Băng',exp:45,sell:62,di:2},
+ bapnuong:{n:'Bắp Nướng Sấm Sét',e:'🌽',need:{ngo:2,huong:1},time:55,el:'Điện',exp:50,sell:70,di:3},
+ banhtao:{n:'Bánh Táo Ánh Sao',e:'🍮',need:{taosao:2,lua:1,dau:1},time:80,el:'Ánh Sáng',exp:70,sell:110,di:4}};
 const MIG={sao:'truongsinh'};
 const SPE=[
  ['mam-may','Mầm Mây',['Thảo Mộc'],40,20,'banhmay'],['ot-do','Ớt Đỏ',['Lửa'],40,20,'xien'],
@@ -2216,9 +2225,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 
 // ---------- icon vẽ tay ----------
 const GI=(src,c='gi')=>`<img class="${c}" src="${src}" alt="">`;
-const itIc=(t,k)=>t!=='r'&&CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'gi'):GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
+const itIc=(t,k)=>t==='r'&&RECS[k]&&RECS[k].di!==undefined?dTag(k,'gi'):t!=='r'&&CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'gi'):GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
 const CIC=new Set(['bacha','dau','dien','huong','keobong','lua','nam','ot','truongsinh']);
-const dIc=(k,c='dii')=>RECS[k]?GI(`img/it/r-${k}.webp`,c):'🍲';
+const dIc=(k,c='dii')=>RECS[k]?(RECS[k].di!==undefined?dTag(k,c):GI(`img/it/r-${k}.webp`,c)):'🍲';
+const dTag=(k,c)=>`<img class="${c}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:url(img/w/nd.webp) ${(RECS[k].di/7*100).toFixed(3)}% 0/800% 100% no-repeat">`;
 const cpIc=(k,c='cii')=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,c):CIC.has(k)?GI(`img/it/c-${k}.webp`,c):isRC(k)?cropTag(k,3,c):(CROPS[k]?CROPS[k].e:'');
 const cIc=k=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'cii'):CIC.has(k)?GI(`img/it/c-${k}.webp`,'cii'):(CROPS[k]?CROPS[k].e:'');
 const XU=GI('img/ui/ic-xu.webp','mi2'),SAO=GI('img/ui/ic-sao.webp','mi2');
