@@ -1224,6 +1224,7 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 .bkb:not(:disabled){animation:bkp 2s ease-in-out infinite}@keyframes bkp{50%{scale:1.04}}
 .rtier{display:inline-block;color:#fff;font-size:12px;font-weight:900;padding:1px 7px;border-radius:8px;vertical-align:1px;text-shadow:0 1px 0 #0004;white-space:nowrap}
 #fireg .fgt .rtier{font-size:15px;vertical-align:3px}
+#fireg .fgti{width:40px;height:40px;object-fit:contain;vertical-align:-10px;filter:drop-shadow(0 2px 0 #0004)}#fireg .fgdi{width:64px;height:64px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -2666,12 +2667,12 @@ document.addEventListener('click',e=>{
 
 // ---------- mini-game canh lửa khi nấu ----------
 const FIREQ=[{y:-1,t:1,m:'Lửa thất thường, hơi khét:'},{y:0,t:1,m:'Bắt đầu nấu'},{y:0,t:.75,m:'Lửa đều tay! Nấu nhanh hơn:'},{y:1,t:.5,m:'🔥 Canh lửa hoàn hảo! Nấu nhanh gấp đôi:'}];
-function fireGame(r,done){
+function fireGame(r,done){const rk=Object.keys(RECS).find(x=>RECS[x]===r);
  const hd=S.helper&&dragonById(S.helper),help=hd&&!hd.egg?.025:0,diff=((r.tier||1)-1)/2,W=.15-.065*diff+help,DUR=12+3*diff,SPD=1+.7*diff;
  const ov=document.createElement('div');ov.id='fireg';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Canh lửa nấu '+r.n);
- ov.innerHTML=`<div class="fgbox"><div class="fgt ol">🔥 Canh lửa · ${r.e} ${r.n} ${tierTag(r)}</div>
+ ov.innerHTML=`<div class="fgbox"><div class="fgt ol">🔥 Canh lửa · ${dIc(rk,'fgti')} ${r.n} ${tierTag(r)}</div>
  <div class="fgtime"><i></i></div>
- <div class="fgmain"><div class="fgpot"><div class="fgglow"></div><img src="img/ui/noi.webp" alt=""><div class="fgfl">${'<b></b>'.repeat(7)}</div><div class="fgbub">${'<i></i>'.repeat(6)}</div><div class="fgsm">${'<i></i>'.repeat(4)}</div><div class="fgdish">${r.e}</div></div>
+ <div class="fgmain"><div class="fgpot"><div class="fgglow"></div><img src="img/ui/noi.webp" alt=""><div class="fgfl">${'<b></b>'.repeat(7)}</div><div class="fgbub">${'<i></i>'.repeat(6)}</div><div class="fgsm">${'<i></i>'.repeat(4)}</div><div class="fgdish">${dIc(rk,'fgdi')}</div></div>
  <div class="fgg"><span class="ol">Cháy!</span><div class="fgbar"><div class="fgz"></div><div class="fgn"></div></div><span class="ol">Tắt lửa</span></div></div>
  <div class="fgq"><i></i><b style="left:30%">⭐</b><b style="left:55%">⭐⭐</b><b style="left:80%">⭐⭐⭐</b></div>
  <div class="fgtip">Giữ nút (hoặc phím Cách) để thổi lửa. Giữ kim trong <b style="color:#3fbf4a">vùng xanh</b>!${r.tier>1?`<br><small>Nguyên liệu cao cấp: lửa khó canh hơn, bỏ qua sẽ bị khét.${r.tier===3?' Hoàn hảo được +2 phần!':''}</small>`:''}${help?` <br>🐲 ${SPK[hd.k].n} phụ bếp: vùng xanh rộng hơn.`:''}</div>
