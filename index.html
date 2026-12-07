@@ -1006,6 +1006,7 @@ body.pfsave .drg.rare .ring{opacity:.9!important}
 .drg .wf i.wg.wl{animation-name:wgfL}
 .spot.cave{width:150px;height:120px}.spot.cave.hot{background:none}.spot.cave .cvh{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-style:normal;font-size:26px;filter:drop-shadow(0 2px 2px #0006)}.spot.cave.hot .pill{bottom:-4px}.spot.cave img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px #0004)}.spot.cave .pill{bottom:-6px;background:#ff7ab8;color:#fff}
 body.pfsave .drg:is(.st-idle,.st-look,.st-yawn,.st-wake,.st-eat) .wf i.wg{animation-duration:calc(var(--wd,.6s)*2.2)}body.pfsave .drg.st-sleep .wf i.wg{animation-play-state:paused}
+.drg .fx i.ic{text-shadow:none;margin-left:-27px}.drg .fx i.ic img{width:54px;height:54px;display:block;filter:drop-shadow(0 2px 1px #0005)}
 </style>
 </head>
 <body>
@@ -3644,7 +3645,7 @@ const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
 (()=>{const c0=PF.cover;PF.cover=()=>c0()||!!document.getElementById('fireg')})();
 PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
 // rồng bớt hoạt động trên điện thoại + thỉnh thoảng chơi với nhau
-{const b0=brain;let meetT=0;const FREE=/^(idle|look|happy)$/;
+{const b0=brain;let meetT=0;const fxIc=(a,n,dx)=>{if(PF.cover()||!a.el||!a.el.isConnected)return;const i=document.createElement('i');i.className='ic';i.innerHTML=`<img src="img/fx/${n}.svg" alt="">`;i.style.setProperty('--dx',(dx??0)+'px');i.style.left=rnd(-8,8)+'px';a.el.querySelector('.fx').appendChild(i);setTimeout(()=>i.remove(),1700)};['tim','noi','cuoi','hat','sang'].forEach(n=>{new Image().src='img/fx/'+n+'.svg'});const FREE=/^(idle|look|happy)$/;
  const freeDr=(a)=>!a.helper&&!a.goPerch&&!a.alt&&!a.meetP&&!a.meetBy&&FREE.test(a.state);
  function tryMeet(a){if(performance.now()-meetT<30000||a.helper)return false;const L=[...ACT.values()].filter(b=>b!==a&&b.el&&b.el.isConnected&&freeDr(b));if(!L.length)return false;
   const b=L[Math.floor(Math.random()*L.length)],sd=a.x<b.x?-1:1,gap=((a.H||80)+(b.H||80))*.42,p=clampWalk(b.x+sd*gap,b.y);
@@ -3652,9 +3653,9 @@ PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
  function doMeet(a){const b=a.meetP;a.meetP=null;if(!b)return false;b.meetBy=null;
   if(!b.el||!b.el.isConnected||b.state!=='idle'||Math.hypot(a.x-b.x,a.y-b.y)>((a.H||80)+(b.H||80))*1.1)return false;
   a.dir=b.x>a.x?1:-1;b.dir=-a.dir;const k=Math.floor(Math.random()*3);
-  if(k===0){setState(a,'happy',1700);setState(b,'happy',1700);fx(a,'💕',0);fx(b,'💕',0)}
-  else if(k===1){a.next='happy';b.next='happy';setState(a,'look',1600);setState(b,'look',1600);fx(a,'💬',0);setTimeout(()=>{if(b.el&&b.el.isConnected)fx(b,'😆',0)},700)}
-  else{setState(a,'happy',1700);b.next='happy';setState(b,'look',1600);fx(a,'🎵',0);fx(b,'✨',0)}
+  if(k===0){setState(a,'happy',1700);setState(b,'happy',1700);fxIc(a,'tim',0);fxIc(b,'tim',0)}
+  else if(k===1){a.next='happy';b.next='happy';setState(a,'look',1600);setState(b,'look',1600);fxIc(a,'noi',0);setTimeout(()=>fxIc(b,'cuoi',0),700)}
+  else{setState(a,'happy',1700);b.next='happy';setState(b,'look',1600);fxIc(a,'hat',0);fxIc(b,'sang',0)}
   return true}
  brain=function(a){
   if(a.meetP&&a.state==='walk'&&doMeet(a))return;a.meetP=null;
