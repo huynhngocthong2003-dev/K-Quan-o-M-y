@@ -1048,6 +1048,9 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 @keyframes dgo{to{scale:1.6;opacity:0}}
 #stage.dshk #scDao{animation:dshk .3s linear}
 @keyframes dshk{25%{translate:3px 0}50%{translate:-3px 1px}75%{translate:2px -1px}}
+.drg .srpw{position:absolute;inset:0;pointer-events:none}
+.drg .srpw i{position:absolute;left:0;right:0;background-repeat:no-repeat;will-change:transform}
+.drg .lv:has(.srpw)>img,.drg:has(.srpw) .sdw{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -1673,7 +1676,7 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
     if(n-(a.fxT||0)>900){a.fxT=n;fx(a,['🪶','✨','💨'][Math.floor(Math.random()*3)],rnd(-30,30))}
     if(u>=1){a.alt=0;a.perch=null;setState(a,'plop',450);a.next='happy';fx(a,'💫',0)}}
    else if(a.state==='perch'){if(n>a.until){const d=Math.random()<.5?1:-1;a.jx0=a.x;a.jx1=a.x+d*rnd(40,70);a.ja0=a.alt;a.ja1=0;a.jh=30;a.j0=n;a.jd=650+a.alt*2;a.dir=d;setState(a,'pdown',1e9)}else if(n-a.fxT>2600){a.fxT=n;fx(a,['❤️','🎵','✨','😊'][Math.floor(Math.random()*4)])}}
-   else if(a.state==='walk'||a.state==='fly'){if(a.state==='walk')stuckChk(a,n);const fly=a.state==='fly';if(fly)a.alt+=(70-a.alt)*Math.min(1,dt*2.2);const fr=!fly&&a.k==='ech-com';if(fr)a.hq=(a.hq||0)+dt/(.62+.04*a.stg);const d=fr?steer(a,a.tx,a.ty,(a.hq%1)<.55?150+a.stg*10:0,dt,14,10):steer(a,a.tx,a.ty,fly?100:44+a.stg*6,dt);if(d<4&&Math.hypot(a.vx,a.vy)<20){a.vx=a.vy=0;if(fly){a.state='land'}else brain(a)}}
+   else if(a.state==='walk'||a.state==='fly'){if(a.state==='walk')stuckChk(a,n);const fly=a.state==='fly';if(fly)a.alt+=(70-a.alt)*Math.min(1,dt*2.2);const fr=!fly&&gaitOf(a)==='hop';if(fr)a.hq=(a.hq||0)+dt/(.62+.04*a.stg);const d=fr?steer(a,a.tx,a.ty,(a.hq%1)<.55?150+a.stg*10:0,dt,14,10):steer(a,a.tx,a.ty,fly?100:(44+a.stg*6)*(gaitOf(a)==='slither'?.75:1),dt);if(d<4&&Math.hypot(a.vx,a.vy)<20){a.vx=a.vy=0;if(fly){a.state='land'}else brain(a)}}
    else if(a.state==='play'&&a.toy){const d=steer(a,a.toy.x,a.toy.y,72+a.stg*8,dt,14);if(d<=(a.H||80)*.35)kickToy(a)}
    else if(a.state==='play'){setState(a,'happy',1700)}
    else if(a.state==='gofood'&&a.food){const d=steer(a,a.food.x-(a.food.x>=a.x?1:-1)*(a.H||80)*.32,a.food.y,60+a.stg*6,dt,25);if(d<6)eatFood(a)}
@@ -1692,7 +1695,7 @@ function tick(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
    if(!a.alt&&!/^(held|drop|swim|shake|fly|land|cook|fall|fwait|flyup|bup|bdown)$/.test(a.state)){avoidObs(a);if(a.state==='walk'&&inObs(a.tx,a.ty)){const q=outObs(a.tx,a.ty);a.tx=q[0];a.ty=q[1]}}
    const dep=a.state==='held'||a.state==='drop'?1:Math.max(.82,Math.min(1.06,.82+.24*(a.y-(WALK.cy-WALK.ry))/(2*WALK.ry)));a.el.style.transform=`translate(${f1(a.x)}px,${f1(a.y)}px) scale(${dep.toFixed(3)})`;
    const want=a.dir*(a.face||1);if(a.sxT===undefined){a.sx0=a.sxT=a.sxv=want;a.turnT=-1e9}if(want!==a.sxT){a.sx0=a.sxv;a.sxT=want;a.turnT=n;if(a.state!=='held'&&a.state!=='swim'&&n-(a.dustT||0)>900){a.dustT=n;fx(a,'💨',-a.dir*20)}}const tp=Math.min(1,(n-a.turnT)/380),te=(1-Math.cos(Math.PI*tp))/2;let sxv=a.sx0+(a.sxT-a.sx0)*te;if(Math.abs(sxv)<.14)sxv=(sxv<0||(sxv===0&&a.sxT<0)?-1:1)*.14;if(tp>=1)sxv=a.sxT;a.sxv=sxv;const tsy=1+.06*Math.sin(tp*Math.PI);
-   const an=a.el.querySelector('.anim');if(a.state==='walk'&&a.k==='ech-com'){const q=(a.hq||0)%1,hh=a.H||80,sg=(a.vx||0)<0?-1:1;let tr;if(q<.55){const u=q/.55,j=Math.sin(u*Math.PI);tr=`translateY(${f1(-j*hh*.42)}px) rotate(${((u-.5)*18*sg).toFixed(1)}deg) scale(${(1-.06*j).toFixed(3)},${(1+.09*j).toFixed(3)})`}else{const u=(q-.55)/.45,k=Math.sin(u*Math.PI);tr=`scale(${(1+.12*k).toFixed(3)},${(1-.14*k).toFixed(3)})`}an.style.transform=tr;a.anT=1}else if(a.state==='walk'||a.state==='play'||a.state==='gofood'){const v=Math.hypot(a.vx||0,a.vy||0);a.ph=(a.ph||0)+v*dt*.085;if(a.legs&&a.el.classList.contains('hl')){const sn=Math.sin(a.ph),cs=Math.cos(a.ph),m=Math.min(1,v/30),hh=a.H||80;for(const l of a.legs){const g=l.dataset.g==='1'?-1:1;l.style.transform=`translate(${f1(g*cs*hh*.012*m)}px,${f1(-Math.max(0,g*sn)*hh*(a.legH||.8)*.06*m)}px)`}}const bob=Math.abs(Math.sin(a.ph)),hh=(a.H||80);a.lean=(a.lean||0)+((a.vx||0)/(a.state==='play'?14:20)-(a.lean||0))*Math.min(1,dt*5);an.style.transform=`translateY(${f1(-bob*hh*.07*Math.min(1,v/30))}px) rotate(${(Math.sin(a.ph*2)*2.5*Math.min(1,v/30)+Math.max(-5,Math.min(5,a.lean))).toFixed(2)}deg) scale(${(1+.03*(1-bob)).toFixed(3)},${(1-.03*(1-bob)).toFixed(3)})`;a.anT=1}else if(a.anT){an.style.transform='';a.anT=0}a.el.style.zIndex=Math.round(a.y);
+   const an=a.el.querySelector('.anim');if(a.state==='walk'&&gaitOf(a)==='hop'){const q=(a.hq||0)%1,hh=a.H||80,sg=(a.vx||0)<0?-1:1;let tr;if(q<.55){const u=q/.55,j=Math.sin(u*Math.PI);tr=`translateY(${f1(-j*hh*.42)}px) rotate(${((u-.5)*18*sg).toFixed(1)}deg) scale(${(1-.06*j).toFixed(3)},${(1+.09*j).toFixed(3)})`}else{const u=(q-.55)/.45,k=Math.sin(u*Math.PI);tr=`scale(${(1+.12*k).toFixed(3)},${(1-.14*k).toFixed(3)})`}an.style.transform=tr;a.anT=1}else if(a.state==='walk'&&gaitOf(a)==='slither'){const v=Math.hypot(a.vx||0,a.vy||0),m=Math.min(1,v/25);a.ph=(a.ph||0)+v*dt*.07;const w=Math.sin(a.ph);an.style.transform=`translateY(${f1(-Math.abs(Math.cos(a.ph))*(a.H||80)*.025*m)}px)`;a.anT=1}else if(a.state==='walk'||a.state==='play'||a.state==='gofood'){const v=Math.hypot(a.vx||0,a.vy||0);a.ph=(a.ph||0)+v*dt*.085;if(a.legs&&a.el.classList.contains('hl')){const sn=Math.sin(a.ph),cs=Math.cos(a.ph),m=Math.min(1,v/30),hh=a.H||80;for(const l of a.legs){const g=l.dataset.g==='1'?-1:1;l.style.transform=`translate(${f1(g*cs*hh*.012*m)}px,${f1(-Math.max(0,g*sn)*hh*(a.legH||.8)*.06*m)}px)`}}const bob=Math.abs(Math.sin(a.ph)),hh=(a.H||80);a.lean=(a.lean||0)+((a.vx||0)/(a.state==='play'?14:20)-(a.lean||0))*Math.min(1,dt*5);an.style.transform=`translateY(${f1(-bob*hh*.07*Math.min(1,v/30))}px) rotate(${(Math.sin(a.ph*2)*2.5*Math.min(1,v/30)+Math.max(-5,Math.min(5,a.lean))).toFixed(2)}deg) scale(${(1+.03*(1-bob)).toFixed(3)},${(1-.03*(1-bob)).toFixed(3)})`;a.anT=1}else if(a.anT){an.style.transform='';a.anT=0}a.el.style.zIndex=Math.round(a.y);
    if(a.stg>1&&n-(a.pT||0)>PRATE[a.stg]){a.pT=n;particle(a)}if(a.stg===4||a.state==='fly'){const u=a.up||(a.up=a.el.querySelector('img.up')),m=a.im0||(a.im0=a.el.querySelector('img'));if(u.getAttribute('src')!==m.getAttribute('src'))u.src=m.getAttribute('src')}const body=a.el.querySelector('.body');a.tilt=(a.tilt||0)+(((a.state==='fly'?Math.max(-9,Math.min(9,(a.vx||0)/11)):0))-(a.tilt||0))*Math.min(1,dt*4);const ty_=`translateY(${f1(-a.alt-(tp<1?Math.sin(tp*Math.PI)*(a.H||80)*.12:0))}px) rotate(${a.tilt.toFixed(2)}deg) `;if(P25.has(a.k)){const th=Math.acos(Math.max(-1,Math.min(1,sxv)))*57.3+Math.sin(n/900+(a.id||0))*6;body.style.transform=ty_+`perspective(700px) rotateY(${th.toFixed(1)}deg) scale(1,${tsy.toFixed(3)})`;if(a.shd){const c=Math.cos(th/57.3),l=Math.max(0,Math.min(1,.5+c*.9));a.shd[0].style.opacity=l.toFixed(2);a.shd[1].style.opacity=(1-l).toFixed(2)}
     const ss=a.ssi||(a.ssi=a.el.querySelector('.ssw img')),m0=a.im0||(a.im0=a.el.querySelector('.lv img'));if(ss.getAttribute('src')!==m0.getAttribute('src'))ss.src=m0.getAttribute('src');const k=Math.max(.25,1-a.alt/110);ss.parentNode.style.transform=`skewX(40deg) scale(${(Math.sign(sxv)*k).toFixed(3)},${(.3*k).toFixed(3)})`;ss.style.opacity=(.28*k).toFixed(2)}
    else body.style.transform=ty_+`scale(${sxv.toFixed(3)},${tsy.toFixed(3)})`;
@@ -3714,7 +3717,7 @@ PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
   else{setState(a,'happy',1700);b.next='happy';setState(b,'look',1600);fxIc(a,'hat',0);fxIc(b,'sang',0)}
   return true}
  brain=function(a){
-  if(a.meetP&&a.state==='walk'&&doMeet(a))return;a.meetP=null;
+  if(a.meetP&&(a.state==='walk'||a.state==='idle')&&doMeet(a))return;a.meetP=null;
   if(a.helper||a.goPerch||a.state==='yawn'||a.state==='sleep'||a.state==='wake')return b0(a);
   const id=document.body.classList.contains('pfidle');
   if(Math.random()<(id?.5:.3))return setState(a,'idle',rnd(3000,6000));
@@ -3822,14 +3825,14 @@ window.duoStart=function(a,b){if(a.duo||b.duo||a.helper||b.helper)return false;c
  else if(k==='gift'){setState(a,'happy',1e9);setState(b,'look',1e9);D.it=['🌸','🍓','🍬','🎁','⭐','🍀','🌼','🍪'][Math.floor(Math.random()*8)]}
  else{setState(a,'look',1e9);setState(b,'look',1e9);fxIc(a,'hat',0)}
  return true};
-function duoEnd(D,ok){for(const x of [D.a,D.b]){if(x.duo!==D)continue;x.duo=null;x.vx=x.vy=0;if(ok&&x.el&&x.el.isConnected&&!DUO_BAD.test(x.state))setState(x,'happy',1700);else if(x.el&&x.el.isConnected&&!DUO_BAD.test(x.state))setState(x,'idle',rnd(800,1600))}
+function duoEnd(D,ok){for(const x of [D.a,D.b]){if(x.duo!==D)continue;x.duo=null;x.vx=x.vy=0;if(x.alt>0&&x.el&&x.el.isConnected&&!DUO_BAD.test(x.state)){setState(x,'land',1e9);continue}if(ok&&x.el&&x.el.isConnected&&!DUO_BAD.test(x.state))setState(x,'happy',1700);else if(x.el&&x.el.isConnected&&!DUO_BAD.test(x.state))setState(x,'idle',rnd(800,1600))}
  if(D.ball){const e=D.ball;D.ball=null;e.style.transition='opacity .4s';e.style.opacity=0;setTimeout(()=>e.remove(),450)}
  if(ok&&Math.random()<.3)duoGift((D.a.x+D.b.x)/2,(D.a.y+D.b.y)/2+10)}
 function duoFly(t,x0,y0,x1,y1,h,ms,cls){const e=document.createElement('div');e.className='dfly '+(cls||'');e.textContent=t;$('actors').appendChild(e);const t0=performance.now();
  const f=()=>{const u=Math.min(1,(performance.now()-t0)/ms);e.style.transform=`translate(${(x0+(x1-x0)*u).toFixed(1)}px,${(y0+(y1-y0)*u-Math.sin(u*Math.PI)*h).toFixed(1)}px)`;e.style.zIndex=Math.round(Math.max(y0,y1))+5;if(u<1)requestAnimationFrame(f);else setTimeout(()=>e.remove(),120)};f()}
 function duoTick(x,n,dt){const D=x.duo;if(!D)return false;const A=D.a,B=D.b,o=x===A?B:A;
  if(!o.el||!o.el.isConnected||o.duo!==D||DUO_BAD.test(x.state)||DUO_BAD.test(o.state)){duoEnd(D,false);return false}
- if(x!==A)return true;const t=n-D.t0,H=(A.H||80);
+ if(x!==A)return true;const t=n-D.t0,H=(A.H||80);for(const q of [A,B]){if(q.state==='fly')q.alt+=(55-q.alt)*Math.min(1,dt*2.2);else if(q.alt>0)q.alt=Math.max(0,q.alt-140*dt);if(q.state==='walk'&&gaitOf(q)==='hop')q.hq=(q.hq||0)+dt/.66}
  if(D.k==='chase'){const run=D.run||A,ch=run===A?B:A;if(!D.rt||n>D.rt){D.rt=n+1100;let best=null,bd=-1;for(let i=0;i<6;i++){const p=rndPt(),d=Math.hypot(p[0]-ch.x,p[1]-ch.y);if(d>bd&&Math.hypot(p[0]-run.x,p[1]-run.y)<260){bd=d;best=p}}if(best){run.tx=best[0];run.ty=best[1]}}
   steer(run,run.tx,run.ty,105,dt,20);steer(ch,run.x,run.y,92,dt,8);
   if(n-D.fxT>900){D.fxT=n;fx(run,Math.random()<.5?'💨':'😆',-run.dir*18);if(Math.random()<.4)fx(ch,'❗',0)}
@@ -3863,6 +3866,29 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dgift]');i
  floatAt(t,m);toast('🎁 Quà hai bạn rồng để lại: '+m+'!');t.classList.add('open');setTimeout(()=>t.remove(),450);change()},true);
 // ---------- Rồng đi: bỏ cắt mảnh chân/đuôi (dễ lệch, nhìn vỡ hình), đi bằng cả thân nhún nhảy ----------
 legSet=function(a){const f=a.el.querySelector('.lf');if(f)f.remove();a.legs=null;return false};
+// ---------- Cách di chuyển theo loài: rồng lớn có cánh thì bay, rồng không cánh nhảy kiểu ếch hoặc trườn ----------
+const SERP=new Set(['thanh-long','giao-long','xa-long']);
+function gaitOf(a){if(a.k==='ech-com')return 'hop';if(SERP.has(a.k))return 'slither';if(!WING[a.k+'-'+a.stg])return 'hop';return a.stg>=3?'fly':'walk'}
+canFly=function(a){const g=gaitOf(a);return a.stg>=2&&(g==='fly'||g==='walk')};
+{const ss=setState;setState=function(a,s,...r){if(s==='walk'&&a.k&&a.stg>=3&&gaitOf(a)==='fly')s='fly';return ss(a,s,...r)}}
+// ---------- Đảo Rồng: nhận biết nước/bờ theo màu ảnh nền (không theo hình bầu dục ước lượng) ----------
+{let MK=null;const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=320;c.height=180;const g=c.getContext('2d');g.drawImage(img,0,0,320,180);const d=g.getImageData(0,0,320,180).data,m=new Uint8Array(320*180);
+  for(let i=0;i<m.length;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];m[i]=(b>r+28&&b>gg-6)?0:1}
+  // bỏ đốm lẻ: ô đất phải có ít nhất 5/9 ô xung quanh là đất
+  const m2=new Uint8Array(m.length);for(let y=1;y<179;y++)for(let x=1;x<319;x++){let n=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)n+=m[(y+j)*320+x+i];m2[y*320+x]=n>=5?1:0}MK=m2}catch(e){MK=null}};img.src='img/bg-dao.webp';
+ const o=onLand;onLand=function(x,y,k){if(cur()==='dao'&&MK&&$('bgDao').style.display!=='none'){if(!o(x,y,1.2))return false;const X=Math.max(0,Math.min(319,Math.round(x/4))),Y=Math.max(0,Math.min(179,Math.round(y/4)));return !!MK[Y*320+X]}return o(x,y,k)}}
+// ---------- Rồng Phương Đông: thân uốn lượn như sóng (cắt hình thành lát ngang, mỗi lát lệch theo sóng chạy từ đầu xuống đuôi) ----------
+{const N=10;let lt=0;
+ function srpEl(a){const lv=a.el.querySelector('.lv'),im=lv&&lv.querySelector(':scope>img');if(!im)return null;const W=lv.clientWidth,H=lv.clientHeight,src=im.getAttribute('src');if(!W||!H||!src)return null;
+  let w=lv.querySelector('.srpw');const key=W+'x'+H;if(!w||w.dataset.k!==key){if(w)w.remove();w=document.createElement('div');w.className='srpw';w.dataset.k=key;const sh=H/N;let h='';
+   for(let i=0;i<N;i++)h+=`<i style="top:${(i*sh).toFixed(2)}px;height:${(sh+1.2).toFixed(2)}px;background-size:${W}px ${H}px;background-position:0 ${(-i*sh).toFixed(2)}px"></i>`;w.innerHTML=h;lv.appendChild(w);a.sL=[...w.children]}
+  if(w.dataset.s!==src){w.dataset.s=src;for(const e of a.sL)e.style.backgroundImage=`url("${src}")`}return w}
+ const f=tick;tick=function(t){const r=f(t),dt=Math.min(.05,Math.max(0,(t-(lt||t))/1000));lt=t;if(scene!=='dao'||document.hidden)return r;
+  for(const a of ACT.values()){if(!SERP.has(a.k)||!a.el)continue;if(!srpEl(a))continue;const v=Math.hypot(a.vx||0,a.vy||0),mv=a.state==='walk'&&v>5,W=a.el.clientWidth||80;
+   a.sw=(a.sw||0)+dt*(mv?7:a.state==='sleep'?0:2.2);const amp=W*(mv?.045:.025);
+   for(let i=0;i<N;i++){const q=i/(N-1);a.sL[i].style.transform=`translateX(${(amp*(.2+.8*q)*Math.sin(a.sw-i*.8)).toFixed(2)}px)`}
+   if(mv){const c=Math.cos(a.sw*.45);a.x+=(-(a.vy||0)/v)*c*v*.5*dt;a.y+=((a.vx||0)/v)*c*v*.22*dt}}
+  return r}}
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
