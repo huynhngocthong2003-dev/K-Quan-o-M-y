@@ -1121,6 +1121,92 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 
 /* nền đấu boss phủ kín màn hình rộng */
 #arena .world>.abg{left:calc(-1*var(--ox,0px));right:calc(-1*var(--ox,0px))}
+
+/* đấu rồng toàn màn hình */
+#sheet.btf{left:0;top:0;width:100%;height:100%;max-height:none;border-radius:0;border:0;padding:0;background:#1a1030;box-shadow:none}
+#sheet.btf.on{transform:none}
+#sheet.btf header{display:none}
+#sheet.btf .x{right:18px;top:16px;width:46px;height:46px;font-size:20px}
+#sheet.btf .body{padding:0;overflow:hidden;display:block;height:100%;position:relative}
+#sheet.btf .bt.bfull{position:absolute;inset:0;height:auto;border:0;border-radius:0;background-size:cover;background-position:center 60%}
+#sheet.btf .bt.bfull .blog{top:16px;font-size:17px;z-index:5;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+#sheet.btf .bt.bfull .vs{top:46%;font-size:64px;opacity:.9;z-index:1}
+#sheet.btf .bq{position:absolute;left:50%;top:56px;transform:translateX(-50%);margin:0;background:#0006;border-radius:16px;padding:2px 10px;color:#fff;z-index:6}
+#sheet.btf .bq .small{color:#fff}#sheet.btf .bq img{height:28px}
+#sheet.btf .bact{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;flex-wrap:nowrap;z-index:6}
+#sheet.btf .dlrx{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6}
+#sheet.btf .bend{font-size:24px;color:#fff;white-space:nowrap}
+.bab{display:flex;align-items:center;gap:0;height:58px;padding:0 18px 0 4px;border:0;border-radius:30px;font:inherit;font-weight:900;font-size:19px;color:#fff;cursor:pointer;background:linear-gradient(#5fd0ff,#1d8fd8);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #0c4a7a,0 0 0 3px #fff;text-shadow:0 2px 0 #0005;white-space:nowrap}
+.bab i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#dfe8ef);box-shadow:inset 0 -3px 0 #0002;font-size:26px;margin-right:10px;text-shadow:none}
+.bab.o{background:linear-gradient(#ffc14a,#ff7a1a);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #8a3a00,0 0 0 3px #fff}
+.bab.r{background:linear-gradient(#ff8ad0,#c2368a);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #6a1050,0 0 0 3px #fff}
+.bab.b{background:linear-gradient(#8ee07a,#2f9a4a);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #1a5a2a,0 0 0 3px #fff}
+.bab.g{background:linear-gradient(#8ee07a,#2f9a4a);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #1a5a2a,0 0 0 3px #fff}
+.bab.w{background:linear-gradient(#9aa6c0,#5a6688);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #2a3048,0 0 0 3px #fff}
+.bab:disabled{filter:grayscale(.8) brightness(.8);cursor:default}
+.bab:not(:disabled):active{translate:0 3px}
+/* rồng chính */
+.bt.bfull .bu.big{position:absolute;bottom:120px;width:340px;height:330px;display:block;z-index:3}
+.bt.bfull .bu.big.L{left:calc(50% - 470px)}.bt.bfull .bu.big.R{left:calc(50% + 130px)}
+.bt.bfull .bu.big .fw{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;animation:bidle 2.6s ease-in-out infinite}
+.bt.bfull .bu.big .fw img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #0006)}
+.bt.bfull .bu.big .bsh{position:absolute;left:15%;right:15%;bottom:-10px;height:30px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)}
+@keyframes bidle{50%{transform:scale(1.015,.985) translateY(2px)}}
+.bt.bfull .bu.big.L.lunge .fw{animation:bgL .55s ease-in-out}.bt.bfull .bu.big.R.lunge .fw{animation:bgR .55s ease-in-out}
+@keyframes bgL{40%{transform:translateX(170px) scale(1.08) rotate(4deg)}}@keyframes bgR{40%{transform:translateX(-170px) scale(1.08) rotate(-4deg)}}
+.bt.bfull .bu.big.hit .fw{animation:hit .4s}
+.bt.bfull .bu.big.guard .fw{animation:bguard .7s ease-out}
+@keyframes bguard{40%{transform:scale(.94,1.04);filter:drop-shadow(0 0 14px #7affb0) brightness(1.2)}}
+.bt.bfull .bu.big.dead .fw{opacity:.35;filter:grayscale(1)}
+.bt.bfull .bu.big .dmg{top:30%;font-size:34px;z-index:8}
+/* thẻ thông tin trên đầu */
+.bt.bfull .bcard{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:330px;padding:0;pointer-events:none}
+.bt.bfull .bu.R .bcard{flex-direction:row-reverse;text-align:right}
+.bt.bfull .bpt{position:relative;flex:none;width:86px;height:86px;border-radius:14px;background:linear-gradient(#ffe9a8,#f4b740);border:4px solid #fff;box-shadow:0 0 0 3px #3a2a10,0 4px 0 #0006;overflow:hidden}
+.bt.bfull .bu.R .bpt{background:linear-gradient(#ffc2c2,#e05a5a)}
+.bt.bfull .bpt img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;scale:1.5;transform-origin:50% 0}
+.bt.bfull .bpt b{position:absolute;left:4px;bottom:0;font-size:22px;color:#fff}
+.bt.bfull .bu.R .bpt b{left:auto;right:4px}
+.bt.bfull .bci{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bt.bfull .bci>b{font-size:22px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt.bfull .bst{color:#ffd23a;font-size:20px;letter-spacing:1px;text-shadow:0 2px 0 #7a4d00}.bt.bfull .bst i{font-style:normal;color:#2a2a3a;text-shadow:none}
+.bt.bfull .bci .hp{width:100%;height:20px;margin:0;border-radius:10px;border:3px solid #fff;background:#3a1a1a;box-shadow:0 2px 0 #0006}
+.bt.bfull .bci .hp i{background:linear-gradient(#b8ff6a,#36b82f)}
+.bt.bfull .bci .nm2{display:block;font-size:14px;color:#fff;font-weight:900;text-shadow:0 1px 2px #000}
+.bt.bfull .bci .bhpt{margin-top:-21px;text-align:center;font-size:13px;line-height:20px;position:relative}
+.bt.bfull .bu.act .bpt{box-shadow:0 0 0 3px #3a2a10,0 0 16px 6px #ffe27a}
+/* rồng dự bị */
+.bt.bfull .bres{position:absolute;top:170px;display:flex;flex-direction:column;gap:22px;z-index:4}
+.bt.bfull .bres.L{left:calc(28px + var(--sl,0px))}.bt.bfull .bres.R{right:calc(28px + var(--sr,0px))}
+.bt.bfull .bu.tile{position:relative;width:96px;display:flex;flex-direction:column;align-items:center}
+.bt.bfull .bu.tile .fw{width:96px;height:96px;border-radius:14px;border:4px solid #fff;background:linear-gradient(#ffe9a8,#f4b740);box-shadow:0 0 0 3px #3a2a10,0 4px 0 #0006;overflow:hidden;display:block}
+.bt.bfull .bu.R.tile .fw{background:linear-gradient(#ffc2c2,#e05a5a)}
+.bt.bfull .bu.tile .fw img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;scale:1.4;transform-origin:50% 0}
+.bt.bfull .bu.tile .tlv{position:absolute;right:6px;top:66px;font-size:20px;color:#fff}
+.bt.bfull .bu.tile .hp{width:90px;height:12px;margin-top:6px}
+.bt.bfull .bu.R.tile{cursor:pointer}.bt.bfull .bu.R.tile:hover .fw{box-shadow:0 0 0 3px #3a2a10,0 0 12px 4px #ff8a6a}
+.bt.bfull .bu.tile.dead{opacity:.45;filter:grayscale(1)}
+.bt.bfull .bu.tile.act .fw{box-shadow:0 0 0 3px #3a2a10,0 0 16px 6px #ffe27a}
+.bt.bfull .bu.tile .dmg{font-size:22px}
+/* thanh canh lực */
+.pmtr{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:10px;width:560px;padding:14px 20px 16px;border-radius:22px;background:#140c2ccc;border:3px solid #ffd23a;box-shadow:0 8px 0 #0006;animation:nbin .2s ease-out;cursor:pointer;touch-action:none}
+.pmlb{font-size:26px;font-weight:900;color:#fff;text-align:center;display:flex;flex-direction:column}.pmlb small{font-size:14px;color:#ffe9a8;font-weight:800}
+.pmbar{position:relative;width:100%;height:34px;border-radius:17px;border:3px solid #fff;background:linear-gradient(90deg,#e8412e,#ff8a3a 30%,#ff8a3a 70%,#e8412e);overflow:hidden}
+.pmbar .pz{position:absolute;top:0;bottom:0}
+.pmbar .pz.y{left:30%;right:30%;background:#ffd23a}
+.pmbar .pz.g{left:44%;right:44%;background:#4adf5a;box-shadow:0 0 12px #8aff8a}
+.pmn{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #1a1030,0 0 10px #fff}
+.pmtr.st .pmn{background:#fff}
+.pmtr.pf{border-color:#4adf5a}.pmtr.pf .pmlb{color:#8aff8a;animation:pmpop .5s}
+.pmtr.gd .pmlb{color:#ffd23a;animation:pmpop .5s}.pmtr.wk .pmlb{color:#ff8a6a}
+@keyframes pmpop{40%{transform:scale(1.25)}}
+
+.bt.bfull .bu.big .fw img{height:100%!important;width:100%;max-height:none;max-width:none!important;object-fit:contain;object-position:50% 100%}
+.bt.bfull .bu.boss.big{width:400px}
+.bt.bfull .bu.tile .fw img{height:100%!important;max-width:none}
+#sheet.btf .bact{flex-wrap:nowrap!important;gap:8px!important}
+#sheet.btf .bact .bab{height:52px;font-size:17px;padding-right:14px}#sheet.btf .bact .bab i{width:44px;height:44px;font-size:22px;margin-right:8px}
+#stage:has(#sheet.btf.on) :is(.tipbub,.tipring){display:none!important}
 </style>
 </head>
 <body>
@@ -1891,12 +1977,20 @@ function arenaSheet(){const f=()=>{let h='';
   else{const R=rivals();if(!R.length)h+=`<div class="tile">Chọn đội trước đã.</div>`;R.forEach((r,i)=>{h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><b>👤 ${r.n}</b><span class="small">🏆 ${r.cup} cúp</span><div style="display:flex;gap:2px">${r.team.map(([k,lv])=>`<img src="img/t/${k}-${stageOf(lv)}.webp" alt="" style="height:38px">`).join('')}</div><span class="small">Cấp ~${r.team[0][1]} · lực chiến ${power(r.team.map(([k,lv])=>unit(k,lv)))}</span><button type="button" class="btn o" data-pvp="${i}" ${sel.length?'':'disabled'}>Thách đấu</button></div>`});
    h+=`</div><div class="small" style="text-align:center;margin-top:6px">Lực chiến đội bạn: <b>${power(myTeam().map(d=>unit(d.k,d.lv,true,d.id,false,myRole(d.id))))}</b>. Thắng +20 cúp và xu, thua −10 cúp. Đối thủ đổi mỗi giờ.</div><div>`}
   h+=`</div>`}
- $('shBody').innerHTML=h};openSheet('Hang Rồng · Đấu Rồng','',f);f()}
-function battleHtml(){const u=(x,i)=>`<button type="button" class="bu ${x.mine?'L':'R'} ${x.role==='tank'?'front':''} ${x.hp<=0?'dead':''} ${BT.turn===i&&x.mine&&!BT.end?'act':''} ${!x.mine&&BT.tgt===i&&!BT.end?'tgt':''} ${x.boss?'boss':''}" data-bu="${x.mine?'m':'e'}${i}" ${x.mine||x.hp<=0?'tabindex="-1"':''} aria-label="${esc(SPK[x.k].n)} ${x.mine?'của bạn':'địch'}, máu ${x.hp}/${x.max}"><span class="fw"><img src="img/t/${x.k}-${x.st}.webp" alt="" style="scale:${faceTo(x.k,x.st,x.mine?1:-1)} 1"></span><div class="hp"><i style="width:${Math.max(0,x.hp/x.max*100)}%"></i></div><span class="nm2">${x.role?ROLE[x.role].e:''}${x.bl?'<i class="blst">'+'★'.repeat(x.bl)+'</i>':''} ${ELE_FX[x.el]} ${esc(SPK[x.k].n)}${x.burn?' 🔥':''}${x.frz?' 🧊':''}</span><span class="nm2" style="opacity:.85">${Math.max(0,x.hp)}/${x.max}</span></button>`;
- const me=BT.turn>=0?BT.me[BT.turn]:null;let h=`<div class="bt" style="background-image:linear-gradient(#0000,#0003),url(${BT.bg})"><div class="blog">${BT.msg}</div><div class="side L">${BT.me.map(u).join('')}</div><div class="side R">${BT.en.map(u).join('')}</div><div class="vs">VS</div></div><div class="bq"><span class="small">⚡ Lượt tới:</span>${(BT.q||[]).filter(x=>x.hp>0).slice(0,6).map(x=>`<img src="img/t/${x.k}-${x.st}.webp" alt="" class="${x.mine?'m':'e'}">`).join('')}</div><div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap">`;
- if(BT.end)h+=`<b style="font-size:20px">${BT.end==='win'?'🏆 Chiến thắng! '+BT.rw:'💤 Thua rồi'+(BT.rw?' '+BT.rw:'')+'. Nuôi rồng mạnh hơn rồi thử lại nhé.'}</b><button type="button" class="btn g" data-bt-out>Về đấu trường</button>`;
- else if(me&&!BT.busy&&BT.turn>=0)h+=`<button type="button" class="btn o" data-bt="atk">⚔️ Tấn công</button><button type="button" class="btn g" data-bt="sk" ${me.cd>0?'disabled':''} title="${SKILL[me.el][1]}">${ELE_FX[me.el]} ${SKILL[me.el][0]}${me.cd>0?' ('+me.cd+')':''}</button><button type="button" class="btn w" data-bt="auto">${BT.auto?'⏸ Dừng tự động':'⏩ Tự động'}</button><button type="button" class="btn w" data-bt="run">🏃 Rút lui</button><span class="small">Chạm rồng địch để chọn mục tiêu</span>`;
- else h+=`<button type="button" class="btn w" data-bt="auto">${BT.auto?'⏸ Dừng tự động':'⏩ Tự động'}</button>`;
+ $('shBody').innerHTML=h;$('sheet').classList.toggle('btf',!!BT)};openSheet('Hang Rồng · Đấu Rồng','',f);f()}
+function battleHtml(){const live=BT.live||BT.spec,al=L=>L.findIndex(x=>x.hp>0);
+ let fm=BT.turn>=0&&BT.me[BT.turn]&&BT.me[BT.turn].hp>0?BT.turn:(BT.fm!=null&&BT.me[BT.fm]&&BT.me[BT.fm].hp>0?BT.fm:al(BT.me));if(fm<0)fm=BT.fm||0;BT.fm=fm;
+ let fe=BT.en[BT.tgt]&&BT.en[BT.tgt].hp>0?BT.tgt:al(BT.en);if(fe<0)fe=BT.tgt||0;
+ const stars=x=>'<span class="bst">'+'★'.repeat(x.st)+'<i>'+'★'.repeat(Math.max(0,4-x.st))+'</i></span>';
+ const big=(x,i)=>{const id=(x.mine?'m':'e')+i;return `<button type="button" class="bu ${x.mine?'L':'R'} big ${x.hp<=0?'dead':''} ${BT.turn===i&&x.mine&&!BT.end?'act':''} ${x.boss?'boss':''}" data-bu="${id}" tabindex="-1" aria-label="${esc(SPK[x.k].n)} ${x.mine?'của bạn':'địch'}, máu ${x.hp}/${x.max}"><i class="bsh"></i><span class="fw"><img src="img/t/${x.k}-${x.st}.webp" alt="" style="scale:${faceTo(x.k,x.st,x.mine?1:-1)} 1"></span>
+  <div class="bcard"><div class="bpt"><img src="img/t/${x.k}-${x.st}.webp" alt=""><b class="ol">${x.lv}</b></div><div class="bci"><b class="ol">${esc(SPK[x.k].n)}</b>${stars(x)}<div class="hp"><i style="width:${Math.max(0,x.hp/x.max*100)}%"></i></div><span class="nm2 bel">${ELE_FX[x.el]}${x.role?ROLE[x.role].e:''}${x.bl?'<i class="blst">'+'★'.repeat(x.bl)+'</i>':''}${x.burn?' 🔥':''}${x.frz?' 🧊':''}${x.guard?' 🛡️':''}</span><span class="nm2 bhpt">${Math.max(0,x.hp)}/${x.max}</span></div></div></button>`};
+ const tile=(x,i)=>`<button type="button" class="bu ${x.mine?'L':'R'} tile ${x.hp<=0?'dead':''} ${BT.turn===i&&x.mine&&!BT.end?'act':''}" data-bu="${x.mine?'m':'e'}${i}" ${x.mine||x.hp<=0?'tabindex="-1"':''} aria-label="${esc(SPK[x.k].n)} ${x.mine?'của bạn':'địch, chạm để đánh con này'}, máu ${x.hp}/${x.max}"><span class="fw"><img src="img/t/${x.k}-${x.st}.webp" alt=""></span><b class="tlv ol">${x.lv}</b><div class="hp"><i style="width:${Math.max(0,x.hp/x.max*100)}%"></i></div><span class="nm2" hidden></span><span class="nm2" hidden></span></button>`;
+ const side=(L,f)=>L.map((x,i)=>i===f?'':tile(x,i)).join('');
+ const me=BT.turn>=0?BT.me[BT.turn]:null;
+ let h=`<div class="bt bfull" style="background-image:linear-gradient(#0000 55%,#0006),url(${BT.bg})"><div class="blog">${BT.msg}</div><div class="bres L">${side(BT.me,fm)}</div><div class="bres R">${side(BT.en,fe)}</div>${BT.me[fm]?big(BT.me[fm],fm):''}${BT.en[fe]?big(BT.en[fe],fe):''}<div class="vs">VS</div></div><div class="bq"><span class="small">⚡ Lượt tới:</span>${(BT.q||[]).filter(x=>x.hp>0).slice(0,6).map(x=>`<img src="img/t/${x.k}-${x.st}.webp" alt="" class="${x.mine?'m':'e'}">`).join('')}</div><div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap" class="bact">`;
+ if(BT.end)h+=`<b class="bend ol">${BT.end==='win'?'🏆 Chiến thắng! '+BT.rw:'💤 Thua rồi'+(BT.rw?' '+BT.rw:'')+'. Nuôi rồng mạnh hơn rồi thử lại nhé.'}</b><button type="button" class="bab g" data-bt-out><i>🏟️</i><span>Về đấu trường</span></button>`;
+ else if(me&&!BT.busy&&BT.turn>=0&&!live)h+=`<button type="button" class="bab o" data-bt="atk"><i>⚔️</i><span>Tấn công</span></button><button type="button" class="bab r" data-bt="sk" ${me.cd>0?'disabled':''} title="${SKILL[me.el][1]}"><i>${ELE_FX[me.el]}</i><span>${SKILL[me.el][0]}${me.cd>0?' ('+me.cd+')':''}</span></button><button type="button" class="bab b" data-bt="def" title="Giảm sát thương đòn kế tiếp và hồi chút máu"><i>🛡️</i><span>Phòng thủ</span></button><button type="button" class="bab w" data-bt="auto"><i>${BT.auto?'⏸':'⏩'}</i><span>${BT.auto?'Dừng tự động':'Tự động'}</span></button><button type="button" class="bab w" data-bt="run"><i>🏃</i><span>Rút lui</span></button>`;
+ else h+=`<button type="button" class="bab w" data-bt="auto"><i>${BT.auto?'⏸':'⏩'}</i><span>${BT.auto?'Dừng tự động':'Tự động'}</span></button>`;
  return h+`</div>`}
 function startBattle(enemies,bg,meta){const ds=myTeam();
  // vai trò địch: con đầu làm Tiên Phong khi có từ 2 con, trùm là Tiên Phong
@@ -1951,7 +2045,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(D.team){const id=+D.team,T=S.team||(S.team=[]),i=T.indexOf(id);if(i>=0)T.splice(i,1);else{T.push(id);if(T.length>3)T.shift()}S.riv=null;save();sheetFn()}
  else if(D.fight){startFight(+D.fight)}
  else if(D.pvp!==undefined){const r=rivals()[+D.pvp];if(!r)return;startBattle(r.team.map(([k,lv])=>unit(k,lv,false)),'img/bg-dau-truong.webp',{pvp:+D.pvp,msg:`Thách đấu ${r.n}!`})}
- else if(D.bu&&BT&&!BT.end&&D.bu[0]==='e'){const i=+D.bu.slice(1);if(BT.en[i]&&BT.en[i].hp>0){BT.tgt=i;$('shBody').querySelectorAll('.bu.R').forEach((b,j)=>b.classList.toggle('tgt',+b.dataset.bu.slice(1)===i))}}
+ else if(D.bu&&BT&&!BT.end&&D.bu[0]==='e'){const i=+D.bu.slice(1);if(BT.en[i]&&BT.en[i].hp>0){if(BT.pmOn)return;BT.tgt=i;sheetFn()}}
  else if(D.bt){btAct(D.bt)}
  else if('btOut' in D){BT=null;sheetFn()}
  else return;e.stopImmediatePropagation()},true);
@@ -4079,6 +4173,27 @@ window.addEventListener('click',e=>{const ov=$('nbv');if(!ov||!ov.contains(e.tar
   const nf=Math.max(0,fd.length-g.fd),np=Math.max(0,pl.length-g.pl);giv(fd,g.fd,15);giv(pl,g.pl,10);g.fd=Math.max(g.fd,fd.length);g.pl=Math.max(g.pl,pl.length);
   if(ns||nf||np){ch=true;const n=fbP(h)?.nick||'Một người bạn';msg.push(n+' '+[nf?`cho rồng ăn ${nf} lần`:'',np?`chơi cùng rồng ${np} lần`:'',ns?`😼 hái trộm ${ns} cây chín`:''].filter(Boolean).join(', '))}}
  if(msg.length){toast('🤝 '+msg.join(' · ')+'!');change()}else if(ch)save()}}
+// ---------- đấu rồng: chọn đòn rồi canh lực ----------
+const PMQ=[[.06,'HOÀN HẢO!',1.5,.75,'pf'],[.2,'Tốt!',1.1,.5,'gd'],[9,'Hụt lực…',.6,.25,'wk']];
+function pmStart(kind){if(!BT||BT.busy||BT.pmOn)return;const bt=$('shBody').querySelector('.bt');if(!bt)return;BT.pmOn=kind;
+ $('shBody').querySelectorAll('.bact button').forEach(b=>b.disabled=true);
+ const m=document.createElement('div');m.className='pmtr';m.innerHTML=`<div class="pmlb ol">${kind==='def'?'🛡️ Canh lực để đỡ đòn!':'⚔️ Canh lực để ra đòn!'}<small>Chạm khi kim vào vùng xanh</small></div><div class="pmbar"><i class="pz y"></i><i class="pz g"></i><b class="pmn"></b></div><button type="button" class="bab o pmgo" data-pm><i>${kind==='def'?'🛡️':kind==='sk'?ELE_FX[BT.me[BT.turn].el]:'⚔️'}</i><span>${kind==='def'?'Đỡ!':'Đánh!'}</span></button>`;
+ bt.appendChild(m);const n=m.querySelector('.pmn'),t0=performance.now(),per=1150+Math.random()*250;
+ const loop=t=>{if(!m.isConnected||m.done)return;const p=(1-Math.cos((t-t0)/per*Math.PI))/2;m.pv=p;n.style.left=(p*100)+'%';requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ const stop=e=>{if(e){e.preventDefault();e.stopPropagation()}if(m.done)return;m.done=1;const p=m.pv||0,d=Math.abs(p-.5),Q=PMQ.find(q=>d<q[0]);
+  m.classList.add('st',Q[4]);m.querySelector('.pmlb').innerHTML=Q[1];setTimeout(()=>{m.remove();BT&&(BT.pmOn=null);btAct(kind,Q)},520)};
+ m.addEventListener('pointerdown',stop);m._stop=stop}
+document.addEventListener('keydown',e=>{if(BT&&BT.pmOn&&(e.key===' '||e.key==='Enter')){const m=$('shBody').querySelector('.pmtr');if(m&&m._stop){m._stop(e)}}},true);
+{const f=btAct;btAct=function(kind,Q){if(!BT||BT.end)return f(kind);
+ if((kind==='atk'||kind==='sk'||kind==='def')&&!Q){if(BT.live||BT.spec||BT.busy)return;const me=BT.me[BT.turn];if(!me||(kind==='sk'&&me.cd>0))return;return pmStart(kind)}
+ if(kind==='def'){const me=BT.me[BT.turn];if(!me||BT.busy)return;BT.busy=true;me.guard=Q[3];const hh=Math.round(me.max*.06);me.hp=Math.min(me.max,me.hp+hh);
+  setMsg(`${SPK[me.k].n} thủ thế! (${Q[1].replace(/[!…]/g,'')}) — đòn kế tiếp giảm ${Math.round(Q[3]*100)}% sát thương`);floatOn(me,'🛡️ +'+hh,'heal');anim(me,'guard');refreshBars();setTimeout(btRun,800);return}
+ if(Q){BT.pm=Q[2];BT.pmQ=Q;const r=f(kind);BT.pm=null;return r}
+ return f(kind)}}
+{const f=hit;hit=function(att,def,pow,label){let p=pow;if(att.mine&&BT&&BT.pm){p*=BT.pm;if(BT.pmQ){const Q=BT.pmQ;BT.pmQ=null;setTimeout(()=>floatOn(def,Q[1],Q[4]==='pf'?'big':''),120)}}
+ if(def.guard){p*=1-def.guard;def.guard=0;setTimeout(()=>floatOn(def,'🛡️ Đỡ!','heal'),160)}return f(att,def,p,label)}}
+{const f=btNext;btNext=function(){const u=f();if(u&&u.mine)u.guard=0;return u}}
+{const f=closeSheet;closeSheet=function(){$('sheet').classList.remove('btf');return f()}}
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
