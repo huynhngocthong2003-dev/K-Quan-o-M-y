@@ -1031,6 +1031,7 @@ body.pfsave .drg.rare .ring{opacity:.9!important}
 @keyframes wgfL{0%,100%{transform:rotate(8deg) scale(1,1)}42%{transform:rotate(26deg) scale(1,1.12)}78%{transform:rotate(-24deg) scale(1,.58)}}
 .drg .wf i.wg{animation-name:wgfR;will-change:transform}
 .drg .wf i.wg.wl{animation-name:wgfL}
+.spot.cave{width:150px;height:120px}.spot.cave img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px #0004)}.spot.cave .pill{bottom:-6px;background:#ff7ab8;color:#fff}
 </style>
 </head>
 <body>
@@ -1515,6 +1516,7 @@ function renderDao(){const OD=cur()!=='dao';
   if(!eg.length)h+=`<button type="button" class="spot" data-open="shop" style="left:${NEST[0]-50}px;top:${NEST[1]-40}px;width:100px;height:50px;z-index:${NEST[1]}" aria-label="Ổ trứng trống, mở Chợ Trứng"><span class="pill ol" style="bottom:auto;top:8px;background:#ffd86a;color:#fff">＋ Trứng</span></button>`;
   h+=`<button type="button" class="spot nestlv" data-hatch style="left:${NEST[0]+48}px;top:${NEST[1]+14}px;z-index:${NEST[1]+70}" aria-label="Ổ ấp trứng cấp ${hLv()}, nâng cấp">🥚${hLv()}</button>`;
  }else{const keep=$('daoSpots').querySelectorAll('.egg');keep.forEach(e=>h+=e.outerHTML)}
+ {const C=(window.CAVEPOS||{})[cur()];if(C)h+=`<button type="button" class="spot cave" data-open="breed" style="left:${C[0]-75}px;top:${C[1]-118}px;z-index:${C[1]}" aria-label="Hang Lai Tạo"><img src="img/ui/hang.svg" alt=""><span class="pill ol">💞 Lai Tạo</span></button>`}
  if(OD){$('daoSpots').innerHTML=h;return}
  // kitchen pots
  const PX=KL.px;
@@ -3686,6 +3688,7 @@ const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cs
 const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
 for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
 const st=document.createElement('style');st.id='pfCool';st.textContent=(out.length?out.join(',')+'{animation:none!important}':'')+'body.pfsave #scDao,body.pfsave .drg .body,body.pfsave .drg .anim{will-change:auto!important}';document.head.appendChild(st);window.__pfCool=out.length})();
+window.CAVEPOS={dao:[690,250],lua:[880,300],bang:[960,420],sam:[820,300],sang:[960,390]};
 /* ổ ấp trứng trên các đảo phụ: khớp với ổ vẽ sẵn trong nền từng đảo */
 const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
 (()=>{const ap=applyIsl;let nd=null;applyIsl=function(){ap();const k=cur();if(k!=='dao'&&NESTPOS[k]){if(!nd)nd=NEST.slice();NEST=NESTPOS[k].slice()}else if(k==='dao'&&nd){NEST=nd;nd=null}}})();
