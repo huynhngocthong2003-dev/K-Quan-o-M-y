@@ -630,7 +630,7 @@ button.bu{background:none;border:0;padding:0;cursor:default;font:inherit}
 @media (prefers-reduced-motion:reduce){.bt::before,.bt::after,#arena .abg::before,#arena .abg::after{animation:none}}
 
 /* mini-game canh lua */
-#fireg{position:absolute;inset:0;z-index:95;background:#0009;display:grid;place-items:center;touch-action:none}
+#fireg{position:absolute;inset:0;z-index:95;background:#0009;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#fireg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #fireg .fgbox{width:600px;background:linear-gradient(#fff8e8,#f6e2bb);border:6px solid var(--gold);border-radius:26px;padding:16px 26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 16px 40px #0008}
 #fireg .fgt{font-size:26px;font-weight:900;color:#fff;background:linear-gradient(#ff9a4a,#e2461a);padding:4px 22px;border-radius:16px;margin-top:-36px}
 #fireg .fgtime{width:100%;height:12px;border-radius:6px;background:#0002;overflow:hidden}#fireg .fgtime i{display:block;height:100%;background:linear-gradient(90deg,#ffb84a,#ff6a2a);border-radius:6px}
@@ -2437,7 +2437,7 @@ function fireGame(r,done){
  let h=.3,t=0,inz=0,hold=false,started=false,fin=false,last=0,ph=Math.random()*6,raf;
  const cen=t=>.55+.17*Math.sin(t*.55+ph)+.07*Math.sin(t*1.7+ph*2);
  const on=e=>{if(fin)return;e&&e.preventDefault();hold=true;started=true;blow.classList.add('on')},off=()=>{hold=false;blow.classList.remove('on')};
- blow.addEventListener('pointerdown',on);addEventListener('pointerup',off);addEventListener('pointercancel',off);
+ blow.addEventListener('pointerdown',on);blow.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});blow.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',off);addEventListener('pointercancel',off);
  const kd=e=>{if(e.code==='Space'||e.key==='Enter'){if(!e.repeat)on(e);else e.preventDefault()}},ku=e=>{if(e.code==='Space'||e.key==='Enter')off()};
  addEventListener('keydown',kd);addEventListener('keyup',ku);
  const end=sc=>{fin=true;cancelAnimationFrame(raf);removeEventListener('pointerup',off);removeEventListener('pointercancel',off);removeEventListener('keydown',kd);removeEventListener('keyup',ku);
