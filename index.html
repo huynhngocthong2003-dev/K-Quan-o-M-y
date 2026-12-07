@@ -1019,6 +1019,9 @@ body.gdon #quest{display:none!important}body.gdon #toast{top:132px}
 #gdRing{position:absolute;z-index:95;pointer-events:none;border:4px solid #ff7ab8;border-radius:18px;box-shadow:0 0 0 3px #fff8,0 0 14px #ff7ab8;animation:gdRg .8s ease-in-out 3000 alternate}@keyframes gdRg{to{opacity:.35}}
 #gdDim{position:absolute;z-index:94;pointer-events:none;border-radius:18px;box-shadow:0 0 0 3000px #0a1030a6;transition:left .25s,top .25s,width .25s,height .25s}
 body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::after{animation-play-state:paused!important}
+/* rong dung yen: tho + lac lu nhe nhang */
+@keyframes idlb{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-1.6deg) scale(1.01,1.02)}50%{transform:rotate(0) scale(1.02,1.05) translateY(-1px)}75%{transform:rotate(1.6deg) scale(1.01,1.02)}}
+.drg.st-idle .anim,.drg.st-perch .anim{animation:idlb 3.4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -3678,7 +3681,7 @@ PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
   if(a.meetP&&a.state==='walk'&&doMeet(a))return;a.meetP=null;
   if(a.helper||a.goPerch||a.state==='yawn'||a.state==='sleep'||a.state==='wake')return b0(a);
   const id=document.body.classList.contains('pfidle');
-  if(Math.random()<(id?.8:.5))return setState(a,'idle',rnd(5000,10000));
+  if(Math.random()<(id?.5:.3))return setState(a,'idle',rnd(3000,6000));
   if(!id&&Math.random()<.12&&tryMeet(a))return;
   const q=Math.random();
   if(q<.55){const p=rndPt();a.tx=p[0];a.ty=p[1];return setState(a,canFly(a)&&Math.random()<.3?'fly':'walk',20000)}
@@ -3730,8 +3733,8 @@ PF.iv=function(){if(document.getElementById('fireg'))return 200;if(PF.cover())re
  document.addEventListener('click',e=>{if(!e.target.closest('#avatar'))return;const d=S.dragons.find(d=>d.id===S.helper&&!d.egg)||S.dragons.find(d=>!d.egg);if(!d)return;e.stopImmediatePropagation();dragonSheet(d.id)},true)}
 // để yên 30 giây: rồng đứng yên, ngừng vẽ để máy mát (chạm là chạy lại)
 {const STILL=/^(idle|sleep)$/;let frz=false;
- const can=()=>document.body.classList.contains('pfidle')&&!$('sheet').classList.contains('on')&&!document.getElementById('fireg')&&!document.getElementById('arena')&&[...ACT.values()].every(a=>STILL.test(a.state)&&!a.alt&&!a.held);
- const b1=brain;brain=function(a){if(document.body.classList.contains('pfidle')&&!a.helper&&a.state!=='yawn'&&a.state!=='sleep'){a.meetP=null;return setState(a,'idle',rnd(6000,12000))}return b1(a)};
+ const can=()=>document.body.classList.contains('pfidle')&&performance.now()-(PF.lastIn||0)>120000&&!$('sheet').classList.contains('on')&&!document.getElementById('fireg')&&!document.getElementById('arena')&&[...ACT.values()].every(a=>STILL.test(a.state)&&!a.alt&&!a.held);
+ const deep=()=>document.body.classList.contains('pfidle')&&performance.now()-(PF.lastIn||0)>120000;const b1=brain;brain=function(a){if(deep()&&!a.helper&&a.state!=='yawn'&&a.state!=='sleep'){a.meetP=null;return setState(a,'idle',rnd(6000,12000))}return b1(a)};
  const f=tick;tick=function(t){if(can()){if(!frz){frz=true;document.body.classList.add('pffrz')}setTimeout(()=>requestAnimationFrame(tick),700);return}if(frz){frz=false;document.body.classList.remove('pffrz')}return f(t)}}
 // ---------- Chuyển rồng sang đảo khác ngay trong bảng thông tin rồng ----------
 window.mvHtml=d=>{if(d.egg)return'';const at=isl(d),ks=Object.keys(ISL).filter(k=>k!==at&&(k==='dao'||(S.isl||{})[k]));
