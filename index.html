@@ -875,7 +875,7 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 .ach .ae{font-size:28px;width:40px;text-align:center}.ach .at{flex:1}.ach .tb{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:2px;vertical-align:middle}.ach .btn{font-size:13px;padding:4px 10px;line-height:1.1}
 .achtt{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.achtt select{font:inherit;padding:4px 8px;border-radius:10px}
 #qBtn .achn{position:absolute;left:-6px;bottom:18px;background:#3fbf4a;color:#fff;font-style:normal;font-weight:900;font-size:12px;border-radius:10px;padding:1px 5px;border:2px solid #fff}
-.tipring{position:absolute;z-index:9000;border-radius:24px;border:4px solid #ffd84a;box-shadow:0 0 0 2000px #0005,0 0 22px #ffd84a;pointer-events:none;animation:tipp 1.2s ease-in-out infinite}@keyframes tipp{50%{border-color:#fff}}
+.tipring{position:absolute;z-index:9000;border-radius:24px;border:4px solid #ffd84a;box-shadow:0 0 0 2000px #0005,0 0 22px #ffd84a;pointer-events:none}.tipring::after{content:'';position:absolute;inset:-4px;border-radius:24px;border:4px solid #fff;opacity:0;animation:tipp 1.2s ease-in-out infinite}@keyframes tipp{50%{opacity:1}}
 .tipbub{position:absolute;z-index:9001;width:300px;background:#fffaf0;border:3px solid #f3c84a;border-radius:16px;padding:10px 12px;box-shadow:0 8px 0 #0003}.tipbub p{margin:4px 0 8px;font-size:14px}.tipbub .row{display:flex;gap:6px;justify-content:flex-end}
 .book{display:flex;flex-direction:column;gap:4px}.book summary{cursor:pointer}.book .small{margin-top:4px}
 .rktt{color:#7a3d9a;font-weight:800;font-size:11px}
@@ -3657,6 +3657,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fdopen],[d
 {const f=sndTile;sndTile=function(){return f()+`<div class="tile sndt"><b>🔎 Tìm rồng</b><div class="small">Xem từng bé rồng đang ở đảo nào, đi Thám Hiểm hay còn là trứng; đưa về các bé bị mất.</div><div class="row"><button type="button" class="btn o" data-fdfind>🔎 Mở danh sách rồng</button></div></div>`}}
 BOOK.push(['🔎 Không thấy rồng?','Rồng sống ở đảo của nó (xem Các Đảo), rồng đi Thám Hiểm thì tạm vắng nhà. Vào Cài đặt → 🔎 Tìm rồng để xem từng bé đang ở đâu. Nếu game phát hiện thiếu rồng so với lần chơi trước (không phải do bán hay thả), sẽ hiện nút đưa các bé về. Chơi trên nhiều máy thì hãy đăng ký tài khoản để tiến trình đi theo bạn.']);
 {const f=voxPlay;voxPlay=function(k,force){if(!VOX[k]&&!Object.keys(VOX).length){voxLoad();VOXP&&VOXP.then(()=>{if(VOX[k])f(k,force)});return}return f(k,force)}}
+/* mát máy: khi tiết kiệm pin, dừng các hiệu ứng trang trí lặp vô hạn (giữ rồng, minigame, trận đấu) */
+(function(){const KEEP=/\.wxr|\.wxsp|\.drg|#fireg|#arena|\.bu\b|\.au\b|\.fu\b|\.bz\b|\.boss|#annBar|\.tipring|\.dlon|\.kpot|\.st-|\.toy|\.nb[dpg]\b/;const out=[];
+const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cssRules)}catch(e){}continue}const a=r.style&&(r.style.animation||r.style.animationIterationCount||'');if(!r.selectorText||!/infinite/.test(a))continue;
+const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
+for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
+const st=document.createElement('style');st.id='pfCool';st.textContent=(out.length?out.join(',')+'{animation:none!important}':'')+'body.pfsave #scDao,body.pfsave .drg .body,body.pfsave .drg .anim{will-change:auto!important}';document.head.appendChild(st);window.__pfCool=out.length})();
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
