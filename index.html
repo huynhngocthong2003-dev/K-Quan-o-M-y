@@ -2302,13 +2302,17 @@ setInterval(goldTick,1000);
 // ---------- đơn hàng khinh khí cầu ----------
 const ORD_N=3;
 function ordPool(){const c=Object.keys(CROPS).filter(k=>(CROPS[k].lv||1)<=S.plv);const r=Object.keys(RECS).filter(k=>Object.keys(RECS[k].need).every(n=>CROPS[n]&&(CROPS[n].lv||1)<=S.plv));return{c,r}}
+// giá trị thật của hàng: tính cả thời gian trồng/nấu, không chỉ giá bán ngoài chợ
+function worth(t,k){if(t==='r'){const r=RECS[k];if(!r)return 0;const ing=Object.entries(r.need).reduce((s,[n,q])=>s+worth('c',n)*q,0);return Math.max(r.sell,Math.round(ing*(1.3+.2*(r.tier||1))))}
+ const c=CROPS[k];if(!c)return 0;return Math.max(c.sell,Math.round((c.cost+c.time/60*4)/c.y))}
+const ordPay=val=>({xu:Math.round(val*1.3+15+S.plv*2),xp:Math.round(val/5)+5});
 function newOrder(){const P=ordPool(),n=1+(S.plv>=3&&Math.random()<.6?1:0)+(S.plv>=6&&Math.random()<.4?1:0),it=[],used=new Set();
  for(let i=0;i<n*4&&it.length<n;i++){const dish=P.r.length&&Math.random()<.3,L=dish?P.r:P.c,k=L[Math.floor(Math.random()*L.length)];if(used.has(k))continue;used.add(k);
-  it.push([dish?'r':'c',k,dish?1+(Math.random()<.35?1:0):2+Math.floor(Math.random()*Math.min(7,2+S.plv/2))])}
- const val=it.reduce((s,[t,k,q])=>s+(t==='r'?RECS[k].sell:CROPS[k].sell)*q,0);
+  it.push([dish?'r':'c',k,dish?1+(Math.random()<.35?1:0):CROPS[k].dh?2+Math.floor(Math.random()*(CROPS[k].y-1)):2+Math.floor(Math.random()*Math.min(7,2+S.plv/2))])}
+ const val=it.reduce((s,[t,k,q])=>s+worth(t,k)*q,0);
  const NM=['Bác Gấu Mây','Cô Thỏ Bông','Chú Cú Sương','Bé Mèo Sao','Ông Rùa Gió','Chị Nai Nắng'];
- return{it,xu:Math.round(val*1.5+8),xp:Math.round(val/4)+3,who:NM[Math.floor(Math.random()*NM.length)],hue:Math.floor(Math.random()*360)}}
-function ensureOrders(){S.ord=S.ord||[];let ch=false;for(let i=0;i<ORD_N;i++){const o=S.ord[i];if(!o||(o.w&&now()>=o.w)){S.ord[i]=newOrder();ch=true}}if(ch)save()}
+ return{v:2,it,...ordPay(val),who:NM[Math.floor(Math.random()*NM.length)],hue:Math.floor(Math.random()*360)}}
+function ensureOrders(){S.ord=S.ord||[];let ch=false;for(let i=0;i<ORD_N;i++){const o=S.ord[i];if(o&&o.it&&o.v!==2){Object.assign(o,{v:2},ordPay(o.it.reduce((s,[t,k,q])=>s+worth(t,k)*q,0)));ch=true}if(!o||(o.w&&now()>=o.w)){S.ord[i]=newOrder();ch=true}}if(ch)save()}
 const have=(t,k)=>t==='r'?(S.dish[k]||0):(S.inv[k]||0);
 const itName=(t,k)=>t==='r'?RECS[k]:CROPS[k];
 const oG=(o,j)=>(o.g||(o.g=o.it.map(()=>0)))[j]||0;
@@ -2317,7 +2321,7 @@ const ordCan=o=>o&&!o.w&&o.it.some(([t,k,q],j)=>oG(o,j)<q&&have(t,k)>0);
 const ordOk=o=>o&&!o.w&&o.it.every(([t,k,q],j)=>oG(o,j)+have(t,k)>=q);
 const ordReady=()=>{ensureOrders();return S.ord.some(o=>ordOk(o)||ordCan(o))};
 function ordFinish(i,t){const o=S.ord[i];S.coins+=o.xu;S.ordN=(S.ordN||0)+1;qAdd('ord');let msg=`Giao đủ hàng cho ${o.who}! +${o.xu} xu`;
- if(S.ordN%5===0){const b=60+S.plv*15;S.coins+=b;S.sao=(S.sao||0)+5;msg+=` · 🎁 Rương quà: +${b} xu, +5 ⭐`}
+ if(S.ordN%5===0){const b=150+S.plv*25;S.coins+=b;S.sao=(S.sao||0)+5;msg+=` · 🎁 Rương quà: +${b} xu, +5 ⭐`}
  S.ord[i]={w:now()+durMs(25)};floatAt(t,'+'+o.xu+' xu');toast(msg);gainP(o.xp,t)}
 function ordGive(i,only){const o=S.ord[i];let n=0;o.it.forEach(([t,k,q],j)=>{if(only!==undefined&&only!==j)return;const need=q-oG(o,j),c=Math.min(need,have(t,k));if(c>0){if(t==='r')S.dish[k]-=c;else S.inv[k]-=c;o.g[j]+=c;n+=c}});return n}
 function ordSheet(){const f=()=>{ensureOrders();let h=`<div class="small" style="text-align:center">Khinh khí cầu ghé đảo đặt hàng. Giao đủ để nhận xu và kinh nghiệm — cứ 5 đơn được thêm rương quà! <b>Đã giao: ${S.ordN||0}</b></div><div class="ords">`;
