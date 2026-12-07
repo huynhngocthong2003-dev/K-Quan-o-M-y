@@ -1376,7 +1376,7 @@ const habFull=k=>habN(k)>=habCap(k);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if(D.nestUp){const k=D.nestUp,L=nestLv(k)+1;if(L>=NCAP.length)return;if(S.plv<NLV[L]){toast('Cần đạt cấp '+NLV[L]+' để nâng Tổ Rồng.');return}if(S.coins<NCOST[L]){toast('Cần '+NCOST[L].toLocaleString('vi-VN')+' xu để nâng Tổ Rồng.');return}
   S.coins-=NCOST[L];(S.nest||(S.nest={}))[k]=L;floatAt(t,'🏠 Cấp '+L);toast(`Tổ Rồng ở ${ISL[k].n} lên cấp ${L}: chứa ${NCAP[L]} rồng, rồng sinh xu nhanh hơn!`);change()}
- else if(D.egg){const d=dragonById(+D.egg);if(d&&d.egg&&left(d.egg)===0&&habFull('dao')){toast(`Đảo Rồng đã đầy (${habN('dao')}/${habCap('dao')}). Nâng cấp Tổ Rồng hoặc chuyển bớt rồng sang đảo khác.`);islSheet()}else return}
+ else if(D.egg){const d=dragonById(+D.egg);if(d&&d.egg&&left(d.egg)===0&&habFull(cur())){toast(`${ISL[cur()].n} đã đầy (${habN(cur())}/${habCap(cur())}). Nâng cấp Tổ Rồng hoặc chuyển bớt rồng sang đảo khác.`);islSheet()}else return}
  else if(D.mv){if(habFull(cur())){toast(`${ISL[cur()].n} đã đầy (${habN(cur())}/${habCap(cur())}). Nâng cấp Tổ Rồng trước nhé!`)}else return}
  else return;e.stopImmediatePropagation()},true);
 
@@ -1389,9 +1389,9 @@ function applyIsl(){const k=cur(),I=ISL[k],bg=$('bgDao');
  const b=document.querySelector('nav [data-scene="dao"]');if(b){b.querySelector('span').innerHTML=k==='dao'?'<img class="ic" src="img/ui/ic-dao.webp" alt="">':I.e;b.querySelector('.lb').textContent=I.n;b.setAttribute('aria-label',I.n)}
  $('scDao').setAttribute('aria-label',I.n);$('stage').dataset.isl=k}
 function goIsl(k){if(!(S.isl||{})[k]&&k!=='dao')return;if(cur()==='dao'){DAOWALK.w={...WALK};DAOWALK.bg=$('bgDao').style.backgroundImage}S.at=k;applyIsl();for(const a of ACT.values()){a.el.remove()}ACT.clear();setScene('dao');renderAll();save()}
-function islSheet(){const f=()=>{const at=cur();let h=`<div class="small" style="text-align:center">Rồng sống trên đảo cùng hệ được thêm 30% kinh nghiệm khi ăn. Trứng nở ở Đảo Rồng.</div><div class="tiles">`;
+function islSheet(){const f=()=>{const at=cur();let h=`<div class="small" style="text-align:center">Rồng sống trên đảo cùng hệ được thêm 30% kinh nghiệm khi ăn. Đảo nào cũng có ổ ấp trứng: trứng nở ở đảo nào thì rồng con sống ở đảo đó.</div><div class="tiles">`;
  for(const[k,I]of Object.entries(ISL)){const open=k==='dao'||(S.isl||{})[k],n=S.dragons.filter(d=>!d.egg&&isl(d)===k).length;
-  h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${k===at?'outline:4px solid #ffcf3a':''}"><div style="font-size:40px">${open?I.e:'🔒'}</div><b>${I.n}</b><span class="small">${I.el?'Hệ '+I.el:'Đảo chính: nhà bếp và ổ trứng'}</span><span class="small">${n} rồng</span>`;
+  h+=`<div class="tile" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${k===at?'outline:4px solid #ffcf3a':''}"><div style="font-size:40px">${open?I.e:'🔒'}</div><b>${I.n}</b><span class="small">${I.el?'Hệ '+I.el:'Đảo chính: nhà bếp'}</span><span class="small">${n} rồng</span>`;
   if(open){const L=nestLv(k),cap=NCAP[L],nx=L+1<NCAP.length;h+=`<div style="display:flex;align-items:center;gap:4px;width:100%">${GI(NCAP_IC,'nic')}<div class="nestbar ${n>=cap?'full':''}"><span style="width:${Math.min(100,n/cap*100)}%"></span><em>Tổ cấp ${L} · ${n}/${cap} rồng</em></div></div>`+(nx?`<button type="button" class="btn w" data-nest-up="${k}" ${S.plv>=NLV[L+1]&&S.coins>=NCOST[L+1]?'':'disabled'}>Nâng tổ → ${NCAP[L+1]} chỗ · ${NCOST[L+1].toLocaleString('vi-VN')} xu${S.plv<NLV[L+1]?' (cấp '+NLV[L+1]+')':''}</button>`:'<span class="small">Tổ đã tối đa ✨</span>')}
   if(open)h+=k===at?`<span class="small"><b>Bạn đang ở đây</b></span>`:`<button type="button" class="btn g" data-go="${k}">Đến đảo</button>`;
   else{const c=islConds(k),ok=c.every(x=>x[1]);h+=`<div class="small" style="text-align:left">${c.map(x=>(x[1]?'✅ ':'❌ ')+x[0]).join('<br>')}</div><button type="button" class="btn o" data-unl="${k}" ${ok?'':'disabled'}>Mở khóa ${I.xu.toLocaleString('vi-VN')} xu</button>`}
@@ -1491,7 +1491,7 @@ function buildVuon(){
 
 // ---------- spots: nest, kitchen, plots ----------
 function potSvg(t){return `<img class="p" src="img/pot-${t}.webp" alt="">`}
-function renderDao(){if(cur()!=='dao'){$('daoSpots').innerHTML='';return}
+function renderDao(){const OD=cur()!=='dao';
  const eg=S.dragons.filter(d=>d.egg);let h=hLv()>1?`<div class="nestfx hl${hLv()}" style="left:${NEST[0]}px;top:${NEST[1]}px;z-index:${NEST[1]-1}" aria-hidden="true"><i></i><b></b></div>`:'';
  const EP=[[0,0],[46,6],[-46,6],[24,-14],[-24,-14],[70,-6],[-70,-6]];
  if(!hatching){eg.forEach((d,i)=>{const s=SPK[d.k],r=left(d.egg)===0,o=EP[i%EP.length],x=NEST[0]+o[0]-37,y=NEST[1]+o[1]-60;
@@ -1499,6 +1499,7 @@ function renderDao(){if(cur()!=='dao'){$('daoSpots').innerHTML='';return}
   if(!eg.length)h+=`<button type="button" class="spot" data-open="shop" style="left:${NEST[0]-50}px;top:${NEST[1]-40}px;width:100px;height:50px;z-index:${NEST[1]}" aria-label="Ổ trứng trống, mở Chợ Trứng"><span class="pill ol" style="bottom:auto;top:8px;background:#ffd86a;color:#fff">＋ Trứng</span></button>`;
   h+=`<button type="button" class="spot nestlv" data-hatch style="left:${NEST[0]+48}px;top:${NEST[1]+14}px;z-index:${NEST[1]+70}" aria-label="Ổ ấp trứng cấp ${hLv()}, nâng cấp">🥚${hLv()}</button>`;
  }else{const keep=$('daoSpots').querySelectorAll('.egg');keep.forEach(e=>h+=e.outerHTML)}
+ if(OD){$('daoSpots').innerHTML=h;return}
  // kitchen pots
  const PX=KL.px;
  S.pots.forEach((p,i)=>{const x=PX[i]-32,y=KL.py;
@@ -2408,7 +2409,7 @@ document.addEventListener('click',e=>{
   if(S.coins<price)return;S.coins-=price;S.dragons.push({id:S.nid++,k:key,lv:1,exp:0,egg:{t0:now(),dur:eggDur(key)},myst:k==='?'});toast('Trứng đã được đặt vào ổ trên Đảo Rồng.');change();return}
  if(D.egg){const d=dragonById(+D.egg);if(!d||!d.egg)return;if(left(d.egg)>0){hatchSheet();return}
   const svg=t.querySelector('svg'),im=t.querySelector('img');t.querySelectorAll('.bubble,.nestbowl').forEach(x=>x.remove());hatching=true;t.disabled=true;
-  hatch(svg,im,img(d,1),SPK[d.k].el[0],null,()=>{hatching=false;delete d.egg;delete d.myst;gainP(20);if(!S.helper)S.helper=d.id;toast(RARE[d.k]?'🎉 Chúc mừng! Bạn vừa ấp nở '+RN(d.k)+' — '+RARE[d.k].t+'!':'Chào mừng '+RN(d.k)+'!');if(RARE[d.k])rareFx();change()});return}
+  hatch(svg,im,img(d,1),SPK[d.k].el[0],null,()=>{hatching=false;delete d.egg;delete d.myst;if(cur()!=='dao')d.isl=cur();gainP(20);if(!S.helper)S.helper=d.id;toast(RARE[d.k]?'🎉 Chúc mừng! Bạn vừa ấp nở '+RN(d.k)+' — '+RARE[d.k].t+'!':'Chào mừng '+RN(d.k)+'!');if(RARE[d.k])rareFx();change()});return}
  if(D.drag){dragonSheet(+D.drag);return}
  if(D.help){const id=+D.help;S.helper=S.helper===id?null:id;change();return}
  if(D.eat){const[id,k]=D.eat.split(':'),d=dragonById(+id),s=SPK[d.k],r=RECS[k];if(!(S.dish[k]>0))return;
@@ -3669,6 +3670,9 @@ const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cs
 const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
 for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
 const st=document.createElement('style');st.id='pfCool';st.textContent=(out.length?out.join(',')+'{animation:none!important}':'')+'body.pfsave #scDao,body.pfsave .drg .body,body.pfsave .drg .anim{will-change:auto!important}';document.head.appendChild(st);window.__pfCool=out.length})();
+/* ổ ấp trứng trên các đảo phụ: khớp với ổ vẽ sẵn trong nền từng đảo */
+const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
+(()=>{const ap=applyIsl;let nd=null;applyIsl=function(){ap();const k=cur();if(k!=='dao'&&NESTPOS[k]){if(!nd)nd=NEST.slice();NEST=NESTPOS[k].slice()}else if(k==='dao'&&nd){NEST=nd;nd=null}}})();
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
