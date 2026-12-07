@@ -1005,6 +1005,7 @@ body.pfsave .drg.rare .ring{opacity:.9!important}
 .drg .wf i.wg{animation-name:wgfR;will-change:transform}
 .drg .wf i.wg.wl{animation-name:wgfL}
 .spot.cave{width:150px;height:120px}.spot.cave.hot{background:none}.spot.cave .cvh{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-style:normal;font-size:26px;filter:drop-shadow(0 2px 2px #0006)}.spot.cave.hot .pill{bottom:-4px}.spot.cave img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px #0004)}.spot.cave .pill{bottom:-6px;background:#ff7ab8;color:#fff}
+body.pfsave .drg:is(.st-idle,.st-look,.st-yawn,.st-wake,.st-eat) .wf i.wg{animation-duration:calc(var(--wd,.6s)*2.2)}body.pfsave .drg.st-sleep .wf i.wg{animation-play-state:paused}
 </style>
 </head>
 <body>
@@ -3642,6 +3643,33 @@ const NESTPOS={lua:[320,428],bang:[318,352],sam:[352,352],sang:[400,425]};
 /* canh lửa che đảo: coi như đang có bảng để đảo nghỉ */
 (()=>{const c0=PF.cover;PF.cover=()=>c0()||!!document.getElementById('fireg')})();
 PF.iv=function(){return document.getElementById('fireg')?200:PF.cover()?50:0};
+// rồng bớt hoạt động trên điện thoại + thỉnh thoảng chơi với nhau
+{const b0=brain;let meetT=0;const FREE=/^(idle|look|happy)$/;
+ const freeDr=(a)=>!a.helper&&!a.goPerch&&!a.alt&&!a.meetP&&!a.meetBy&&FREE.test(a.state);
+ function tryMeet(a){if(performance.now()-meetT<30000||a.helper)return false;const L=[...ACT.values()].filter(b=>b!==a&&b.el&&b.el.isConnected&&freeDr(b));if(!L.length)return false;
+  const b=L[Math.floor(Math.random()*L.length)],sd=a.x<b.x?-1:1,gap=((a.H||80)+(b.H||80))*.42,p=clampWalk(b.x+sd*gap,b.y);
+  if(inObs(p[0],p[1]))return false;meetT=performance.now();a.meetP=b;b.meetBy=a;setState(b,'idle',15000);a.tx=p[0];a.ty=p[1];setState(a,'walk',20000);return true}
+ function doMeet(a){const b=a.meetP;a.meetP=null;if(!b)return false;b.meetBy=null;
+  if(!b.el||!b.el.isConnected||b.state!=='idle'||Math.hypot(a.x-b.x,a.y-b.y)>((a.H||80)+(b.H||80))*1.1)return false;
+  a.dir=b.x>a.x?1:-1;b.dir=-a.dir;const k=Math.floor(Math.random()*3);
+  if(k===0){setState(a,'happy',1700);setState(b,'happy',1700);fx(a,'💕',0);fx(b,'💕',0)}
+  else if(k===1){a.next='happy';b.next='happy';setState(a,'look',1600);setState(b,'look',1600);fx(a,'💬',0);setTimeout(()=>{if(b.el&&b.el.isConnected)fx(b,'😆',0)},700)}
+  else{setState(a,'happy',1700);b.next='happy';setState(b,'look',1600);fx(a,'🎵',0);fx(b,'✨',0)}
+  return true}
+ brain=function(a){
+  if(a.meetP&&a.state==='walk'&&doMeet(a))return;a.meetP=null;
+  if(a.helper||a.goPerch||a.state==='yawn'||a.state==='sleep'||a.state==='wake')return b0(a);
+  const id=document.body.classList.contains('pfidle');
+  if(Math.random()<(id?.8:.5))return setState(a,'idle',rnd(5000,10000));
+  if(!id&&Math.random()<.12&&tryMeet(a))return;
+  const q=Math.random();
+  if(q<.55){const p=rndPt();a.tx=p[0];a.ty=p[1];return setState(a,canFly(a)&&Math.random()<.3?'fly':'walk',20000)}
+  if(q<.65){const P=pickPerch(a);if(P){a.goPerch=P;const g=outObs(P.g[0],P.g[1]);a.tx=g[0];a.ty=g[1];return setState(a,'walk',20000)}}
+  if(q<.82)return setState(a,'look',1600);
+  if(q<.93)return setState(a,'idle',rnd(2500,4500));
+  if(q<.97)return setState(a,'yawn',1600);
+  return setState(a,'happy',1700)}}
+PF.iv=function(){if(document.getElementById('fireg'))return 200;if(PF.cover())return 50;const c=document.body.classList;return c.contains('pfidle')?66:c.contains('pfsave')?33:0};
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
