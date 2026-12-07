@@ -2255,7 +2255,7 @@ const GI=(src,c='gi')=>`<img class="${c}" src="${src}" alt="">`;
 const itIc=(t,k)=>t!=='r'&&isRC(k)?cropTag(k,3,'gi'):t==='r'&&RECS[k]&&RECS[k].di!==undefined?dTag(k,'gi'):t!=='r'&&CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'gi'):GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
 const CIC=new Set(['bacha','dau','dien','huong','keobong','lua','nam','ot','truongsinh']);
 const dIc=(k,c='dii')=>RECS[k]?(RECS[k].di!==undefined?dTag(k,c):GI(`img/it/r-${k}.webp`,c)):'🍲';
-const dTag=(k,c)=>`<img class="${c}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:url(img/w/nd.webp?v=2) ${(RECS[k].di/10*100).toFixed(3)}% 0/1100% 100% no-repeat">`;
+const dTag=(k,c)=>`<img class="${c}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:url(img/w/nd.webp?v=3) ${(RECS[k].di/10*100).toFixed(3)}% 0/1100% 100% no-repeat">`;
 const cpIc=(k,c='cii')=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,c):CIC.has(k)?GI(`img/it/c-${k}.webp`,c):isRC(k)?cropTag(k,3,c):(CROPS[k]?CROPS[k].e:'');
 const cIc=k=>CROPS[k]&&CROPS[k].ni!==undefined?cropTag(k,3,'cii'):CIC.has(k)?GI(`img/it/c-${k}.webp`,'cii'):(CROPS[k]?CROPS[k].e:'');
 const XU=GI('img/ui/ic-xu.webp','mi2'),SAO=GI('img/ui/ic-sao.webp','mi2');
