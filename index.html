@@ -1250,6 +1250,11 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 .pldr>div{position:relative;display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #f0dca8;border-radius:14px;padding:6px 4px;text-align:center}
 .pldr img{height:74px;max-width:100%;object-fit:contain}.pldr b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pldr small{font-size:11px;color:#8a6a3a}
 .plbt{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+
+.bkb.t{background:linear-gradient(#d99bff,#8a3ed8);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #4a1a7a,0 0 0 3px #fff}
+.bkb.t b{background:#8a3ed8}.bkb.t.z b{background:#3fae4a}
+.hly{display:flex;gap:14px;align-items:center}.hly .hi{font-size:54px;line-height:1;filter:drop-shadow(0 0 8px #d99bff)}
+.hlyb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.hlyb .btn{width:100%}
 </style>
 </head>
 <body>
@@ -1269,7 +1274,7 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
   <div class="swayL" id="swVuon" aria-hidden="true"></div>
   <div id="plots"></div>
   <div id="beanL"></div>
-  <div id="bulkG"><button type="button" class="bkb w" id="bkW"><i>💧</i><span>Tưới hết</span><b></b></button><button type="button" class="bkb h" id="bkH"><i>🧺</i><span>Thu hoạch hết</span><b></b></button></div>
+  <div id="bulkG"><button type="button" class="bkb w" id="bkW"><i>💧</i><span>Tưới hết</span><b></b></button><button type="button" class="bkb h" id="bkH"><i>🧺</i><span>Thu hoạch hết</span><b></b></button><button type="button" class="bkb t" id="bkT" aria-label="Nước Thánh: cây lớn nhanh"><i>✨</i><span>Nước Thánh</span><b></b></button></div>
  </section>
 
  <div class="hud" id="avatar" aria-hidden="true"></div>
@@ -2337,7 +2342,7 @@ const ordCan=o=>o&&!o.w&&o.it.some(([t,k,q],j)=>oG(o,j)<q&&have(t,k)>0);
 const ordOk=o=>o&&!o.w&&o.it.every(([t,k,q],j)=>oG(o,j)+have(t,k)>=q);
 const ordReady=()=>{ensureOrders();return S.ord.some(o=>ordOk(o)||ordCan(o))};
 function ordFinish(i,t){const o=S.ord[i];S.coins+=o.xu;S.ordN=(S.ordN||0)+1;qAdd('ord');let msg=`Giao đủ hàng cho ${o.who}! +${o.xu} xu`;
- if(S.ordN%5===0){const b=150+S.plv*25;S.coins+=b;S.sao=(S.sao||0)+5;msg+=` · 🎁 Rương quà: +${b} xu, +5 ⭐`}
+ if(S.ordN%5===0){const b=150+S.plv*25;S.coins+=b;S.sao=(S.sao||0)+5;S.holy=(S.holy||0)+1;msg+=` · 🎁 Rương quà: +${b} xu, +5 ⭐, +1 ✨ Nước Thánh`}
  S.ord[i]={w:now()+durMs(25)};floatAt(t,'+'+o.xu+' xu');toast(msg);gainP(o.xp,t)}
 function ordGive(i,only){const o=S.ord[i];let n=0;o.it.forEach(([t,k,q],j)=>{if(only!==undefined&&only!==j)return;const need=q-oG(o,j),c=Math.min(need,have(t,k));if(c>0){if(t==='r')S.dish[k]-=c;else S.inv[k]-=c;o.g[j]+=c;n+=c}});return n}
 function ordSheet(){const f=()=>{ensureOrders();let h=`<div class="small" style="text-align:center">Khinh khí cầu ghé đảo đặt hàng. Giao đủ để nhận xu và kinh nghiệm — cứ 5 đơn được thêm rương quà! <b>Đã giao: ${S.ordN||0}</b></div><div class="ords">`;
@@ -4324,6 +4329,26 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pl],[data-
  if('plback' in D){e.stopImmediatePropagation();const b=PLBACK;PLBACK=null;if(b)b();return}
  if(D.pl){e.stopImmediatePropagation();if(D.pl===FB.id)return;const inRank=!!t.closest('#shBody .rkl,#shBody .podium');plSheet(D.pl,inRank?rankSheet:null)}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-pl]')){e.preventDefault();e.target.click()}});
+// ---------- Nước Thánh: cây lớn nhanh ----------
+const holyG=()=>{if(!S.holyG){S.holyG=1;S.holy=(S.holy||0)+3}};
+const HOLY=()=>[{q:1,xu:300+S.plv*15},{q:5,xu:Math.round((300+S.plv*15)*4.5)},{q:1,sao:8}];
+const holyIds=()=>S.plots.map((p,i)=>p&&p.c&&left(p)>0?i:-1).filter(i=>i>=0);
+function holyUse(){holyG();const ids=holyIds();if(!ids.length)return holySheet();if((S.holy||0)<1){toast('Hết Nước Thánh rồi, mua thêm nhé!');return holySheet()}
+ S.holy--;let ripe=0;ids.forEach(i=>{const p=S.plots[i],L=left(p);p.t0-=Math.max(L*.5,Math.min(L,180000));if(left(p)<=0)ripe++;floatAt(potEl(i),'✨')});
+ toast(`✨ Nước Thánh! ${ids.length} cây lớn vụt lên${ripe?` · ${ripe} cây đã chín`:''}. Còn ${S.holy} bình.`);sfx('gift');change();if($('sheet').classList.contains('on')&&sheetFn===holyF)closeSheet()}
+let holyF=null;
+function holySheet(){holyF=()=>{holyG();const n=holyIds().length;
+ $('shBody').innerHTML=`<div class="tile hly"><span class="hi">✨</span><div><b>Nước Thánh</b><div class="small">Tưới 1 bình cho cả vườn: mọi cây đang lớn rút <b>một nửa</b> thời gian còn lại (ít nhất 3 phút). Cây dài hạn dùng là đáng nhất!</div><div style="margin-top:6px">Đang có: <b>${S.holy||0}</b> bình · Cây đang lớn: <b>${n}</b></div></div></div>
+ <div class="hlyb"><button type="button" class="btn o" data-holyuse ${!n||!(S.holy>0)?'disabled':''}>✨ Dùng ngay</button></div>
+ <b class="mkh">Mua thêm</b><div class="hlyb">${HOLY().map((o,i)=>`<button type="button" class="btn ${o.sao?'w':'g'}" data-holybuy="${i}" ${o.sao?(S.sao||0)<o.sao?'disabled':'':S.coins<o.xu?'disabled':''}>${o.q} bình · ${o.sao?o.sao+' ⭐':o.xu.toLocaleString('vi-VN')+' xu'}</button>`).join('')}</div>
+ <div class="small" style="margin-top:8px">🎁 Mỗi rương quà đơn hàng (5 đơn) tặng thêm 1 bình.</div>`};
+ openSheet('✨ Nước Thánh','',holyF);holyF()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-holyuse],[data-holybuy]');if(!t)return;e.stopImmediatePropagation();
+ if('holyuse' in t.dataset)return holyUse();const o=HOLY()[+t.dataset.holybuy];if(!o)return;
+ if(o.sao){if((S.sao||0)<o.sao)return toast('Chưa đủ ⭐.');S.sao-=o.sao}else{if(S.coins<o.xu)return toast('Chưa đủ xu.');S.coins-=o.xu}
+ S.holy=(S.holy||0)+o.q;toast(`✨ Đã mua ${o.q} bình Nước Thánh!`);sfx('coin');change();holyF&&holyF()},true);
+$('bkT').onclick=e=>{e.stopPropagation();holyUse()};
+{const f=bulkUpd;bulkUpd=function(){f();const T=$('bkT');if(!T)return;holyG();const h=S.holy||0;T.querySelector('b').textContent=h||'+';T.classList.toggle('z',!h)}}
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
