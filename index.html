@@ -1231,6 +1231,9 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 .elb i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;line-height:1;background:radial-gradient(circle at 35% 30%,#fff8,#0000 45%),linear-gradient(var(--a),var(--b));border:2px solid #fff;box-shadow:0 2px 0 #0004,0 0 0 1px #0003}
 .elb.xsm i{width:20px;height:20px;font-size:11px;border-width:1.5px}
 .elb.xtl{position:absolute;left:4px;top:4px;z-index:2}.elb.xtr{position:absolute;right:-10px;top:-2px;z-index:2}
+
+/* chữ trong ô nhập ≥16px để iPhone không tự phóng to */
+#stage input:not([type=checkbox]):not([type=radio]):not([type=range]),#stage textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -1914,8 +1917,9 @@ function setScene(s){scene=s;$('stage').classList.toggle('vuon',s==='vuon');$('s
 // khung hình: màn hình điện thoại dài (iPhone, Galaxy ~19.5:9) thì nới rộng sân khấu cho khớp, chừa tai thỏ / thanh điều hướng
 // bàn phím điện thoại bật lên làm khung nhìn thấp lại: giữ nguyên tỉ lệ cũ và đẩy ô đang gõ lên giữa màn hình
 const kbdEl=()=>{const e=document.activeElement;return e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|file|color)$/i.test(e.type)))&&$('stage').contains(e)?e:null};
-let FITH=0,FITW=0;
-function fit(){const vv=window.visualViewport,iw=vv?vv.width:innerWidth,ih0=vv?vv.height:innerHeight,ke=kbdEl();
+let FITH=0,FITW=0,INTAP=-1e9,INEL=null;
+addEventListener('pointerdown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')){INTAP=performance.now();INEL=t}},true);
+function fit(){const vv=window.visualViewport,vs=vv&&vv.scale>0?vv.scale:1,iw=vv?vv.width*vs:innerWidth,ih0=vv?vv.height*vs:innerHeight,ke=kbdEl()||(performance.now()-INTAP<1500?INEL:null);
  if(!ke||!FITH||Math.abs(iw-FITW)>2){FITH=ih0;FITW=iw}const kbd=!!ke&&ih0<FITH*.9,ih=kbd?FITH:ih0,W=Math.round(Math.min(1720,Math.max(1280,720*iw/ih))),k=Math.min(iw/W,ih/720),st=$('stage');
  st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;if(scrollX||scrollY)scrollTo(0,0);st.style.left=((vv?vv.pageLeft:scrollX)+iw/2)+'px';st.style.top=((vv?vv.pageTop:scrollY)+ih/2)+'px';if(kbd){const r=ke.getBoundingClientRect(),vt=vv?vv.offsetTop:0,want=vt+ih0*.42,cur=r.top+r.height/2;st.style.top=(parseFloat(st.style.top)+want-cur)+'px'}st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
  const cs=getComputedStyle($('safeProbe')),px=v=>(parseFloat(v)||0)/k;st.style.setProperty('--sl',px(cs.paddingLeft)+'px');st.style.setProperty('--sr',px(cs.paddingRight)+'px');st.style.setProperty('--sb',px(cs.paddingBottom)+'px');
