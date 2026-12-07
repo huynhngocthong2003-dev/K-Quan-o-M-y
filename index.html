@@ -768,7 +768,6 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 [data-wx=cloud] #wx .wxt{background:#3a4a6a1a}
 [data-wx=rain] #wx .wxt{background:linear-gradient(#1a2a4a55,#1a2a4a33)}
 [data-wx=storm] #wx .wxt{background:linear-gradient(#0a1430aa,#0a143066)}
-[data-wx=fog] #wx .wxt{background:#e8eef633}
 [data-wx=rainbow] #wx .wxt{background:linear-gradient(160deg,#fff6d81a,#0000 70%)}
 #wx .wxsun{position:absolute;left:-200px;top:-260px;width:900px;height:900px;background:repeating-conic-gradient(from 0deg,#fff6c800 0deg 9deg,#fff6c840 12deg 15deg,#fff6c800 18deg 30deg);-webkit-mask-image:radial-gradient(#000 20%,#0000 65%);mask-image:radial-gradient(#000 20%,#0000 65%);animation:wxspin 80s linear infinite;mix-blend-mode:screen}
 @keyframes wxspin{to{transform:rotate(360deg)}}
@@ -784,8 +783,6 @@ img.rc{aspect-ratio:1;height:auto!important;object-fit:fill}
 #wx .wxlz{position:absolute;left:calc(var(--ox,0px) + 150px);top:120px;width:980px;height:390px;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,#0000);mask-image:radial-gradient(closest-side,#000 62%,#0000)}
 #wx .wxl{position:absolute;left:-40px;font-style:normal;animation:wxleaf 7s linear infinite}
 @keyframes wxleaf{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(260px,30px) rotate(120deg)}50%{transform:translate(520px,-18px) rotate(250deg)}75%{transform:translate(780px,36px) rotate(380deg)}100%{transform:translate(1060px,10px) rotate(520deg)}}
-#wx .wxfog{position:absolute;left:-900px;width:2600px;height:320px;background:radial-gradient(ellipse at 30% 50%,#ffffffaa,#fff0 60%),radial-gradient(ellipse at 70% 50%,#ffffff88,#fff0 55%);filter:blur(10px);animation:wxfog 70s linear infinite alternate}
-@keyframes wxfog{to{transform:translateX(700px)}}
 #wx .wxrb{position:absolute;left:50%;top:-111px;width:1800px;height:1800px;margin-left:-900px;border-radius:50%;background:radial-gradient(circle,#0000 56%,#ff4a4a55 56.5%,#ffa83a55 57.5%,#fff03a55 58.5%,#4aff6a55 59.5%,#3ac8ff55 60.5%,#7a5aff55 61.5%,#0000 62.5%);-webkit-mask-image:linear-gradient(#000 12%,#0000 30%);mask-image:linear-gradient(#000 12%,#0000 30%);animation:wxrb 6s ease-in-out infinite alternate}
 @keyframes wxrb{from{opacity:.7}to{opacity:1}}
 #wxChip{left:150px;top:58px;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 6px;border-radius:17px;background:#0005;border:2px solid #fff8;font-size:20px}
@@ -2547,9 +2544,9 @@ function swayBuild(){[['swDao','bgDao','dao'],['swVuon','bgVuon','vuon']].forEac
 setInterval(swayBuild,1000);
 // ---------- thời tiết ----------
 const WX={sun:{n:'Nắng đẹp',e:'☀️',w:1,fx:'Trời quang, rồng vui vẻ.'},cloud:{n:'Nhiều mây',e:'⛅',w:1.2,fx:'Bóng mây trôi lững lờ.'},wind:{n:'Gió lộng',e:'🍃',w:2.4,fx:'Lá bay khắp đảo.'},
- rain:{n:'Mưa rào',e:'🌧️',w:1.6,fx:'Mưa tự tưới hết cây trong vườn!'},storm:{n:'Giông bão',e:'⛈️',w:3,fx:'Mưa to sấm chớp, tự tưới cây. Rồng hệ Điện thích lắm!'},fog:{n:'Sương mù',e:'🌫️',w:.8,fx:'Sương giăng mờ ảo.'},rainbow:{n:'Cầu vồng',e:'🌈',w:1,fx:'Thu hoạch được thêm 1 ⭐ mỗi lần!'}};
+ rain:{n:'Mưa rào',e:'🌧️',w:1.6,fx:'Mưa tự tưới hết cây trong vườn!'},storm:{n:'Giông bão',e:'⛈️',w:3,fx:'Mưa to sấm chớp, tự tưới cây. Rồng hệ Điện thích lắm!'},rainbow:{n:'Cầu vồng',e:'🌈',w:1,fx:'Thu hoạch được thêm 1 ⭐ mỗi lần!'}};
 const WXSLOT=12*60000,wxHash=n=>{n=Math.imul(n^0x9e3779b9,2654435761)>>>0;n^=n>>>15;return(n%1000)/1000};
-function wxAt(slot){const r=wxHash(slot);if(r<.3)return'sun';if(r<.5)return'cloud';if(r<.62)return'wind';if(r<.78)return'rain';if(r<.86)return'storm';if(r<.93)return'fog';const pv=wxHash(slot-1);return pv>=.62&&pv<.86?'rainbow':'sun'}
+function wxAt(slot){const r=wxHash(slot);if(r<.3)return'sun';if(r<.5)return'cloud';if(r<.62)return'wind';if(r<.78)return'rain';if(r<.86)return'storm';const pv=wxHash(slot-1);return pv>=.62&&pv<.86?'rainbow':'sun'}
 // sau cơn mưa hay có cầu vồng
 const wxNow=()=>{if(window.__wxo)return window.__wxo;const sl=Math.floor(Date.now()/WXSLOT),w=wxAt(sl),pv=wxAt(sl-1);return (w==='sun'||w==='cloud')&&(pv==='rain'||pv==='storm')&&wxHash(sl*7)<.6?'rainbow':w};
 let WXCUR='',WXFL=0;
@@ -2560,8 +2557,7 @@ function wxRender(){const w=wxNow(),W=WX[w],L=$('wx'),st=$('stage');if(w===WXCUR
  if(w==='rain'||w==='storm')h+=R(w==='storm'?110:70,i=>`<i class="wxr" style="left:${rnd2(-10,105)}%;animation-duration:${rnd2(.45,.75)}s;animation-delay:-${rnd2(0,1)}s;opacity:${rnd2(.35,.8)}"></i>`)+R(14,i=>`<b class="wxsp" style="left:${rnd2(5,95)}%;top:${rnd2(55,98)}%;animation-delay:-${rnd2(0,1.2)}s"></b>`);
  if(w==='storm')h+='<div class="wxfl"></div>';
  if(w==='wind'||w==='storm')h+='<div class="wxlz">'+R(w==='wind'?14:7,i=>`<i class="wxl" style="top:${rnd2(10,85)}%;animation-duration:${rnd2(5,8)}s;animation-delay:-${rnd2(0,8)}s;font-size:${rnd2(14,24)}px">${['🍃','🍂','🌸'][i%3]}</i>`)+'</div>';
- if(w==='fog')h+=R(3,i=>`<div class="wxfog" style="top:${i*220-40}px;animation-duration:${60+i*25}s;animation-delay:-${i*20}s"></div>`);
- if(w==='rainbow')h+='<div class="wxrb"></div>';
+  if(w==='rainbow')h+='<div class="wxrb"></div>';
  L.innerHTML=h;const c=$('wxChip');c.innerHTML=`<span>${W.e}</span><b class="ol">${W.n}</b>`;c.setAttribute('aria-label','Thời tiết: '+W.n+'. '+W.fx);
  if(document.readyState==='complete'&&S.wxSeen!==w){S.wxSeen=w;toast(W.e+' '+W.n+': '+W.fx)}}
 function wxTick(){wxRender();const w=WXCUR,sl=Math.floor(Date.now()/WXSLOT);
