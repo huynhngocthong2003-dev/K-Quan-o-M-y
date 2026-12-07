@@ -1234,6 +1234,22 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 
 /* chữ trong ô nhập ≥16px để iPhone không tự phóng to */
 #stage input:not([type=checkbox]):not([type=radio]):not([type=range]),#stage textarea{font-size:max(16px,1em)}
+
+/* thông tin người chơi */
+.chpl{cursor:pointer;text-decoration:underline dotted #0004}.chpl:hover{color:#c4561a}
+.rkl .rkr[data-pl],.podium .pd[data-pl]{cursor:pointer}.rkl .rkr[data-pl]:hover{filter:brightness(1.05);box-shadow:0 0 0 3px #ffb83a}
+.plh{display:flex;gap:14px;align-items:center;background:linear-gradient(#fff8e6,#ffe9b8);border:3px solid #f3c84a;border-radius:18px;padding:10px 14px}
+.plav{flex:none;width:96px;height:96px;border-radius:16px;background:linear-gradient(#c4f2ff,#7cd2f2);border:4px solid #fff;box-shadow:0 0 0 3px #3a6fb8;overflow:hidden}
+.plav img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.pli{display:flex;flex-direction:column;gap:2px;min-width:0}.plnm{font-size:24px;color:#5a3200}
+.plst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.plst div{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #f0dca8;border-radius:14px;padding:6px 4px}
+.plst i{font-style:normal;font-size:22px}.plst b{font-size:18px;color:#5a3200}.plst small{font-size:12px;color:#8a6a3a}
+.plt{display:block;margin:4px 0 6px}
+.pldr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pldr>div{position:relative;display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #f0dca8;border-radius:14px;padding:6px 4px;text-align:center}
+.pldr img{height:74px;max-width:100%;object-fit:contain}.pldr b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pldr small{font-size:11px;color:#8a6a3a}
+.plbt{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -2783,13 +2799,13 @@ function uiInit(){S.ui=S.ui||{};const st=$('stage');st.classList.toggle('cr',!!S
  const c=$('chat'),P=S.ui.chat||[null,null];if(P[0]!=null){c.style.left=P[0]+'px';c.style.top=P[1]+'px'}c.classList.toggle('open',!!S.ui.cho);chRender()}
 const chMine=()=>S.chat||(S.chat=[]);
 function chAll(){const now0=Date.now(),L=[];chMine().forEach(m=>L.push({ts:m[0],t:m[1],n:fbNick(),me:1,tt:S.title||''}));
- if(FB.on&&!SV.cfg.chatOff)for(const[id,v]of Object.entries(FB.P)){if(id===FB.id||!v||!Array.isArray(v.ch)||svFlag(id,'mute')||svFlag(id,'ban'))continue;v.ch.forEach(m=>{if(Array.isArray(m)&&typeof m[1]==='string'&&+m[0]>now0-864e5)L.push({ts:+m[0],t:m[1].slice(0,80),n:String(v.nick||'Đảo chủ').slice(0,18),lv:+v.lv||1,tt:String(v.tt||'').slice(0,40)})})}
+ if(FB.on&&!SV.cfg.chatOff)for(const[id,v]of Object.entries(FB.P)){if(id===FB.id||!v||!Array.isArray(v.ch)||svFlag(id,'mute')||svFlag(id,'ban'))continue;v.ch.forEach(m=>{if(Array.isArray(m)&&typeof m[1]==='string'&&+m[0]>now0-864e5)L.push({id,ts:+m[0],t:m[1].slice(0,80),n:String(v.nick||'Đảo chủ').slice(0,18),lv:+v.lv||1,tt:String(v.tt||'').slice(0,40)})})}
  return L.filter(m=>m.ts>now0-864e5).sort((a,b)=>a.ts-b.ts).slice(-40)}
 let CHSIG='';
 function chRender(){const L=chAll(),sig=L.length+':'+(L.length?L[L.length-1].ts:0)+':'+FB.on;$('chOn').textContent=FB.on?'● '+Object.keys(FB.P).length+' đảo':'ngoại tuyến';if(sig===CHSIG)return;
  const last=+(S.ui.chSeen||0),un=L.filter(m=>!m.me&&m.ts>last).length;$('chUnread').textContent=un&&!S.ui.cho?(un>9?'9+':un):'';
  CHSIG=sig;const box=$('chList'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-8;
- box.innerHTML=(FB.on?'':'<div class="chsys">Chat thế giới hoạt động khi chơi game trong Claude (bản artifact). Ở đây bạn chỉ thấy tin của mình.</div>')+(L.length?L.map(m=>`<div class="chm ${m.me?'me':''}"><b>${esc(m.n)}${m.tt?` <i class="rktt">🎖️${esc(m.tt)}</i>`:''}${m.lv?` <i>Cấp ${m.lv}</i>`:''}</b><span>${esc(m.t)}</span><time>${new Date(m.ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time></div>`).join(''):'<div class="chsys">Chưa có tin nhắn nào. Chào mọi người đi! 👋</div>');
+ box.innerHTML=(FB.on?'':'<div class="chsys">Chat thế giới hoạt động khi chơi game trong Claude (bản artifact). Ở đây bạn chỉ thấy tin của mình.</div>')+(L.length?L.map(m=>`<div class="chm ${m.me?'me':''}"><b ${m.id?`class="chpl" data-pl="${esc(m.id)}" role="button" tabindex="0" title="Xem thông tin"`:''}>${esc(m.n)}${m.tt?` <i class="rktt">🎖️${esc(m.tt)}</i>`:''}${m.lv?` <i>Cấp ${m.lv}</i>`:''}</b><span>${esc(m.t)}</span><time>${new Date(m.ts).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time></div>`).join(''):'<div class="chsys">Chưa có tin nhắn nào. Chào mọi người đi! 👋</div>');
  if(atEnd||S.ui.cho)box.scrollTop=box.scrollHeight;if(S.ui.cho&&L.length){S.ui.chSeen=L[L.length-1].ts}}
 setInterval(chRender,1500);
 let chLast=0;
@@ -2904,8 +2920,8 @@ function rankSheet(){const f=()=>{const C=RANKS.find(r=>r[0]===RK.c)||RANKS[0],L
  <div class="rkme">Hạng của bạn: <b>#${mi+1}</b> / ${L.length} · ${C[1]} <b>${L[mi].v.toLocaleString('vi-VN')}</b> ${C[3]}</div></div>`;
  if(!FB.on)h+=`<div class="small fbwarn">Đang ngoại tuyến nên chỉ thấy thành tích của bạn. Khi có mạng, bảng sẽ hiện mọi người chơi trên Đảo Mây.</div>`;
  const avOf=x=>Array.isArray(x.av)&&SPK[x.av[0]]?`img/t/${x.av[0]}-${Math.min(4,Math.max(1,+x.av[1]||1))}.webp`:'img/ui/ic-trung.webp',NM=[];
- h+='<div class="podium">';[1,0,2].forEach(i=>{const x=L[i];h+=`<div class="pd p${i+1} ${x&&x.me?'me':''}">${x?`<img src="${avOf(x)}" alt=""><b class="pdn" data-nm="${NM.push(x)-1}"></b><span class="pdv">${x.v.toLocaleString('vi-VN')} <small>${C[3]}</small></span>`:'<span class="pdv" style="opacity:.5">Còn trống</span>'}<div class="pdb"><i>${['🥇','🥈','🥉'][i]}</i><b>${i+1}</b></div></div>`});h+='</div><div class="rkl">';
- L.slice(3,50).forEach((x,j)=>{const i=j+3;h+=`<div class="rkr ${x.me?'me':''}"><b class="rkn">#${i+1}</b><img src="${avOf(x)}" alt=""><span class="rknm"><b data-nm="${NM.push(x)-1}"></b><span class="small">Cấp ${x.lv}${x.me?' · Bạn':x.fr?' · 🤝 Bạn bè':''}</span></span><b class="rkv">${x.v.toLocaleString('vi-VN')} <span class="small">${C[3]}</span></b></div>`});
+ h+='<div class="podium">';[1,0,2].forEach(i=>{const x=L[i];h+=`<div class="pd p${i+1} ${x&&x.me?'me':''}" ${x&&!x.me?`data-pl="${esc(x.id)}" role="button" tabindex="0"`:''}>${x?`<img src="${avOf(x)}" alt=""><b class="pdn" data-nm="${NM.push(x)-1}"></b><span class="pdv">${x.v.toLocaleString('vi-VN')} <small>${C[3]}</small></span>`:'<span class="pdv" style="opacity:.5">Còn trống</span>'}<div class="pdb"><i>${['🥇','🥈','🥉'][i]}</i><b>${i+1}</b></div></div>`});h+='</div><div class="rkl">';
+ L.slice(3,50).forEach((x,j)=>{const i=j+3;h+=`<div class="rkr ${x.me?'me':''}" ${x.me?'':`data-pl="${esc(x.id)}" role="button" tabindex="0"`}><b class="rkn">#${i+1}</b><img src="${avOf(x)}" alt=""><span class="rknm"><b data-nm="${NM.push(x)-1}"></b><span class="small">Cấp ${x.lv}${x.me?' · Bạn':x.fr?' · 🤝 Bạn bè':''}</span></span><b class="rkv">${x.v.toLocaleString('vi-VN')} <span class="small">${C[3]}</span></b></div>`});
  if(L.length<=3)h+=`<div class="small" style="text-align:center;padding:8px">Chưa có ai từ hạng 4 trở xuống.</div>`;
  if(mi>=50)h+=`<div class="rkr me"><b class="rkn">#${mi+1}</b><span class="rknm"><b>Bạn</b></span><b class="rkv">${L[mi].v.toLocaleString('vi-VN')}</b></div>`;
  $('shBody').innerHTML=h+'</div>';$('shBody').querySelectorAll('[data-nm]').forEach(b=>{const x=NM[+b.dataset.nm];b.textContent=x.n;if(x.tt){const i=document.createElement('span');i.className='rktt';i.textContent=' 🎖️'+x.tt;b.appendChild(i)}})};
@@ -4278,6 +4294,28 @@ function bulkHarv(){const got={},els=[];let n=0,sao=0,xp=0;S.plots.forEach((p,i)
 $('bkW').onclick=e=>{e.stopPropagation();bulkWater()};$('bkH').onclick=e=>{e.stopPropagation();bulkHarv()};
 {const f=renderPlots;renderPlots=function(){const r=f.apply(this,arguments);bulkUpd();return r}}
 setInterval(()=>{if(scene==='vuon')bulkUpd()},1000);
+// ---------- xem thông tin người chơi (từ BXH / chat) ----------
+function plSheet(id,back){const f=()=>{const v=fbP(id);if(!v||typeof v!=='object'){$('shBody').innerHTML='<div class="small" style="text-align:center;padding:20px">Không tìm thấy thông tin người chơi này (có thể họ đã lâu không vào game).</div>';return}
+ const nm=String(v.nick||'Đảo chủ').slice(0,18),lv=+v.lv||1,rk=v.rk&&typeof v.rk==='object'?v.rk:{},num=k=>Math.max(0,Math.floor(+rk[k]||0)).toLocaleString('vi-VN');
+ const av=Array.isArray(v.av)&&SPK[v.av[0]]?`img/t/${v.av[0]}-${Math.min(4,Math.max(1,+v.av[1]||1))}.webp`:'img/ui/ic-trung.webp';
+ const dr=(Array.isArray(v.dr)?v.dr:[]).filter(x=>Array.isArray(x)&&SPK[x[0]]),tm=(Array.isArray(v.tm)?v.tm:[]).filter(x=>Array.isArray(x)&&SPK[x[0]]);
+ const show=(tm.length?tm:dr.slice().sort((a,b)=>(+b[1]||0)-(+a[1]||0))).slice(0,6);
+ const isl=ISL[v.isl]?ISL[v.isl]:null,gd=v.gd&&typeof GD!=='undefined'&&GD.G&&GD.G[v.gd]?GD.G[v.gd].n:'';
+ const fr=fbIsFr(id),sent=fbMy().includes(id),hid=svFlag(id,'ban');
+ let h=`<div class="plh"><div class="plav"><img src="${av}" alt=""></div><div class="pli"><b class="plnm" data-plnm></b>${v.tt?`<span class="rktt">🎖️ <span data-pltt></span></span>`:''}
+  <span class="small">⭐ Cấp ${lv}${isl?` · ${isl.e} ${esc(isl.n)}`:''}${gd?` · 🛡️ <span data-plgd></span>`:''}</span>${v.code?`<span class="small">Mã kết bạn: <b>${esc(String(v.code))}</b></span>`:''}
+  <span class="small">${fr?'🤝 Đã là bạn bè':sent?'📨 Đã gửi lời mời kết bạn':''}</span></div></div>
+ <div class="plst">${[['💪','Lực chiến','pow'],['🏆','Cúp','cup'],['📖','Loài rồng','col'],['🐉','Số rồng','drg'],['👑','Hạ Boss','bos'],['💰','Xu','xu'],['🌾','Thu hoạch','harv'],['🍳','Nấu ăn','cook']].map(([e,t,k])=>`<div><i>${e}</i><b>${num(k)}</b><small>${t}</small></div>`).join('')}</div>
+ <b class="plt">${tm.length?'⚔️ Đội rồng ra trận':'🐉 Rồng mạnh nhất'}</b><div class="pldr">${show.length?show.map(([k,l])=>{const st=stageOf(+l||1);return`<div title="${esc(SPK[k].n)}"><img src="img/t/${k}-${st}.webp" alt="">${elBadge(SPK[k].el,'xtl')}<b>${esc(SPK[k].n)}</b><small>Cấp ${+l||1}</small></div>`}).join(''):'<div class="small">Chưa có rồng nào.</div>'}</div>
+ <div class="plbt">${back?`<button type="button" class="btn w" data-plback>‹ Quay lại</button>`:''}${fr?`<button type="button" class="btn o" data-fv="${esc(id)}">🏝️ Ghé thăm</button><button type="button" class="btn g" data-fduel="${esc(id)}">⚔️ Giao hữu</button>`:FB.ro||hid?'':`<button type="button" class="btn o" data-pladd="${esc(id)}" ${sent?'disabled':''}>${sent?'Đã mời kết bạn':'➕ Kết bạn'}</button>`}</div>`;
+ $('shBody').innerHTML=h;const q=c=>$('shBody').querySelector(c);q('[data-plnm]').textContent=nm;if(q('[data-pltt]'))q('[data-pltt]').textContent=String(v.tt).slice(0,40);if(q('[data-plgd]'))q('[data-plgd]').textContent=String(gd).slice(0,30)};
+ PLBACK=back||null;openSheet('Thông Tin Đảo Chủ','',f);f()}
+let PLBACK=null;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pl],[data-pladd],[data-plback]');if(!t)return;const D=t.dataset;
+ if(D.pladd){e.stopImmediatePropagation();fbAdd(D.pladd);floatAt(t,'Đã gửi lời mời!');sheetFn&&sheetFn();return}
+ if('plback' in D){e.stopImmediatePropagation();const b=PLBACK;PLBACK=null;if(b)b();return}
+ if(D.pl){e.stopImmediatePropagation();if(D.pl===FB.id)return;const inRank=!!t.closest('#shBody .rkl,#shBody .podium');plSheet(D.pl,inRank?rankSheet:null)}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-pl]')){e.preventDefault();e.target.click()}});
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
