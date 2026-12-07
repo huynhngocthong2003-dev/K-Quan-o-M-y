@@ -1446,9 +1446,10 @@ Object.assign(CROPS,{
  ngo:F2({n:'Ngô Sấm Sét',e:'🌽',cost:14,time:70,y:2,sell:10,el:'Điện',ni:3,f2:1}),
  taosao:F2({n:'Táo Ánh Sao',e:'🍎',cost:18,time:90,y:2,sell:13,el:'Ánh Sáng',ni:4,f2:1})})}
 const RARECROP=Object.keys(CROPS).filter(k=>CROPS[k].ri!==undefined),isRC=k=>CROPS[k]&&CROPS[k].ri!==undefined,seeds=()=>S.seeds||(S.seeds={});
-// cây ngắn hạn (10–18 phút, ra ít) và dài hạn (nửa giờ → vài giờ, ra nhiều). time tính bằng giây
+// cây ngắn hạn (10–18 phút, ra ít), dài hạn và cây quý (khoảng 1 tiếng). time tính bằng giây
 {const T={lua:[600,3],dau:[660,3],ot:[720,3],huong:[780,3],bacha:[780,3],bingo:[900,3],carot:[900,3],duahau:[1080,3],
- nam:[1800,6,1],dien:[2700,6,1],ngo:[3600,7,1],keobong:[3600,7,1],taosao:[5400,8,1],truongsinh:[7200,10,1]};
+ nam:[3600,6,1],dien:[3600,6,1],keobong:[3900,7,1],ngo:[3900,7,1],taosao:[4200,8,1],truongsinh:[4500,10,1],
+ senlua:[3600,2,1],linhchi:[3600,2,1],tuyet:[3900,2,1],samvang:[4200,2,1],cauvong:[4500,2,1],tienvang:[4800,3,1]};
  for(const[k,c]of Object.entries(CROPS)){const t=T[k];if(t){c.time=t[0];c.y=t[1];c.dh=!!t[2]}else{c.time*=18;c.dh=true}}}
 const RECS={
  chao:{n:'Cháo Mây',e:'🥣',need:{lua:1},time:10,el:null,exp:10,sell:7},
@@ -1910,7 +1911,7 @@ function tryBg(id,url,cb){const im=new Image();im.onload=()=>{const e=$(id);e.st
 function seedSheet(i){const f=()=>{const pt=ppot(i);let h=`<div class="tile" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>${POTS[pt].n}</b><span class="small">${POTS[pt].fx}</span><span style="flex:1"></span>`;
  let own=0;for(const[k,P]of Object.entries(POTS)){if(k===pt)continue;const n=k==='dat'?1:(pinv()[k]||0);if(!n)continue;own++;h+=`<button type="button" class="btn w" data-pot2="${i}:${k}" title="${P.fx}">Đặt ${P.n}${k==='dat'?'':' (có '+n+')'}</button>`}if(!own)h+=`<button type="button" class="btn o" data-open="event">Lấy chậu đặc biệt ở Sự Kiện</button>`;
  h+=`<button type="button" class="btn w" data-open-deco="${i}">🌸 Đặt trang trí</button></div>`;
- for(const dh of[0,1]){h+=`<div class="rchead"><b>${dh?'🌳 Cây Dài Hạn':'⚡ Cây Ngắn Hạn'}</b><span class="small">${dh?'Lớn lâu (nửa giờ đến vài giờ) nhưng ra gấp đôi nông sản. Gieo trước khi đi ngủ hay đi học!':'Chín trong 10–18 phút, thu hoạch nhiều lần trong ngày.'}</span></div><div class="tiles">`;
+ for(const dh of[0,1]){h+=`<div class="rchead"><b>${dh?'🌳 Cây Dài Hạn':'⚡ Cây Ngắn Hạn'}</b><span class="small">${dh?'Lớn khoảng 1 tiếng nhưng ra gấp đôi nông sản. Gieo trước khi đi học hay đi chơi!':'Chín trong 10–18 phút, thu hoạch nhiều lần trong ngày.'}</span></div><div class="tiles">`;
  for(const[k,c]of Object.entries(CROPS)){if(isRC(k)||!!c.dh!==!!dh)continue;const lock=(c.lv||1)>S.plv;h+=`<button type="button" class="tile c" data-sow="${i}:${k}" ${lock||S.coins<c.cost?'disabled':''} style="${lock?'opacity:.5':''}"><div class="em">${lock?'🔒':c.ni!==undefined?cropTag(k,3,'ncs'):`<img src="img/cay-${k}-3.webp" alt="" style="height:64px">`}</div><b>${c.n}${c.f2?' <span class="nnew">Mới</span>':''}</b><span class="small">${lock?(c.f2?'Mở khi mua chậu ở Tầng mây 2':'Mở ở cấp '+c.lv):c.cost+' xu · '+fmt(durMs(c.time*(1-potT(pt,k))))+' · ra '+(c.y+(POTS[pt].y||0))}</span></button>`}h+='</div>'}
  h+=`<div class="rchead"><b>🌟 Giống Cây Quý</b><span class="small">Lớn lâu nhưng bán rất giá, thu hoạch được nhiều ⭐. Có hạt từ <b>Thám Hiểm</b> hoặc đổi bằng ⭐ (bạn có ${S.sao||0} ⭐).</span></div><div class="tiles rctiles">`;
  for(const k of RARECROP){const c=CROPS[k],n=seeds()[k]||0;h+=`<div class="tile c rct"><div class="em">${cropTag(k,3,'rcico')}</div><b>${c.n}</b><span class="small">${c.d}</span><span class="small">${fmt(durMs(c.time*(1-potT(pt,k))))} · ra ${c.y+(POTS[pt].y||0)} · bán ${c.sell} xu · +${c.sao} ⭐</span><div class="rcbtn"><button type="button" class="btn o" data-sow="${i}:${k}" ${n?'':'disabled'}>Gieo (có ${n})</button><button type="button" class="btn w" data-buyseed="${k}" ${(S.sao||0)>=c.ps?'':'disabled'}>Đổi ${c.ps} ⭐</button></div></div>`}
