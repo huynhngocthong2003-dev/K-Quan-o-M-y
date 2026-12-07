@@ -1468,8 +1468,8 @@ const RECS={
  bapnuong:{n:'Bắp Nướng Sấm Sét',e:'🌽',need:{ngo:2,huong:1},time:55,el:'Điện',exp:50,sell:70,di:3},
  banhtao:{n:'Bánh Táo Ánh Sao',e:'🍮',need:{taosao:2,lua:1,dau:1},time:80,el:'Ánh Sáng',exp:70,sell:110,di:4}};
 // độ khó món: dùng nguyên liệu cao cấp (cây dài hạn / cây quý) thì nấu lâu hơn và canh lửa khó hơn
-const TIER=[null,{n:'Dễ',c:'#3fae4a',t:1},{n:'Vừa',c:'#e8961e',t:1.5},{n:'Khó',c:'#e2412e',t:2}];
-for(const r of Object.values(RECS)){const ks=Object.keys(r.need),L=ks.filter(k=>CROPS[k]&&CROPS[k].dh&&!isRC(k)).length;r.tier=ks.some(isRC)||L>=2?3:L?2:1;r.time*=TIER[r.tier].t}
+const TIER=[null,{n:'Dễ',c:'#3fae4a',t:1,x:1},{n:'Vừa',c:'#e8961e',t:1.5,x:3},{n:'Khó',c:'#e2412e',t:2,x:5}];
+for(const r of Object.values(RECS)){const ks=Object.keys(r.need),L=ks.filter(k=>CROPS[k]&&CROPS[k].dh&&!isRC(k)).length;r.tier=ks.some(isRC)||L>=2?3:L?2:1;r.time*=TIER[r.tier].t;r.exp=Math.round(r.exp*TIER[r.tier].x)}
 const tierTag=r=>`<span class="rtier" style="background:${TIER[r.tier].c}">${'🔥'.repeat(r.tier)} ${TIER[r.tier].n}</span>`;
 const MIG={sao:'truongsinh'};
 const SPE=[
