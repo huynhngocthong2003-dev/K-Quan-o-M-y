@@ -3892,7 +3892,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dgift]');i
 // ---------- Rồng đi: bỏ cắt mảnh chân/đuôi (dễ lệch, nhìn vỡ hình), đi bằng cả thân nhún nhảy ----------
 legSet=function(a){const f=a.el.querySelector('.lf');if(f)f.remove();a.legs=null;return false};
 // ---------- Cách di chuyển theo loài: rồng lớn có cánh thì bay, rồng không cánh nhảy kiểu ếch hoặc trườn ----------
-const SERP=new Set(['thanh-long','giao-long','xa-long']);
+const SERP=new Set(['thanh-long','giao-long','xa-long','mi-soi']);
 function gaitOf(a){if(a.k==='ech-com')return 'hop';if(SERP.has(a.k))return 'slither';if(!hasWing(a))return 'hop';return a.stg>=3?'fly':'walk'}
 const WING1=new Set(['ot-do','mam-may','tia-chop','xoi-gac','rong-bac','suong-mu','canh-to','che-khuc-bach','cui-lua','dam-may','dom-dom','nhat-thuc','ong-khoi','phao-hoa','rong-ngo','rong-vang','sam-may','sua-dau']);
 function hasWing(a){if(WINGLESS.has(a.k))return false;return !!WING[a.k+'-'+a.stg]||(a.stg===1&&WING1.has(a.k))||a.k==='xoi-gac'}
