@@ -4058,7 +4058,7 @@ canFly=function(a){const g=gaitOf(a);return a.stg>=2&&(g==='fly'||g==='walk')};
  const f=tick;tick=function(t){const r=f(t),dt=Math.min(.05,Math.max(0,(t-(lt||t))/1000));lt=t;if(scene!=='dao'||document.hidden)return r;
   for(const a of ACT.values()){if(!SERP.has(a.k)||!a.el)continue;if(!srpEl(a))continue;const v=Math.hypot(a.vx||0,a.vy||0),mv=a.state==='walk'&&v>5,W=a.el.clientWidth||80;
    a.sw=(a.sw||0)+dt*(mv?7:a.state==='sleep'?0:2.2);const amp=W*(mv?.045:.025);
-   for(let i=0;i<N;i++){const q=i/(N-1);a.sL[i].style.transform=`translateX(${(amp*(.2+.8*q)*Math.sin(a.sw-i*.8)).toFixed(2)}px)`}
+   const QH=.36,fc=FACE[a.k+'-'+a.stg]||1;a.lean=(a.lean||0)+(((mv?W*.07:0))-(a.lean||0))*Math.min(1,dt*4);for(let i=0;i<N;i++){const q=i/(N-1);let x;if(q<QH){x=fc*a.lean*(1-q/QH)}else{const b=(q-QH)/(1-QH);x=amp*1.3*b*Math.sin(a.sw-(i-QH*(N-1))*.8)}a.sL[i].style.transform=`translateX(${x.toFixed(2)}px)`}
    if(mv){const c=Math.cos(a.sw*.45);a.x+=(-(a.vy||0)/v)*c*v*.5*dt;a.y+=((a.vx||0)/v)*c*v*.22*dt}}
   return r}}
 // ---------- Leo trèo: rồng không cánh trèo dần lên cây/núi/mái nhà, rồng lớn bay lên ----------
