@@ -1005,6 +1005,10 @@ body.pfidle .swayL *,body.pfidle #scDao svg *,body.pfidle #wx *,body.pfidle .bad
 .fdi{width:46px;height:46px;object-fit:contain}
 .bwi{width:34px;height:34px;object-fit:contain}
 .fvi{width:24px;height:24px;object-fit:contain;vertical-align:-6px}
+.bubble .bci{width:26px;height:26px;object-fit:contain}
+.ptcell i .pci{width:22px;height:22px;object-fit:contain}
+.lci{width:26px;height:26px;object-fit:contain;vertical-align:-7px}
+.float .fli{width:28px;height:28px;object-fit:contain;vertical-align:-7px}
 </style>
 </head>
 <body>
@@ -1280,9 +1284,9 @@ const zSrc=a=>SLEEPZ.has(a.k+'-'+a.stg)?`img/t/${a.k}-${a.stg}-z.webp`:null;
 function eyeSrc(a){const mz=a.el.querySelector('.mz');if(a.state==='eat'&&MOUTHZ.has(a.k+'-'+a.stg)){const w=`img/t/${a.k}-${a.stg}-m.webp`;if(mz.getAttribute('src')!==w)mz.src=w;mz.style.display='block'}else mz.style.display='none';const im=a.el.querySelector('img');const z=a.state==='sleep'&&zSrc(a),want=z||`img/t/${a.k}-${a.stg}.webp`;if(im.getAttribute('src')!==want)im.src=want}
 function change(){S.ts=now();save();renderAll()}
 function toast(t){const T=$('toast');while(T.children.length>2)T.firstChild.remove();const d=document.createElement('div');d.textContent=t;T.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function floatAt(el,t){if(!el)return;const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent=t;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200)}
+function floatAt(el,t){if(!el)return;const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='float';if(/<img/.test(t))f.innerHTML=t;else f.textContent=t;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200)}
 function gainP(x,el){S.pxp+=x;let up=false;while(S.pxp>=pNeed(S.plv)){S.pxp-=pNeed(S.plv);S.plv++;up=true}
- if(up){const bonus=S.plv*20;S.coins+=bonus;setTimeout(()=>openSheet('Lên cấp '+S.plv+'!',`<div class="evo"><div class="dpic" style="--g:#ffd76a;aspect-ratio:2"><div class="rays"></div><div style="position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 0 var(--ink)">${S.plv}</div></div><b>Thưởng ${bonus} xu</b>${Object.values(CROPS).filter(c=>c.lv===S.plv).map(c=>`<div>Mở khóa hạt giống mới: ${c.e} ${c.n}</div>`).join('')}<div class="row"><button type="button" class="btn g" data-close>Tuyệt!</button></div></div>`),400)}}
+ if(up){const bonus=S.plv*20;S.coins+=bonus;setTimeout(()=>openSheet('Lên cấp '+S.plv+'!',`<div class="evo"><div class="dpic" style="--g:#ffd76a;aspect-ratio:2"><div class="rays"></div><div style="position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 0 var(--ink)">${S.plv}</div></div><b>Thưởng ${bonus} xu</b>${Object.values(CROPS).filter(c=>c.lv===S.plv).map(c=>`<div>Mở khóa hạt giống mới: ${cpIc(Object.keys(CROPS).find(x=>CROPS[x]===c),'lci')} ${c.n}</div>`).join('')}<div class="row"><button type="button" class="btn g" data-close>Tuyệt!</button></div></div>`),400)}}
 function mystEgg(id){return eggK('?','Ánh Sáng',id).replace('url(#eg'+id+')','url(#mq'+id+')').replace('<defs>','<defs><linearGradient id="mq'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0ec"/><stop offset=".5" stop-color="#c9b8ff"/><stop offset="1" stop-color="#9fe3ff"/></linearGradient>')+`<text x="230" y="228" text-anchor="middle" font-size="84" font-weight="800" fill="#fff" stroke="#2b2140" stroke-width="4" paint-order="stroke">?</text>`}
 // ---------- sheets ----------
 let lastFocus=null;
@@ -1509,7 +1513,7 @@ function renderPlots(){let h='';
   if(p.d&&DECO[p.d]){h+=`<button type="button" class="gpot deco" data-plot="${i}" style="${st}" aria-label="${DECO[p.d].n}, đồ trang trí">${DECO[p.d].em?`<span class="dimg demj">${DECO[p.d].em}</span>`:`<img class="dimg" src="img/deco/${p.d}.webp" alt="">`}</button>`;continue}
   if(!p.c){h+=`<button type="button" class="gpot empty pt-${pt}" data-plot="${i}" style="${st}" aria-label="${POTS[pt].n} trống, chạm để gieo">${potSvg(pt)}<div class="crop">·</div><div class="pill" style="opacity:.8">Gieo</div></button>`;continue}
   const c=CROPS[p.c],r=left(p)===0,pr=prog(p);
-  h+=`<button type="button" class="gpot ${r?'ready':'grow'}${isRC(p.c)?' rarec':''} ce-${ELK[c.el]||'tm'} pt-${pt}" data-plot="${i}" style="${st};--sd:${(i*.37%2).toFixed(2)}s" aria-label="${c.n} ${r?'đã chín':'đang lớn'}${p.bug?', có sâu':''}${!r&&!p.wet?', cần tưới':''}" ${r?'':`data-t0="${p.t0}" data-dur="${p.dur}"`}>${potSvg(pt)}<div class="crop s${r?3:pr<.4?1:2}"><i class="cglow"></i>${cropTag(p.c,r?3:pr<.4?1:2)}<i class="cfx"></i></div>${r?`<div class="bubble" style="top:56px;left:90%;min-width:32px;height:32px;font-size:16px">${c.e}</div><div class="spk">✨</div>`:`<div class="pill" data-left>${fmt(left(p))}</div>`}${p.bug?'<div class="bubble" style="top:60px;left:88%;background:#ffe0e0">🐛</div>':(!r&&!p.wet?'<div class="bubble" style="top:66px;left:88%;min-width:30px;height:30px;font-size:15px;background:#e0f4ff">💧</div>':'')}</button>`}
+  h+=`<button type="button" class="gpot ${r?'ready':'grow'}${isRC(p.c)?' rarec':''} ce-${ELK[c.el]||'tm'} pt-${pt}" data-plot="${i}" style="${st};--sd:${(i*.37%2).toFixed(2)}s" aria-label="${c.n} ${r?'đã chín':'đang lớn'}${p.bug?', có sâu':''}${!r&&!p.wet?', cần tưới':''}" ${r?'':`data-t0="${p.t0}" data-dur="${p.dur}"`}>${potSvg(pt)}<div class="crop s${r?3:pr<.4?1:2}"><i class="cglow"></i>${cropTag(p.c,r?3:pr<.4?1:2)}<i class="cfx"></i></div>${r?`<div class="bubble" style="top:56px;left:90%;min-width:32px;height:32px;font-size:16px">${cpIc(p.c,'bci')}</div><div class="spk">✨</div>`:`<div class="pill" data-left>${fmt(left(p))}</div>`}${p.bug?'<div class="bubble" style="top:60px;left:88%;background:#ffe0e0">🐛</div>':(!r&&!p.wet?'<div class="bubble" style="top:66px;left:88%;min-width:30px;height:30px;font-size:15px;background:#e0f4ff">💧</div>':'')}</button>`}
  $('plots').innerHTML=h;
 }
 function quest(){
@@ -1693,7 +1697,7 @@ document.addEventListener('click',e=>{
   if(p.bug){p.bug=0;floatAt(t,'Bắt sâu! +3 KN');gainP(3);change();return}
   if(left(p)>0){if(!p.wet){p.wet=1;const cut=durMs(p.dur)*.2*(1-prog(p));p.t0-=cut;floatAt(t,'💧 Tưới!');qAdd('water');gainP(1);change()}else toast(CROPS[p.c].n+' còn '+fmt(left(p))+' nữa mới chín.');return}
   const c=CROPS[p.c],P=POTS[ppot(i)],y=Math.max(1,c.y+(P.y||0)-(p.bug?1:0));S.inv[p.c]=(S.inv[p.c]||0)+y;const sb=(c.sao||1)+(WXCUR==='rainbow'?1:0);S.sao=(S.sao||0)+sb;qAdd('harv');floatAt(t,'+'+y+' '+c.n+' · +'+sb+'⭐');if(c.sao)toast('🌟 Thu hoạch cây quý: '+c.n+' ×'+y+' · +'+c.sao+' ⭐');gainP(Math.round(c.y*2*(P.x||1)*(1+beauty()*.03)));S.plots[i]={};change()}
- else if(D.buyseed){const c=CROPS[D.buyseed];if(!c||(S.sao||0)<c.ps)return;S.sao-=c.ps;seeds()[D.buyseed]=(seeds()[D.buyseed]||0)+1;floatAt(t,'+1 hạt '+c.e);save();renderHud();sheetFn()}
+ else if(D.buyseed){const c=CROPS[D.buyseed];if(!c||(S.sao||0)<c.ps)return;S.sao-=c.ps;seeds()[D.buyseed]=(seeds()[D.buyseed]||0)+1;floatAt(t,'+1 hạt '+cpIc(D.buyseed,'fli'));save();renderHud();sheetFn()}
  else if(D.sow){const[i,k]=D.sow.split(':'),c=CROPS[k],P=POTS[ppot(+i)];if(S.coins<c.cost)return;if(isRC(k)){if(!(seeds()[k]>0))return;seeds()[k]--}S.coins-=c.cost;S.plots[+i]={c:k,t0:now(),dur:c.time*(1-potT(ppot(+i),k))};qAdd('sow');closeSheet();change()}
  else if(D.drag){const a=ACT.get(+D.drag);if(a&&!t.closest('.sheet')){a.alt=0;setState(a,a.state==='sleep'?'wake':'happy',a.state==='sleep'?600:1700)}dragonSheet(+D.drag)}
  else if(D.eat){const[id,k]=D.eat.split(':'),d=dragonById(+id),s=SPK[d.k],r=RECS[k];if(!(S.dish[k]>0))return;
@@ -1994,6 +1998,7 @@ const GI=(src,c='gi')=>`<img class="${c}" src="${src}" alt="">`;
 const itIc=(t,k)=>GI(`img/it/${t==='r'?'r':'c'}-${k}.webp`);
 const CIC=new Set(['bacha','dau','dien','huong','keobong','lua','nam','ot','truongsinh']);
 const dIc=(k,c='dii')=>RECS[k]?GI(`img/it/r-${k}.webp`,c):'🍲';
+const cpIc=(k,c='cii')=>CIC.has(k)?GI(`img/it/c-${k}.webp`,c):isRC(k)?cropTag(k,3,c):(CROPS[k]?CROPS[k].e:'');
 const cIc=k=>CIC.has(k)?GI(`img/it/c-${k}.webp`,'cii'):(CROPS[k]?CROPS[k].e:'');
 const XU=GI('img/ui/ic-xu.webp','mi2'),SAO=GI('img/ui/ic-sao.webp','mi2');
 // ---------- rồng sinh xu ----------
@@ -2379,13 +2384,13 @@ document.addEventListener('click',e=>{
  if('reset' in D){const ka=S.acct,kn=S.nick;S=fresh();S.acct=ka;S.nick=kn;closeSheet();change();return}
  if(D.plot!==undefined){const i=+D.plot,p=S.plots[i];if(!p.c){seedSheet(i);return}
   if(left(p)>0){toast(CROPS[p.c].n+' còn '+fmt(left(p))+' nữa mới chín.');return}
-  const c=CROPS[p.c];S.inv[p.c]=(S.inv[p.c]||0)+c.y;floatAt(t,'+'+c.y+' '+c.e);gainP(c.y*2);S.plots[i]={};change();return}
+  const c=CROPS[p.c];S.inv[p.c]=(S.inv[p.c]||0)+c.y;floatAt(t,'+'+c.y+' '+cpIc(p.c,'fli'));gainP(c.y*2);S.plots[i]={};change();return}
  if(D.sow){const[i,k]=D.sow.split(':'),c=CROPS[k];if(S.coins<c.cost)return;S.coins-=c.cost;S.plots[+i]={c:k,t0:now(),dur:c.time};closeSheet();change();return}
  if('buyplot' in D){const pr=PLOT_PRICE[S.plots.length];if(S.coins<pr){toast('Cần '+pr+' xu để mở ô đất.');return}S.coins-=pr;S.plots.push({});floatAt(t,'Ô đất mới!');change();return}
  if('buypot' in D){const pr=S.pots.length*150;if(S.coins<pr){toast('Cần '+pr+' xu để mua nồi.');return}S.coins-=pr;S.pots.push({});change();return}
  if(D.pot!==undefined){const p=S.pots[+D.pot];if(!p.r){kitchenSheet();return}
   if(left(p)>0){toast(RECS[p.r].n+' còn '+fmt(left(p))+'.');return}
-  S.dish[p.r]=(S.dish[p.r]||0)+p.y;floatAt(t,'+'+p.y+' '+RECS[p.r].e);gainP(6);S.pots[+D.pot]={};change();return}
+  S.dish[p.r]=(S.dish[p.r]||0)+p.y;floatAt(t,'+'+p.y+' '+dIc(p.r,'fli'));gainP(6);S.pots[+D.pot]={};change();return}
  if(D.cook){const r=RECS[D.cook],i=S.pots.findIndex(p=>!p.r);if(i<0)return;for(const[k,n]of Object.entries(r.need))if((S.inv[k]||0)<n)return;
   fireGame(r,q=>{if(S.pots[i].r)return;for(const[k,n]of Object.entries(r.need))if((S.inv[k]||0)<n)return;
   for(const[k,n]of Object.entries(r.need))S.inv[k]-=n;let y=2,msg='';const hd=S.helper&&dragonById(S.helper);
@@ -3587,7 +3592,7 @@ function potSheet(sel){if(sel!=null)PTSEL=sel;const f=()=>{const off=VFP*16,n=Ma
  let h=`<div class="tile" style="text-align:center"><b>🪴 Đổi chậu – ${VF[VFP].e} ${VF[VFP].n}</b><div class="small">① Chạm một chậu bên dưới &nbsp; ② Chọn loại chậu muốn đặt. Chậu cũ tự cất vào kho, đổi lúc nào cũng được.</div></div>`;
  if(!n)h+=`<div class="small" style="text-align:center">Tầng này chưa mở.</div>`;
  h+=`<div class="ptgrid">`;for(let j=0;j<n;j++){const i=off+j,p=S.plots[i],pt=ppot(i),dc=p.d&&DECO[p.d];
-  h+=`<button type="button" class="ptcell${PTSEL===i?' on':''}" data-ptsel="${i}" ${dc?'disabled':''} aria-label="Chậu số ${j+1}: ${dc?DECO[p.d].n:POTS[pt].n}"><img src="img/pot-${pt}.webp" alt=""><i>${dc?'🌸':p.c?CROPS[p.c].e:''}</i><small>${j<8?'T'+(VFP*2+1):'T'+(VFP*2+2)} · ${j%8+1}</small></button>`}
+  h+=`<button type="button" class="ptcell${PTSEL===i?' on':''}" data-ptsel="${i}" ${dc?'disabled':''} aria-label="Chậu số ${j+1}: ${dc?DECO[p.d].n:POTS[pt].n}"><img src="img/pot-${pt}.webp" alt=""><i>${dc?'🌸':p.c?cpIc(p.c,'pci'):''}</i><small>${j<8?'T'+(VFP*2+1):'T'+(VFP*2+2)} · ${j%8+1}</small></button>`}
  h+=`</div>`;
  if(PTSEL!=null){const cur=ppot(PTSEL);h+=`<div class="tile"><b>Chậu đang chọn: ${POTS[cur].n}</b> <span class="small">(${POTS[cur].fx})</span><div class="tiles">`;
   for(const[k,P]of Object.entries(POTS)){if(k===cur)continue;const c=k==='dat'?'∞':(pinv()[k]||0);
