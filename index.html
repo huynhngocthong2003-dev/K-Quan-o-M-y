@@ -1323,7 +1323,7 @@ function dragonSheet(id){REL=null;const f=()=>{const d=dragonById(id);if(!d)retu
  <div class="row" style="justify-content:space-between"><b>${STG[st]} · Cấp ${d.lv}</b><span class="small">Hệ ${s.el.join(' + ')} · Khoái ${dIc(s.fav,'fvi')} ${fav.n}</span></div>
  <div class="bar"><i style="width:${d.lv>=50?100:Math.round(d.exp/ne*100)}%"></i></div><div class="small">${d.lv>=50?'Cấp tối đa':d.exp+' / '+ne+' kinh nghiệm'}</div>
  <div class="stages">${[1,2,3,4].map(i=>`<div class="${i>st?'lock':''}"><img src="img/${d.k}-${i}.webp" alt=""><span>${STG[i]}</span></div>`).join('')}</div>
- ${blessHtml(d)}<div class="row"><button type="button" class="btn ${S.helper===id?'w':''}" data-help="${id}">${S.helper===id?'Thôi phụ bếp':'Cho vào bếp phụ nấu'}</button></div>${relHtml(d)}<b>Cho ăn</b><div class="pick">`;
+ ${blessHtml(d)}<div class="row"><button type="button" class="btn ${S.helper===id?'w':''}" data-help="${id}">${S.helper===id?'Thôi phụ bếp':'Cho vào bếp phụ nấu'}</button></div>${window.mvHtml?mvHtml(d):''}${relHtml(d)}<b>Cho ăn</b><div class="pick">`;
  const items=Object.entries(S.dish).filter(([,n])=>n>0);
  if(!items.length)h+=`<div class="small">Kho chưa có món ăn. Ra Bếp Rồng nấu món nhé.</div>`;
  for(const[k,n]of items){const r=RECS[k],m=k===s.fav?2:(r.el&&s.el.includes(r.el))?1.5:1;h+=`<button type="button" data-eat="${id}:${k}" ${d.lv>=50?'disabled':''}><span>${dIc(k)} ${r.n} ×${n}</span><span>+${Math.round(r.exp*m*(S.speed>1?5:1))} KN${k===s.fav?' ❤️':''}</span></button>`}
@@ -3733,6 +3733,15 @@ PF.iv=function(){if(document.getElementById('fireg'))return 200;if(PF.cover())re
  const can=()=>document.body.classList.contains('pfidle')&&!$('sheet').classList.contains('on')&&!document.getElementById('fireg')&&!document.getElementById('arena')&&[...ACT.values()].every(a=>STILL.test(a.state)&&!a.alt&&!a.held);
  const b1=brain;brain=function(a){if(document.body.classList.contains('pfidle')&&!a.helper&&a.state!=='yawn'&&a.state!=='sleep'){a.meetP=null;return setState(a,'idle',rnd(6000,12000))}return b1(a)};
  const f=tick;tick=function(t){if(can()){if(!frz){frz=true;document.body.classList.add('pffrz')}setTimeout(()=>requestAnimationFrame(tick),700);return}if(frz){frz=false;document.body.classList.remove('pffrz')}return f(t)}}
+// ---------- Chuyển rồng sang đảo khác ngay trong bảng thông tin rồng ----------
+window.mvHtml=d=>{if(d.egg)return'';const at=isl(d),ks=Object.keys(ISL).filter(k=>k!==at&&(k==='dao'||(S.isl||{})[k]));
+ if(!ks.length)return`<div class="small" style="margin:6px 0">🏝️ Đang ở ${ISL[at].n}. Mở thêm đảo trong mục Các Đảo để chuyển rồng sang.</div>`;
+ return`<div class="small" style="margin:8px 0 4px"><b>🏝️ Chuyển đảo</b> · đang ở ${ISL[at].n}</div><div class="row" style="flex-wrap:wrap;gap:6px">`+ks.map(k=>{const I=ISL[k],hb=I.el&&SPK[d.k].el.includes(I.el),f=habFull(k);
+  return`<button type="button" class="btn ${hb?'g':'w'}" data-mvto="${d.id}:${k}" ${f?'disabled':''} title="${f?'Đảo đã đầy':''}">${k==='dao'?'🏠':I.e} ${I.n}${hb?' +30%':''}${f?' (đầy)':''}</button>`}).join('')+`</div>`};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mvto]');if(!t)return;e.stopImmediatePropagation();
+ const[id,k]=t.dataset.mvto.split(':'),d=S.dragons.find(x=>x.id===+id);if(!d||!ISL[k]||(k!=='dao'&&!(S.isl||{})[k]))return;
+ if(habFull(k)){toast(`${ISL[k].n} đã đầy (${habN(k)}/${habCap(k)}). Nâng cấp Tổ Rồng ở đó trước nhé!`);return}
+ d.isl=k;toast(SPK[d.k].n+' đã bay tới '+ISL[k].n+(homeBonus(d)?'. Hợp hệ, +30% kinh nghiệm!':'.'));change();sheetFn&&sheetFn()},true);
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
