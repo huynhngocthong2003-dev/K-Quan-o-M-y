@@ -146,7 +146,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .st-swim .anim{animation:swim 1s ease-in-out infinite;clip-path:inset(0 0 42% 0)}
 
 @keyframes swim{0%,100%{transform:translateY(40%) rotate(-4deg)}50%{transform:translateY(44%) rotate(4deg)}}
-.st-swim .sh,.st-swim .ring{opacity:0!important}
+.st-swim .sh{opacity:0!important}
 .st-swim .tub{display:block;left:-16%;right:-16%;bottom:-9%;height:22%;min-height:14px;border:3px solid #fff;border-radius:50%;background:#e6fbff66;box-shadow:0 0 0 4px #ffffff55;animation:ripple 1.4s ease-out infinite}
 .st-swim .tub i{display:none}
 #stage:not([data-isl="dao"]) .st-swim .tub{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
@@ -984,7 +984,7 @@ body.pfidle .swayL *,body.pfidle #scDao svg *,body.pfidle .badge,body.pfidle #sc
 .float .fli{width:28px;height:28px;object-fit:contain;vertical-align:-7px}
 /* vòng nước bao quanh rồng: nửa sau nằm sau thân, nửa trước nằm trước thân */
 .drg.st-swim .ring,.drg.st-swim .tub{left:-22%;right:-22%;bottom:-10%;height:24%;min-height:14px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 4px #ffffff55,0 0 14px #bff4ff;animation:ripple 1.4s ease-out infinite!important;pointer-events:none}
-.drg.st-swim .ring{display:block;opacity:1!important;background:#e6fbff55;clip-path:inset(-20px -20px 50% -20px);filter:none}
+.drg.st-swim .ring{display:block;background:#e6fbff55;clip-path:inset(-20px -20px 50% -20px);filter:none}
 .drg.st-swim .tub{background:linear-gradient(180deg,#e6fbff00 50%,#bfefff88 50%);clip-path:inset(50% -20px -20px -20px)}
 #stage:not([data-isl="dao"]) .drg.st-swim .ring{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
 #stage:not([data-isl="dao"]) .drg.st-swim .tub{background:radial-gradient(ellipse,#ffffffee 40%,#ffffffaa 58%,#ffffff00 72%)}
@@ -1067,6 +1067,14 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 .drg.st-bath .sh{opacity:0}
 .drg.st-bath .tub{display:block;left:-4%;right:-4%;bottom:27%;height:10%;min-height:8px;border-radius:50%;background:none;border:2px solid #ffffffaa;box-shadow:0 0 6px #bff6ff;animation:ripple 2s ease-in-out infinite}
 .drg.st-bath .tub i{display:none}
+
+/* gợn nước mềm khi bơi/tắm */
+.drg.st-swim .ring,.drg.st-swim .tub,.drg.st-bath .tub,.drg.st-bath .ring{display:block!important;position:absolute;left:4%!important;right:4%!important;top:auto!important;height:14%!important;min-height:10px!important;border:2px solid #ffffffd0!important;border-radius:50%!important;background:none!important;box-shadow:0 0 5px #c8f6ff99,inset 0 0 4px #ffffff66!important;clip-path:none!important;filter:none!important;pointer-events:none;transform-origin:50% 50%;animation:wrip 2.4s ease-out infinite!important;opacity:0}
+.drg.st-swim .ring,.drg.st-bath .ring{animation-delay:-1.2s!important}
+.drg.st-swim .ring,.drg.st-swim .tub{bottom:-5%!important}
+.drg.st-bath .ring,.drg.st-bath .tub{bottom:25%!important;height:12%!important}
+.drg.st-swim .tub i,.drg.st-bath .tub i{display:none}
+@keyframes wrip{0%{transform:scale(.55);opacity:0}15%{opacity:.95}100%{transform:scale(1.35);opacity:0}}
 </style>
 </head>
 <body>
