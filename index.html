@@ -2831,7 +2831,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button,.btn'))sfx('cl
 {let hn=-1;setInterval(()=>{const n=S.dragons.filter(d=>!d.egg).length;if(hn>=0&&n>hn){sfx('hatch');achCheck()}hn=n},700)}
 function sndTile(){const c=sndCfg();return `<div class="tile sndt"><b>🔊 Âm thanh</b><div class="row"><button type="button" class="btn ${c.m?'g':'w'}" data-snd="m">${c.m?'🎵 Nhạc nền: Bật':'🎵 Nhạc nền: Tắt'}</button><label class="small">Âm lượng <input type="range" min="0" max="1" step=".05" value="${c.mv}" data-sndv="mv" aria-label="Âm lượng nhạc nền"></label></div>
  <div class="row"><button type="button" class="btn ${c.f?'g':'w'}" data-snd="f">${c.f?'🔔 Hiệu ứng: Bật':'🔔 Hiệu ứng: Tắt'}</button><label class="small">Âm lượng <input type="range" min="0" max="1" step=".05" value="${c.fv}" data-sndv="fv" aria-label="Âm lượng hiệu ứng"></label></div></div>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-snd]');if(!t)return;e.stopImmediatePropagation();const c=sndCfg();c[t.dataset.snd]=c[t.dataset.snd]?0:1;sndInit();sndVol();save();sheetFn&&sheetFn()},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-snd]');if(!t)return;e.stopImmediatePropagation();const c=sndCfg();c[t.dataset.snd]=c[t.dataset.snd]?0:1;sndInit();sndVol();save();try{musicTick()}catch(e){}sheetFn&&sheetFn()},true);
 document.addEventListener('input',e=>{const t=e.target.closest('[data-sndv]');if(!t)return;sndCfg()[t.dataset.sndv]=+t.value;sndVol();save()},true);
 document.addEventListener('change',e=>{if(e.target.closest('[data-sndv]'))sfx('coin')},true);
 
@@ -3437,12 +3437,17 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-snd="v"]'))setT
 // ---------- Nhạc nền (ElevenLabs Music): đảo êm vui, trận đấu sôi động ----------
 const BGM={dao:'snd/bgm-dao.mp3',bat:'snd/bgm-bat.mp3'};
 const MU={el:{},cur:'',fade:null};
-function muEl(k){if(!MU.el[k]){const a=new Audio(BGM[k]);a.loop=true;a.preload='auto';a.volume=0;MU.el[k]=a}return MU.el[k]}
-function muTarget(){const c=sndCfg();let v=c.m?.38*(c.mv==null?.5:c.mv)*2:0;if(v>1)v=1;if(typeof VXA!=='undefined'&&VXA&&!VXA.paused)v*=.22;return v}
+function muEl(k){if(!MU.el[k]){const a=new Audio(BGM[k]);a.loop=true;a.preload='auto';a._v=0;
+  // iPhone: .volume chỉ đọc -> đi qua GainNode của WebAudio để chỉnh/tắt được
+  try{if(SND.ac&&SND.ac.createMediaElementSource){const g=SND.ac.createGain();g.gain.value=0;SND.ac.createMediaElementSource(a).connect(g);g.connect(SND.ac.destination);a._g=g;a.volume=1}else a.volume=0}catch(e){a.volume=0}
+  MU.el[k]=a}return MU.el[k]}
+function muSet(a,v){a._v=v;if(a._g)a._g.gain.value=v;else try{a.volume=v}catch(e){}}
+function muTarget(){const c=sndCfg();let v=c.m?.2*(c.mv==null?.5:c.mv)*2:0;if(v>1)v=1;if(typeof VXA!=='undefined'&&VXA&&!VXA.paused)v*=.22;return v}
+function muStop(a,k){muSet(a,0);try{a.pause()}catch(e){}if(k==='bat')try{a.currentTime=0}catch(e){}}
 musicTick=function(){clearTimeout(SND.mt);SND.mt=setTimeout(musicTick,400);if(!SND.ac)return;const c=sndCfg(),bat=!!(typeof BT!=='undefined'&&BT||$('arena'));
  const want=(!c.m||document.hidden)?'':(bat?'bat':'dao'),tv=muTarget();
- for(const k of Object.keys(BGM)){const a=MU.el[k];if(k!==want){if(a&&!a.paused){a.volume=Math.max(0,a.volume-.08);if(a.volume<=.01){a.pause();if(k==='bat')a.currentTime=0}}continue}
-  const b=muEl(k);if(b.paused){const p=b.play();if(p&&p.catch)p.catch(()=>{})}const dn=typeof VXA!=='undefined'&&VXA&&!VXA.paused;b.volume=Math.max(0,Math.min(1,dn&&b.volume>tv?tv:b.volume+Math.max(-.06,Math.min(.04,tv-b.volume))))}};
+ for(const k of Object.keys(BGM)){const a=MU.el[k];if(k!==want){if(a&&!a.paused){if(!c.m){muStop(a,k);continue}const v=Math.max(0,a._v-.08);if(v<=.01)muStop(a,k);else muSet(a,v)}continue}
+  const b=muEl(k);if(b.paused){const p=b.play();if(p&&p.catch)p.catch(()=>{})}const dn=typeof VXA!=='undefined'&&VXA&&!VXA.paused;muSet(b,Math.max(0,Math.min(1,dn&&b._v>tv?tv:b._v+Math.max(-.06,Math.min(.04,tv-b._v)))))}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.values(MU.el).forEach(a=>{try{a.pause()}catch(e){}})});
 if(SND.ac)musicTick();
 
