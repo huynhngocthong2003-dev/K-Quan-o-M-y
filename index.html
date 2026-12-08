@@ -1327,7 +1327,7 @@ setTimeout(function(){if(window.__started)return;var d=document.createElement('d
  d.children[3].textContent=(__errs.slice(0,3).join(' | ')||'Không rõ lỗi')+' · '+navigator.userAgent;d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)},6000);
 </script>
 <script>
-{
+(function(){
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L=(a,b,t)=>a+(b-a)*t, f=n=>Math.round(n*10)/10;
 const EL={'Thảo Mộc':{tip:'leaf',en:'leaf sprouts and tiny vines'},'Lửa':{tip:'flame',en:'ember sparks and a flame-shaped tail tip'},'Băng':{tip:'crystal',en:'frosty freckles and an ice crystal tail tip'},'Điện':{tip:'bolt',en:'static sparks and a lightning-bolt tail tip'},'Ánh Sáng':{tip:'star',en:'golden glow and a star-shaped tail tip'}};
@@ -4363,7 +4363,7 @@ if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 start();window.__started=1;
-}
+})();
 </script>
 </body>
 </html>
