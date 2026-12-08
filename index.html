@@ -89,7 +89,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0d6fa8;font-family:"Baloo 2","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;overflow:hidden;background:#1aa6dc;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;transform:translate(-50%,-50%);overflow:hidden;background:#1aa6dc;user-select:none}
 .ol{color:#fff;font-weight:900;text-shadow:0 2px 0 #2b2140,2px 0 0 #2b2140,-2px 0 0 #2b2140,0 -2px 0 #2b2140,2px 2px 0 #2b2140,-2px 2px 0 #2b2140}
 .scene{position:absolute;inset:0;display:none;z-index:0;isolation:isolate}
 .scene.on{display:block}
@@ -1947,9 +1947,12 @@ function setScene(s){scene=s;$('stage').classList.toggle('vuon',s==='vuon');$('s
 const kbdEl=()=>{const e=document.activeElement;return e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|file|color)$/i.test(e.type)))&&$('stage').contains(e)?e:null};
 let FITH=0,FITW=0,INTAP=-1e9,INEL=null;
 addEventListener('pointerdown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')){INTAP=performance.now();INEL=t}},true);
-function fit(){const vv=window.visualViewport,vs=vv&&vv.scale>0?vv.scale:1,iw=vv?vv.width*vs:innerWidth,ih0=vv?vv.height*vs:innerHeight,ke=kbdEl()||(performance.now()-INTAP<1500?INEL:null);
+const okN=v=>isFinite(v)&&v>=40,fitDim=()=>{const vv=window.visualViewport,vs=vv&&vv.scale>0?vv.scale:1,de=document.documentElement;let w=vv?vv.width*vs:0,h=vv?vv.height*vs:0;
+ if(!okN(w)||!okN(h)){w=innerWidth;h=innerHeight}if(!okN(w)||!okN(h)){w=de.clientWidth;h=de.clientHeight}return okN(w)&&okN(h)?[w,h]:null};
+let FITD='',FITT=0;
+function fit(){const D=fitDim();if(!D){clearTimeout(FITT);FITT=setTimeout(fit,250);return}const vv0=window.visualViewport,vv=vv0&&isFinite(vv0.pageLeft)&&isFinite(vv0.pageTop)&&okN(vv0.width)?vv0:null,iw=D[0],ih0=D[1];FITD=Math.round(iw)+'x'+Math.round(ih0);const ke=kbdEl()||(performance.now()-INTAP<1500?INEL:null);
  if(!ke||!FITH||Math.abs(iw-FITW)>2){FITH=ih0;FITW=iw}const kbd=!!ke&&ih0<FITH*.9,ih=kbd?FITH:ih0,W=Math.round(Math.min(1720,Math.max(1280,720*iw/ih))),k=Math.min(iw/W,ih/720),st=$('stage');
- st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;if(scrollX||scrollY)scrollTo(0,0);st.style.left=((vv?vv.pageLeft:scrollX)+iw/2)+'px';st.style.top=((vv?vv.pageTop:scrollY)+ih/2)+'px';if(kbd){const r=ke.getBoundingClientRect(),vt=vv?vv.offsetTop:0,want=vt+ih0*.42,cur=r.top+r.height/2;st.style.top=(parseFloat(st.style.top)+want-cur)+'px'}st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
+ if(!(k>0)||!isFinite(k)){clearTimeout(FITT);FITT=setTimeout(fit,250);return}st.style.width=W+'px';st.style.transform=`translate(-50%,-50%) scale(${k})`;if(scrollX||scrollY)scrollTo(0,0);st.style.left=((vv?vv.pageLeft:scrollX)+iw/2)+'px';st.style.top=((vv?vv.pageTop:scrollY)+ih/2)+'px';if(kbd){const r=ke.getBoundingClientRect(),vt=vv?vv.offsetTop:0,want=vt+ih0*.42,cur=r.top+r.height/2;st.style.top=(parseFloat(st.style.top)+want-cur)+'px'}st.style.setProperty('--ox',((W-1280)/2)+'px');st.classList.toggle('wide',W>1280);
  const cs=getComputedStyle($('safeProbe')),px=v=>(parseFloat(v)||0)/k;st.style.setProperty('--sl',px(cs.paddingLeft)+'px');st.style.setProperty('--sr',px(cs.paddingRight)+'px');st.style.setProperty('--sb',px(cs.paddingBottom)+'px');
  FITK=k;syncFill()}
 let FITK=1;
@@ -2670,7 +2673,7 @@ addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<400&&e.target.clos
 let lastRK='';
 const readyKey=()=>[S.breed&&left(S.breed)===0?1:0,S.plots.map(p=>p.c?(left(p)===0?2:1)+(p.bug?'b':'')+(p.wet?'w':''):0).join(''),S.pots.map(p=>p.r&&left(p)===0?1:0).join(''),S.dragons.map(d=>d.egg&&left(d.egg)===0?1:0).join(''),giftReady()].join('|');
 function start(){
- try{fit()}catch(e){}buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);addEventListener('focusin',()=>setTimeout(fit,350));addEventListener('focusout',()=>setTimeout(fit,120));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('pageshow',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{setTimeout(fit,300);setTimeout(fit,900)});setInterval(syncFill,700);setScene('dao');renderAll();
+ try{fit()}catch(e){}buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);addEventListener('focusin',()=>setTimeout(fit,350));addEventListener('focusout',()=>setTimeout(fit,120));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('pageshow',()=>setTimeout(fit,100));document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,300)}});setInterval(()=>{const D=fitDim();if(D&&Math.round(D[0])+'x'+Math.round(D[1])!==FITD&&!kbdEl())fit()},1000);addEventListener('orientationchange',()=>{setTimeout(fit,300);setTimeout(fit,900)});setInterval(syncFill,700);setScene('dao');renderAll();
  tryBg('bgDao','img/bg-dao.webp',useBgDao);tryBg('bgVuon','img/bg-vuon.webp',()=>{BGV=true;$('svVuon').style.display='none';renderPlots()});
  requestAnimationFrame(tick);
  setInterval(()=>{
