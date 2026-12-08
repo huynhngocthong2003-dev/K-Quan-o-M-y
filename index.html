@@ -1255,6 +1255,10 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 .bkb.t b{background:#8a3ed8}.bkb.t.z b{background:#3fae4a}
 .hly{display:flex;gap:14px;align-items:center}.hly .hi{font-size:54px;line-height:1;filter:drop-shadow(0 0 8px #d99bff)}
 .hlyb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.hlyb .btn{width:100%}
+
+/* Safari: giữ cố định lớp vẽ của các nút để không chớp tắt khi cây đung đưa / hiệu ứng phía sau */
+html.saf .hud,html.saf .sq,html.saf #navL,html.saf #bulkG,html.saf .badge{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html.saf .swayL i{will-change:auto}
 </style>
 </head>
 <body>
@@ -1320,6 +1324,7 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 </div>
 <div id="rotate">Xoay ngang điện thoại để chơi rõ hơn</div>
 <script>
+if(/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent))document.documentElement.classList.add('saf');
 /* nếu game không khởi động được (trình duyệt cũ…), hiện lỗi để báo lại thay vì màn hình xanh trống */
 window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'Lỗi')+' (dòng '+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 setTimeout(function(){if(window.__started)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#1aa6dc;color:#fff;font:600 17px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px';
