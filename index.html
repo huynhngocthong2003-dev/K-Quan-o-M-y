@@ -1320,6 +1320,13 @@ body.pffrz .drg,body.pffrz .drg *,body.pffrz #daoSpots *,body.pffrz .tipring::af
 </div>
 <div id="rotate">Xoay ngang điện thoại để chơi rõ hơn</div>
 <script>
+/* nếu game không khởi động được (trình duyệt cũ…), hiện lỗi để báo lại thay vì màn hình xanh trống */
+window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'Lỗi')+' (dòng '+(e.lineno||'?')+':'+(e.colno||'?')+')')});
+setTimeout(function(){if(window.__started)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#1aa6dc;color:#fff;font:600 17px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px';
+ var m=navigator.userAgent.match(/Version\/([\d.]+).*Safari/);d.innerHTML='<div style="font-size:48px">☁️</div><b style="font-size:22px">Game chưa mở được trên trình duyệt này</b><div>Hãy thử tải lại trang, cập nhật trình duyệt'+(m?' (Safari đang là bản '+m[1]+')':'')+', hoặc mở bằng Chrome.</div><div style="font:12px monospace;opacity:.85;max-width:90vw;word-break:break-all"></div><button style="font:inherit;padding:10px 26px;border:0;border-radius:24px;background:#ffb020;color:#5a3000;cursor:pointer">🔄 Tải lại</button>';
+ d.children[3].textContent=(__errs.slice(0,3).join(' | ')||'Không rõ lỗi')+' · '+navigator.userAgent;d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)},6000);
+</script>
+<script>
 {
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L=(a,b,t)=>a+(b-a)*t, f=n=>Math.round(n*10)/10;
@@ -2663,7 +2670,7 @@ addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<400&&e.target.clos
 let lastRK='';
 const readyKey=()=>[S.breed&&left(S.breed)===0?1:0,S.plots.map(p=>p.c?(left(p)===0?2:1)+(p.bug?'b':'')+(p.wet?'w':''):0).join(''),S.pots.map(p=>p.r&&left(p)===0?1:0).join(''),S.dragons.map(d=>d.egg&&left(d.egg)===0?1:0).join(''),giftReady()].join('|');
 function start(){
- buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);addEventListener('focusin',()=>setTimeout(fit,350));addEventListener('focusout',()=>setTimeout(fit,120));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('pageshow',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{setTimeout(fit,300);setTimeout(fit,900)});setInterval(syncFill,700);setScene('dao');renderAll();
+ try{fit()}catch(e){}buildDao();buildVuon();hudSides();uiInit();fit();addEventListener('resize',fit);addEventListener('focusin',()=>setTimeout(fit,350));addEventListener('focusout',()=>setTimeout(fit,120));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('pageshow',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{setTimeout(fit,300);setTimeout(fit,900)});setInterval(syncFill,700);setScene('dao');renderAll();
  tryBg('bgDao','img/bg-dao.webp',useBgDao);tryBg('bgVuon','img/bg-vuon.webp',()=>{BGV=true;$('svVuon').style.display='none';renderPlots()});
  requestAnimationFrame(tick);
  setInterval(()=>{
@@ -3949,9 +3956,9 @@ BOOK.push(['🔎 Không thấy rồng?','Rồng sống ở đảo của nó (xem
 {const f=voxPlay;voxPlay=function(k,force){if(!VOX[k]&&!Object.keys(VOX).length){voxLoad();VOXP&&VOXP.then(()=>{if(VOX[k])f(k,force)});return}return f(k,force)}}
 /* mát máy: khi tiết kiệm pin, dừng các hiệu ứng trang trí lặp vô hạn (giữ rồng, minigame, trận đấu) */
 (function(){const KEEP=/\.hsp|\.swayL|\.wxr|\.wxsp|\.drg|#fireg|#arena|\.bu\b|\.au\b|\.fu\b|\.bz\b|\.boss|#annBar|\.tipring|\.dlon|\.kpot|\.st-|\.toy|\.nb[dpg]\b/;const out=[];
-const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.selectorText){try{walk(r.cssRules)}catch(e){}continue}const a=r.style&&(r.style.animation||r.style.animationIterationCount||'');if(!r.selectorText||!/infinite/.test(a))continue;
+const walk=rl=>{for(const r of Array.from(rl||[])){if(r.cssRules&&!r.selectorText){try{walk(r.cssRules)}catch(e){}continue}const a=r.style&&(r.style.animation||r.style.animationIterationCount||'');if(!r.selectorText||!/infinite/.test(a))continue;
 const sel=r.selectorText.split(',').map(x=>x.trim()).filter(x=>!KEEP.test(x));if(sel.length)out.push(...sel.map(x=>'body.pfsave '+x))}};
-for(const ss of document.styleSheets){try{walk(ss.cssRules)}catch(e){}}
+for(const ss of Array.from(document.styleSheets)){try{walk(ss.cssRules)}catch(e){}}
 const st=document.createElement('style');st.id='pfCool';st.textContent=(out.length?out.join(',')+'{animation:none!important}':'')+'body.pfsave #scDao,body.pfsave .drg .body,body.pfsave .drg .anim{will-change:auto!important}';document.head.appendChild(st);window.__pfCool=out.length})();
 window.CAVEPOS={dao:[650,178,140,112,'hang'],lua:[805,236,220,165,0],bang:[252,246,176,140,0],sam:[672,196,160,128,'hang-sam'],sang:[637,196,160,162,0]};
 /* ổ ấp trứng trên các đảo phụ: khớp với ổ vẽ sẵn trong nền từng đảo */
@@ -4352,7 +4359,7 @@ $('bkT').onclick=e=>{e.stopPropagation();holyUse()};
 if(location.hostname.endsWith('github.io'))[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-start();
+start();window.__started=1;
 }
 </script>
 </body>
